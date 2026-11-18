@@ -8,6 +8,8 @@ import { connectorPreview } from "./scripts/vite/connector-preview-plugin.mjs";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
+const directCloudflare = process.env.LUCOF_DEPLOY_TARGET === "cloudflare";
+const directDatabaseId = "6a60b8e3-fa07-487b-b445-5b5821ef7c94";
 
 const { d1, r2 } = hostingConfig;
 
@@ -16,14 +18,24 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 const localBindingConfig = {
+  ...(directCloudflare ? { name: "loja-lucof" } : {}),
+  ...(directCloudflare ? {
+    vars: {
+      LUCOF_PUBLIC_BASE_URL: "https://loja-lucof.correo-lucof-708.workers.dev",
+      LUCOF_SHIPPING_CENTS: "0",
+      LUCOF_CHECKOUT_ENABLED: "0",
+    },
+  } : {}),
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: directCloudflare ? "lucof-loja" : "site-creator-d1",
+          database_id: directCloudflare
+            ? directDatabaseId
+            : SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
         },
       ]
     : [],
