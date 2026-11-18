@@ -4,6 +4,8 @@ O catálogo e as páginas ficam em `public/`. O servidor de contas, endereços, 
 
 ## Hospedagem independente na Cloudflare
 
+Em 18/11/2026, o Access Token e a assinatura secreta da aplicação de produção foram salvos como segredos no Worker. O token consultou uma order existente pela API do Mercado Pago (HTTP 200). O endpoint do novo Worker aceitou notificações com HMAC válido (HTTP 200) e rejeitou HMAC alterado (HTTP 403), tanto com `data.id` na URL quanto com o ID no corpo. Isso não substitui um teste de compra completo. O checkout do Worker permanece desativado e o webhook de produção do Mercado Pago ainda aponta para o Sites enquanto `lucof.com.br` estiver lá.
+
 O projeto também pode ser publicado diretamente na conta Cloudflare da Lucof, sem o serviço Sites. O Worker é `loja-lucof` e usa o banco D1 `lucof-loja`. Após `npm ci` e autenticação do Wrangler na conta correta, execute `npm run deploy:cloudflare`. O build seleciona a configuração externa por `LUCOF_DEPLOY_TARGET=cloudflare`; o `npm run build` normal mantém a configuração histórica do Sites.
 
 O endereço temporário é `https://loja-lucof.correo-lucof-708.workers.dev`. Nessa fase o checkout está desativado por `LUCOF_CHECKOUT_ENABLED=0`. Antes de transferir `lucof.com.br`, configure no Worker os segredos de produção do Mercado Pago, revise o webhook, restaure a integração do Telegram e teste uma compra completa. Troque `LUCOF_PUBLIC_BASE_URL` para `https://lucof.com.br` e habilite o checkout somente após esses testes. O banco do Sites continua separado: uma migração posterior exige reconciliar registros criados entre o instantâneo inicial e a troca do domínio.

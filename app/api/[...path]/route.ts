@@ -94,7 +94,10 @@ async function verifyWebhook(req: Request, orderId: string) {
   return diff === 0;
 }
 async function paymentWebhook(req: Request) {
-  const orderId = new URL(req.url).searchParams.get('data.id') || '';
+  const queryId = new URL(req.url).searchParams.get('data.id') || '';
+  const payload = queryId ? null : await req.clone().json().catch(() => null) as Dict | null;
+  const data = payload?.data;
+  const orderId = queryId || (data && typeof data === 'object' && !Array.isArray(data) ? String((data as Dict).id || '') : '');
   if (!(await verifyWebhook(req, orderId)) || !secret('MERCADO_PAGO_ACCESS_TOKEN')) return error(403, 'Notificação inválida.');
   await syncOrder(orderId);
   return json(200, { ok:true });
