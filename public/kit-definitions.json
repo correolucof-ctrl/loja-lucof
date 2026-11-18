@@ -1,0 +1,13 @@
+[
+  {"slug":"kit-3-cabelo-unha-pele","title":"Kit 3× Cabelo, Unha e Pele","items":[{"slug":"cabelo-unha-pele","quantity":3}]},
+  {"slug":"kit-3-magnesio-malato","title":"Kit 3× Magnésio Malato","items":[{"slug":"magnesio-malato","quantity":3}]},
+  {"slug":"kit-malato-zinco-nac","title":"Kit Magnésio Malato + Zinco + NAC","items":[{"slug":"magnesio-malato","quantity":1},{"slug":"zinco","quantity":1},{"slug":"nac","quantity":1}]},
+  {"slug":"kit-b12-q10-biotina","title":"Kit B12 + Q10 100 mg + Biotina","items":[{"slug":"vitamina-b12","quantity":1},{"slug":"coenzima-q10-100mg","quantity":1},{"slug":"biotina-cromo-selenio","quantity":1}]},
+  {"slug":"kit-colageno-curcuma-artritol-omega","title":"Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3","items":[{"slug":"colageno-tipo-2-curcuma","quantity":1},{"slug":"artritol","quantity":1},{"slug":"omega-3","quantity":1}]},
+  {"slug":"kit-melatonina-cabelo-creatina","title":"Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g","items":[{"slug":"melatonina-triptofano","quantity":1},{"slug":"cabelo-unha-pele","quantity":1},{"slug":"creatina-150g","quantity":1}]},
+  {"slug":"kit-5-magnesios-calcio-d3","title":"Kit 5 Magnésios + Cálcio MDK + Vitamina D3","items":[{"slug":"5-magnesios","quantity":1},{"slug":"calcio-mdk","quantity":1},{"slug":"vitamina-d3","quantity":1}]},
+  {"slug":"kit-cloreto-colageno-complexo-b","title":"Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B","items":[{"slug":"cloreto-magnesio-pa","quantity":1},{"slug":"colageno-tipo-2","quantity":1},{"slug":"complexo-b","quantity":1}]},
+  {"slug":"kit-curcuma-colageno-artritol","title":"Kit Cúrcuma + Colágeno Tipo II + Artritol","items":[{"slug":"curcuma","quantity":1},{"slug":"colageno-tipo-2","quantity":1},{"slug":"artritol","quantity":1}]},
+  {"slug":"kit-feno-guarana-malato-zinco","title":"Kit Feno Grego + Guaraná + Magnésio Malato e Zinco","items":[{"slug":"feno-grego-taurina","quantity":1},{"slug":"guarana","quantity":1},{"slug":"magnesio-malato-zinco","quantity":1}]},
+  {"slug":"kit-taurato-melatonina-treonat","title":"Kit Taurato + Melatonina + L-Treonat","items":[{"slug":"taurato-magnesio","quantity":1},{"slug":"melatonina-triptofano","quantity":1},{"slug":"l-treonat-magnesio","quantity":1}]}
+]

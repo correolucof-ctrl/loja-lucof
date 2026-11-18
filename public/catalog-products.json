@@ -1,0 +1,1531 @@
+[
+  {
+    "slug": "5-magnesios",
+    "title": "5 Magnésios 500 mg - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/5-magnesios.png",
+    "description": "Cinco formas de magnésio em uma só fórmula: malato, taurato, cloreto, óxido e bisglicinato. A apresentação em cápsulas facilita a inclusão do mineral na rotina.",
+    "benefits": [
+      "Cinco fontes de magnésio na mesma composição",
+      "100 mg de magnésio por porção de 2 cápsulas"
+    ],
+    "pdf_page": 7,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4023,
+        "total_cents": 4023,
+        "original_total_cents": 5364,
+        "original_unit_price_cents": 5364
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3621,
+        "total_cents": 7241,
+        "original_total_cents": 9655,
+        "original_unit_price_cents": 4828
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3218,
+        "total_cents": 9655,
+        "original_total_cents": 12874,
+        "original_unit_price_cents": 4291
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/5-magnesios.png",
+      "/assets/catalogo/angulos-recortados/5-magnesios-263a74d65074.png",
+      "/assets/catalogo/galeria/5-magnesios-2-unidades.svg",
+      "/assets/catalogo/galeria/5-magnesios-3-unidades.svg",
+      "/assets/nutrition/5-magnesios.png"
+    ],
+    "hover_angle": "vista-superior-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/5-magnesios.png"
+  },
+  {
+    "slug": "vitamina-d3",
+    "title": "Vitamina D3 2000 UI - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/vitamina-d3.png",
+    "description": "Vitamina D3 com 2.000 UI por cápsula, em base oleosa com TCM e óleo de girassol. Uma opção de porção única para a rotina diária.",
+    "benefits": [
+      "2.000 UI de vitamina D3 por cápsula",
+      "Fórmula com TCM e óleo de girassol"
+    ],
+    "pdf_page": 8,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,4 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 2673,
+        "total_cents": 2673,
+        "original_total_cents": 3564,
+        "original_unit_price_cents": 3564
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 2406,
+        "total_cents": 4811,
+        "original_total_cents": 6415,
+        "original_unit_price_cents": 3208
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2138,
+        "total_cents": 6415,
+        "original_total_cents": 8554,
+        "original_unit_price_cents": 2851
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/vitamina-d3.png",
+      "/assets/catalogo/angulos-recortados/vitamina-d3-597fbceafcef.png",
+      "/assets/catalogo/galeria/vitamina-d3-2-unidades.svg",
+      "/assets/catalogo/galeria/vitamina-d3-3-unidades.svg",
+      "/assets/nutrition/vitamina-d3.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/vitamina-d3.png"
+  },
+  {
+    "slug": "zinco",
+    "title": "Zinco - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/zinco.png",
+    "description": "Zinco Lucovita na forma bisglicinato, apresentado em cápsulas para uso diário. O catálogo informa 29,59 mg de zinco por porção.",
+    "benefits": [
+      "Zinco na forma bisglicinato",
+      "29,59 mg de zinco por cápsula"
+    ],
+    "pdf_page": 9,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,6 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 2808,
+        "total_cents": 2808,
+        "original_total_cents": 3744,
+        "original_unit_price_cents": 3744
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 2527,
+        "total_cents": 5054,
+        "original_total_cents": 6739,
+        "original_unit_price_cents": 3370
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2246,
+        "total_cents": 6739,
+        "original_total_cents": 8986,
+        "original_unit_price_cents": 2995
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/zinco.png",
+      "/assets/catalogo/angulos-recortados/zinco-8e13e4598383.png",
+      "/assets/catalogo/galeria/zinco-2-unidades.svg",
+      "/assets/catalogo/galeria/zinco-3-unidades.svg",
+      "/assets/nutrition/zinco.png"
+    ],
+    "hover_angle": "vista-superior-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/zinco.png"
+  },
+  {
+    "slug": "artritol",
+    "title": "Artritol 600 mg - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/artritol.png",
+    "description": "Artritol combina condroitina, MSM, colágeno tipo II e vitaminas D e K. A ficha nutricional do catálogo apresenta os componentes por porção de duas cápsulas.",
+    "benefits": [
+      "Condroitina, MSM e colágeno tipo II na fórmula",
+      "Vitaminas D e K na composição"
+    ],
+    "pdf_page": 10,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,2 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4914,
+        "total_cents": 4914,
+        "original_total_cents": 6552,
+        "original_unit_price_cents": 6552
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4423,
+        "total_cents": 8845,
+        "original_total_cents": 11794,
+        "original_unit_price_cents": 5897
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3931,
+        "total_cents": 11794,
+        "original_total_cents": 15725,
+        "original_unit_price_cents": 5242
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/artritol.png",
+      "/assets/catalogo/angulos-recortados/artritol-9fd2373a64e8.png",
+      "/assets/catalogo/galeria/artritol-2-unidades.svg",
+      "/assets/catalogo/galeria/artritol-3-unidades.svg",
+      "/assets/nutrition/artritol.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/artritol.png"
+  },
+  {
+    "slug": "biotina-cromo-selenio",
+    "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+    "category": "Beleza",
+    "image": "/assets/catalogo/biotina-cromo-selenio.png",
+    "description": "Biotina, cromo e selênio reunidos em uma fórmula de micronutrientes. O catálogo apresenta a composição por porção de duas cápsulas.",
+    "benefits": [
+      "Biotina, cromo e selênio em uma só fórmula",
+      "30 mcg de biotina e 60 mcg de selênio por porção"
+    ],
+    "pdf_page": 11,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4455,
+        "total_cents": 4455,
+        "original_total_cents": 5940,
+        "original_unit_price_cents": 5940
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4010,
+        "total_cents": 8019,
+        "original_total_cents": 10692,
+        "original_unit_price_cents": 5346
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3564,
+        "total_cents": 10692,
+        "original_total_cents": 14256,
+        "original_unit_price_cents": 4752
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/biotina-cromo-selenio.png",
+      "/assets/catalogo/angulos-recortados/biotina-cromo-selenio-65b8f0b605ef.png",
+      "/assets/catalogo/galeria/biotina-cromo-selenio-2-unidades.svg",
+      "/assets/catalogo/galeria/biotina-cromo-selenio-3-unidades.svg",
+      "/assets/nutrition/biotina-cromo-selenio.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/biotina-cromo-selenio.png"
+  },
+  {
+    "slug": "calcio-mdk",
+    "title": "Cálcio MDK - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/calcio-mdk.png",
+    "description": "Cálcio MDK reúne cálcio, magnésio e vitaminas D e K. A porção indicada no catálogo é de quatro cápsulas.",
+    "benefits": [
+      "Cálcio e magnésio na mesma fórmula",
+      "Vitaminas D e K complementam a composição"
+    ],
+    "pdf_page": 12,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "3,2 g (4 cápsulas)",
+      "servings_per_package": 15,
+      "suggested_use": "Ingerir 4 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4023,
+        "total_cents": 4023,
+        "original_total_cents": 5364,
+        "original_unit_price_cents": 5364
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3621,
+        "total_cents": 7241,
+        "original_total_cents": 9655,
+        "original_unit_price_cents": 4828
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3218,
+        "total_cents": 9655,
+        "original_total_cents": 12874,
+        "original_unit_price_cents": 4291
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/calcio-mdk.png",
+      "/assets/catalogo/angulos-recortados/calcio-mdk-49e09c6146b2.png",
+      "/assets/catalogo/galeria/calcio-mdk-2-unidades.svg",
+      "/assets/catalogo/galeria/calcio-mdk-3-unidades.svg",
+      "/assets/nutrition/calcio-mdk.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/calcio-mdk.png"
+  },
+  {
+    "slug": "cloreto-magnesio-pa",
+    "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+    "description": "Cloreto de Magnésio P.A. Lucovita em cápsulas. A ficha nutricional informa 75 mg de magnésio por porção de duas cápsulas.",
+    "benefits": [
+      "Cloreto de magnésio como fonte do mineral",
+      "75 mg de magnésio por porção"
+    ],
+    "pdf_page": 13,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 2781,
+        "total_cents": 2781,
+        "original_total_cents": 3708,
+        "original_unit_price_cents": 3708
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 2503,
+        "total_cents": 5006,
+        "original_total_cents": 6674,
+        "original_unit_price_cents": 3337
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2225,
+        "total_cents": 6674,
+        "original_total_cents": 8899,
+        "original_unit_price_cents": 2966
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/cloreto-magnesio-pa.png",
+      "/assets/catalogo/angulos-recortados/cloreto-magnesio-pa-ca3b642bb364.png",
+      "/assets/catalogo/galeria/cloreto-magnesio-pa-2-unidades.svg",
+      "/assets/catalogo/galeria/cloreto-magnesio-pa-3-unidades.svg",
+      "/assets/nutrition/cloreto-magnesio-pa.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/cloreto-magnesio-pa.png"
+  },
+  {
+    "slug": "coenzima-q10-50mg",
+    "title": "Coenzima Q10 50 mg - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/coenzima-q10-50mg.png",
+    "description": "Coenzima Q10 Lucovita na apresentação de 50 mg, em cápsulas. O catálogo indica uma porção de duas cápsulas para o uso diário.",
+    "benefits": [
+      "Coenzima Q10 como ingrediente principal",
+      "50 mg de Coenzima Q10 por porção na tabela nutricional"
+    ],
+    "pdf_page": 14,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,6 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 6237,
+        "total_cents": 6237,
+        "original_total_cents": 8316,
+        "original_unit_price_cents": 8316
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 5614,
+        "total_cents": 11227,
+        "original_total_cents": 14969,
+        "original_unit_price_cents": 7484
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 4990,
+        "total_cents": 14969,
+        "original_total_cents": 19958,
+        "original_unit_price_cents": 6653
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/coenzima-q10-50mg.png",
+      "/assets/catalogo/angulos-recortados/coenzima-q10-50mg-97be65927443.png",
+      "/assets/catalogo/galeria/coenzima-q10-50mg-2-unidades.svg",
+      "/assets/catalogo/galeria/coenzima-q10-50mg-3-unidades.svg",
+      "/assets/nutrition/coenzima-q10-50mg.png"
+    ],
+    "hover_angle": "vista-superior-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/coenzima-q10-50mg.png"
+  },
+  {
+    "slug": "coenzima-q10-100mg",
+    "title": "Coenzima Q10 100 mg - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/coenzima-q10-100mg.png",
+    "description": "Coenzima Q10 Lucovita na apresentação identificada como 100 mg. Consulte o rótulo da embalagem para confirmar a quantidade por porção antes de usar.",
+    "benefits": [
+      "Coenzima Q10 como ingrediente principal",
+      "Apresentação em cápsulas"
+    ],
+    "pdf_page": 15,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,6 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 8586,
+        "total_cents": 8586,
+        "original_total_cents": 11448,
+        "original_unit_price_cents": 11448
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 7728,
+        "total_cents": 15455,
+        "original_total_cents": 20606,
+        "original_unit_price_cents": 10303
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 6869,
+        "total_cents": 20606,
+        "original_total_cents": 27475,
+        "original_unit_price_cents": 9158
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/coenzima-q10-100mg.png",
+      "/assets/catalogo/angulos-recortados/coenzima-q10-100mg-a6d6085502b2.png",
+      "/assets/catalogo/galeria/coenzima-q10-100mg-2-unidades.svg",
+      "/assets/catalogo/galeria/coenzima-q10-100mg-3-unidades.svg",
+      "/assets/nutrition/coenzima-q10-100mg.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/coenzima-q10-100mg.png"
+  },
+  {
+    "slug": "colageno-tipo-2",
+    "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/colageno-tipo-2.png",
+    "description": "Colágeno tipo II não desnaturado combinado com vitaminas C e D3. A ficha do produto detalha os ingredientes por porção de duas cápsulas.",
+    "benefits": [
+      "40 mg de colágeno tipo II por porção",
+      "45 mg de vitamina C e 10 mcg de vitamina D por porção"
+    ],
+    "pdf_page": 16,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4752,
+        "total_cents": 4752,
+        "original_total_cents": 6336,
+        "original_unit_price_cents": 6336
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4277,
+        "total_cents": 8554,
+        "original_total_cents": 11405,
+        "original_unit_price_cents": 5702
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3802,
+        "total_cents": 11405,
+        "original_total_cents": 15206,
+        "original_unit_price_cents": 5069
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/colageno-tipo-2.png",
+      "/assets/catalogo/angulos-recortados/colageno-tipo-2-6e90076aaf16.png",
+      "/assets/catalogo/galeria/colageno-tipo-2-2-unidades.svg",
+      "/assets/catalogo/galeria/colageno-tipo-2-3-unidades.svg",
+      "/assets/nutrition/colageno-tipo-2.png"
+    ],
+    "hover_angle": "vista-superior-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/colageno-tipo-2.png"
+  },
+  {
+    "slug": "complexo-b",
+    "title": "Complexo B - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/complexo-b.png",
+    "description": "Complexo B Lucovita reúne vitaminas B1, B2, B3, B5, B6 e B12, além de biotina e ácido fólico. Uma cápsula corresponde à porção informada no catálogo.",
+    "benefits": [
+      "Oito nutrientes da família B na composição",
+      "Uma cápsula por porção"
+    ],
+    "pdf_page": 17,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,7 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 2646,
+        "total_cents": 2646,
+        "original_total_cents": 3528,
+        "original_unit_price_cents": 3528
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 2382,
+        "total_cents": 4763,
+        "original_total_cents": 6350,
+        "original_unit_price_cents": 3175
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2117,
+        "total_cents": 6350,
+        "original_total_cents": 8467,
+        "original_unit_price_cents": 2822
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/complexo-b.png",
+      "/assets/catalogo/angulos-recortados/complexo-b-bf2c0068648f.png",
+      "/assets/catalogo/galeria/complexo-b-2-unidades.svg",
+      "/assets/catalogo/galeria/complexo-b-3-unidades.svg",
+      "/assets/nutrition/complexo-b.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/complexo-b.png"
+  },
+  {
+    "slug": "curcuma",
+    "title": "Cúrcuma - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/curcuma.png",
+    "description": "Cúrcuma Lucovita em cápsulas, com curcumina como componente destacado na ficha nutricional. O catálogo informa uma cápsula por porção.",
+    "benefits": [
+      "130 mg de curcumina por cápsula",
+      "Uma cápsula por porção"
+    ],
+    "pdf_page": 18,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,5 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 5076,
+        "total_cents": 5076,
+        "original_total_cents": 6768,
+        "original_unit_price_cents": 6768
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4569,
+        "total_cents": 9137,
+        "original_total_cents": 12182,
+        "original_unit_price_cents": 6091
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 4061,
+        "total_cents": 12182,
+        "original_total_cents": 16243,
+        "original_unit_price_cents": 5414
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/curcuma.png",
+      "/assets/catalogo/angulos-recortados/curcuma-5b7b512c6810.png",
+      "/assets/catalogo/galeria/curcuma-2-unidades.svg",
+      "/assets/catalogo/galeria/curcuma-3-unidades.svg",
+      "/assets/nutrition/curcuma.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/curcuma.png"
+  },
+  {
+    "slug": "feno-grego-taurina",
+    "title": "Feno Grego + Taurina - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/feno-grego-taurina.png",
+    "description": "Extrato de sementes de feno grego combinado com taurina. O catálogo detalha a composição por porção de duas cápsulas.",
+    "benefits": [
+      "400 mg de taurina por porção",
+      "300 mg de saponinas por porção"
+    ],
+    "pdf_page": 19,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,1 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4320,
+        "total_cents": 4320,
+        "original_total_cents": 5760,
+        "original_unit_price_cents": 5760
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3888,
+        "total_cents": 7776,
+        "original_total_cents": 10368,
+        "original_unit_price_cents": 5184
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3456,
+        "total_cents": 10368,
+        "original_total_cents": 13824,
+        "original_unit_price_cents": 4608
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/feno-grego-taurina.png",
+      "/assets/catalogo/angulos-recortados/feno-grego-taurina-14525de4ff58.png",
+      "/assets/catalogo/galeria/feno-grego-taurina-2-unidades.svg",
+      "/assets/catalogo/galeria/feno-grego-taurina-3-unidades.svg",
+      "/assets/nutrition/feno-grego-taurina.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/feno-grego-taurina.png"
+  },
+  {
+    "slug": "guarana",
+    "title": "Guaraná - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/guarana.png",
+    "description": "Guaraná Lucovita em cápsulas, com cafeína proveniente do extrato de Paullinia cupana. A porção informada no catálogo é de quatro cápsulas.",
+    "benefits": [
+      "103 mg de cafeína por porção",
+      "Cafeína proveniente do guaraná"
+    ],
+    "pdf_page": 20,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "2,0 g (4 cápsulas)",
+      "servings_per_package": 15,
+      "suggested_use": "Ingerir 4 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 3780,
+        "total_cents": 3780,
+        "original_total_cents": 5040,
+        "original_unit_price_cents": 5040
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3402,
+        "total_cents": 6804,
+        "original_total_cents": 9072,
+        "original_unit_price_cents": 4536
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3024,
+        "total_cents": 9072,
+        "original_total_cents": 12096,
+        "original_unit_price_cents": 4032
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/guarana.png",
+      "/assets/catalogo/angulos-recortados/guarana-010f9336fc2a.png",
+      "/assets/catalogo/galeria/guarana-2-unidades.svg",
+      "/assets/catalogo/galeria/guarana-3-unidades.svg",
+      "/assets/nutrition/guarana.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/guarana.png"
+  },
+  {
+    "slug": "l-treonat-magnesio",
+    "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+    "category": "Sono e equilíbrio",
+    "image": "/assets/catalogo/l-treonat-magnesio.png",
+    "description": "Fórmula Lucovita com magnésio e L-treonina, apresentada em cápsulas. A composição nutricional é informada por porção de duas cápsulas.",
+    "benefits": [
+      "120 mg de magnésio por porção",
+      "200 mg de L-treonina por porção"
+    ],
+    "pdf_page": 21,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,1 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 3996,
+        "total_cents": 3996,
+        "original_total_cents": 5328,
+        "original_unit_price_cents": 5328
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3597,
+        "total_cents": 7193,
+        "original_total_cents": 9590,
+        "original_unit_price_cents": 4795
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3197,
+        "total_cents": 9590,
+        "original_total_cents": 12787,
+        "original_unit_price_cents": 4262
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/l-treonat-magnesio.png",
+      "/assets/catalogo/angulos-recortados/l-treonat-magnesio-2dc9bbb8fd23.png",
+      "/assets/catalogo/galeria/l-treonat-magnesio-2-unidades.svg",
+      "/assets/catalogo/galeria/l-treonat-magnesio-3-unidades.svg",
+      "/assets/nutrition/l-treonat-magnesio.png"
+    ],
+    "hover_angle": "vista-superior-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/l-treonat-magnesio.png"
+  },
+  {
+    "slug": "magnesio-malato-zinco",
+    "title": "Magnésio Malato + Zinco - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/magnesio-malato-zinco.png",
+    "description": "Magnésio na forma malato combinado com zinco em uma fórmula de dois minerais. O catálogo apresenta os teores por porção de duas cápsulas.",
+    "benefits": [
+      "63 mg de magnésio por porção",
+      "7 mg de zinco por porção"
+    ],
+    "pdf_page": 22,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4082,
+        "total_cents": 4082,
+        "original_total_cents": 5442,
+        "original_unit_price_cents": 5442
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3674,
+        "total_cents": 7348,
+        "original_total_cents": 9797,
+        "original_unit_price_cents": 4898
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3265,
+        "total_cents": 9796,
+        "original_total_cents": 13061,
+        "original_unit_price_cents": 4354
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/magnesio-malato-zinco.png",
+      "/assets/catalogo/angulos-recortados/magnesio-malato-zinco-3c22e1601ee2.png",
+      "/assets/catalogo/galeria/magnesio-malato-zinco-2-unidades.svg",
+      "/assets/catalogo/galeria/magnesio-malato-zinco-3-unidades.svg",
+      "/assets/nutrition/magnesio-malato-zinco.png"
+    ],
+    "hover_angle": "vista-inferior-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/magnesio-malato-zinco.png"
+  },
+  {
+    "slug": "magnesio-malato",
+    "title": "Magnésio Malato - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/magnesio-malato.png",
+    "description": "Magnésio Malato Lucovita em cápsulas. A ficha nutricional informa 100 mg de magnésio por porção de duas cápsulas.",
+    "benefits": [
+      "Magnésio na forma malato",
+      "100 mg de magnésio por porção"
+    ],
+    "pdf_page": 23,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 3834,
+        "total_cents": 3834,
+        "original_total_cents": 5112,
+        "original_unit_price_cents": 5112
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3451,
+        "total_cents": 6901,
+        "original_total_cents": 9202,
+        "original_unit_price_cents": 4601
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3067,
+        "total_cents": 9202,
+        "original_total_cents": 12269,
+        "original_unit_price_cents": 4090
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/magnesio-malato.png",
+      "/assets/catalogo/angulos-recortados/magnesio-malato-79e12623ba97.png",
+      "/assets/catalogo/galeria/magnesio-malato-2-unidades.svg",
+      "/assets/catalogo/galeria/magnesio-malato-3-unidades.svg",
+      "/assets/nutrition/magnesio-malato.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/magnesio-malato.png"
+  },
+  {
+    "slug": "melatonina-triptofano",
+    "title": "Melatonina + Triptofano - 60 cápsulas",
+    "category": "Sono e equilíbrio",
+    "image": "/assets/catalogo/melatonina-triptofano.png",
+    "description": "Melatonina e triptofano reunidos com vitaminas B3 e B6 e magnésio. A composição do catálogo é apresentada por porção de uma cápsula.",
+    "benefits": [
+      "0,21 mg de melatonina e 100 mg de triptofano por porção",
+      "Vitaminas B3 e B6 e magnésio na fórmula"
+    ],
+    "pdf_page": 24,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,5 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4482,
+        "total_cents": 4482,
+        "original_total_cents": 5976,
+        "original_unit_price_cents": 5976
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4034,
+        "total_cents": 8068,
+        "original_total_cents": 10757,
+        "original_unit_price_cents": 5378
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3586,
+        "total_cents": 10757,
+        "original_total_cents": 14342,
+        "original_unit_price_cents": 4781
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/melatonina-triptofano.png",
+      "/assets/catalogo/angulos-recortados/melatonina-triptofano-9aa0859654a8.png",
+      "/assets/catalogo/galeria/melatonina-triptofano-2-unidades.svg",
+      "/assets/catalogo/galeria/melatonina-triptofano-3-unidades.svg",
+      "/assets/nutrition/melatonina-triptofano.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/melatonina-triptofano.png"
+  },
+  {
+    "slug": "omega-3",
+    "title": "Ômega 3 - 60 cápsulas",
+    "category": "Saúde cardiovascular",
+    "image": "/assets/catalogo/omega-3.png",
+    "description": "Ômega 3 Lucovita em cápsulas de óleo de peixe, com EPA e DHA detalhados na ficha do produto. A porção indicada corresponde a três cápsulas.",
+    "benefits": [
+      "1.053 mg de ômega 3 por porção",
+      "540 mg de EPA e 360 mg de DHA por porção"
+    ],
+    "pdf_page": 25,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "4,0 g (3 cápsulas)",
+      "servings_per_package": 20,
+      "suggested_use": "Ingerir 3 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4941,
+        "total_cents": 4941,
+        "original_total_cents": 6588,
+        "original_unit_price_cents": 6588
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4447,
+        "total_cents": 8894,
+        "original_total_cents": 11858,
+        "original_unit_price_cents": 5929
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3953,
+        "total_cents": 11858,
+        "original_total_cents": 15811,
+        "original_unit_price_cents": 5270
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/omega-3.png",
+      "/assets/catalogo/angulos-recortados/omega-3-7e922dd90a24.png",
+      "/assets/catalogo/galeria/omega-3-2-unidades.svg",
+      "/assets/catalogo/galeria/omega-3-3-unidades.svg",
+      "/assets/nutrition/omega-3.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/omega-3.png"
+  },
+  {
+    "slug": "taurato-magnesio",
+    "title": "Taurato de Magnésio - 60 cápsulas",
+    "category": "Sono e equilíbrio",
+    "image": "/assets/catalogo/taurato-magnesio.png",
+    "description": "Taurato de Magnésio Lucovita combina magnésio e taurina em cápsulas. O catálogo apresenta 105 mg de magnésio por porção de três cápsulas.",
+    "benefits": [
+      "Magnésio combinado com taurina",
+      "105 mg de magnésio por porção"
+    ],
+    "pdf_page": 26,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,5 g (3 cápsulas)",
+      "servings_per_package": 20,
+      "suggested_use": "Ingerir 3 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 3564,
+        "total_cents": 3564,
+        "original_total_cents": 4752,
+        "original_unit_price_cents": 4752
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 3208,
+        "total_cents": 6415,
+        "original_total_cents": 8554,
+        "original_unit_price_cents": 4277
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2851,
+        "total_cents": 8554,
+        "original_total_cents": 11405,
+        "original_unit_price_cents": 3802
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/taurato-magnesio.png",
+      "/assets/catalogo/angulos-recortados/taurato-magnesio-8bd6a46db6b1.png",
+      "/assets/catalogo/galeria/taurato-magnesio-2-unidades.svg",
+      "/assets/catalogo/galeria/taurato-magnesio-3-unidades.svg",
+      "/assets/nutrition/taurato-magnesio.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/taurato-magnesio.png"
+  },
+  {
+    "slug": "vitamina-b12",
+    "title": "Vitamina B12 - 60 cápsulas",
+    "category": "Energia e foco",
+    "image": "/assets/catalogo/vitamina-b12.png",
+    "description": "Vitamina B12 Lucovita em cápsulas, com cianocobalamina. A tabela nutricional informa 9,94 mcg de vitamina B12 por porção.",
+    "benefits": [
+      "Vitamina B12 na forma cianocobalamina",
+      "9,94 mcg de vitamina B12 por porção"
+    ],
+    "pdf_page": 27,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,5 g (1 cápsula)",
+      "servings_per_package": null,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 2835,
+        "total_cents": 2835,
+        "original_total_cents": 3780,
+        "original_unit_price_cents": 3780
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 2552,
+        "total_cents": 5103,
+        "original_total_cents": 6804,
+        "original_unit_price_cents": 3402
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 2268,
+        "total_cents": 6804,
+        "original_total_cents": 9072,
+        "original_unit_price_cents": 3024
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/vitamina-b12.png",
+      "/assets/catalogo/angulos-recortados/vitamina-b12-d9e55160fc4d.png",
+      "/assets/catalogo/galeria/vitamina-b12-2-unidades.svg",
+      "/assets/catalogo/galeria/vitamina-b12-3-unidades.svg",
+      "/assets/nutrition/vitamina-b12.png"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/vitamina-b12.png"
+  },
+  {
+    "slug": "colageno-tipo-2-curcuma",
+    "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+    "category": "Articulações e ossos",
+    "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+    "description": "Colágeno tipo II não desnaturado combinado com cúrcuma em cápsulas. O catálogo apresenta os teores por porção de duas cápsulas.",
+    "benefits": [
+      "40 mg de colágeno tipo II por porção",
+      "80 mg de curcumina por porção"
+    ],
+    "pdf_page": 28,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 5076,
+        "total_cents": 5076,
+        "original_total_cents": 6768,
+        "original_unit_price_cents": 6768
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4569,
+        "total_cents": 9137,
+        "original_total_cents": 12182,
+        "original_unit_price_cents": 6091
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 4061,
+        "total_cents": 12182,
+        "original_total_cents": 16243,
+        "original_unit_price_cents": 5414
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/colageno-tipo-2-curcuma.png",
+      "/assets/catalogo/angulos-recortados/colageno-tipo-2-curcuma-d354c27d1ddd.png",
+      "/assets/catalogo/galeria/colageno-tipo-2-curcuma-2-unidades.svg",
+      "/assets/catalogo/galeria/colageno-tipo-2-curcuma-3-unidades.svg",
+      "/assets/nutrition/colageno-tipo-2-curcuma.png"
+    ],
+    "hover_angle": "vista-inferior-direita",
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/colageno-tipo-2-curcuma.png"
+  },
+  {
+    "slug": "cabelo-unha-pele",
+    "title": "Cabelo, Unha e Pele - 60 cápsulas",
+    "category": "Beleza",
+    "image": "/assets/catalogo/cabelo-unha-pele.png",
+    "description": "Cabelo, Unha e Pele Lucof reúne vitaminas B6 e B7 (biotina), zinco, selênio e cromo. A combinação foi apresentada no catálogo em cápsulas para integrar uma rotina de suplementação de micronutrientes.",
+    "benefits": [
+      "Vitaminas B6 e B7 (biotina) na composição",
+      "Zinco, selênio e cromo na mesma fórmula"
+    ],
+    "pdf_page": 29,
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "60 cápsulas",
+      "portion": null,
+      "servings_per_package": null,
+      "suggested_use": "Ingerir 2 cápsulas ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4806,
+        "total_cents": 4806,
+        "original_total_cents": 6408,
+        "original_unit_price_cents": 6408
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4326,
+        "total_cents": 8651,
+        "original_total_cents": 11534,
+        "original_unit_price_cents": 5767
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 3845,
+        "total_cents": 11534,
+        "original_total_cents": 15379,
+        "original_unit_price_cents": 5126
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/cabelo-unha-pele.png",
+      "/assets/catalogo/angulos-recortados/cabelo-unha-pele-43e66599a47b.png",
+      "/assets/catalogo/galeria/cabelo-unha-pele-2-unidades.svg",
+      "/assets/catalogo/galeria/cabelo-unha-pele-3-unidades.svg",
+      "/assets/nutrition/cabelo-unha-pele.png"
+    ],
+    "hover_angle": "vista-superior-direita",
+    "brand": "Lucof",
+    "card_media": "standard",
+    "nutrition_image": "/assets/nutrition/cabelo-unha-pele.png"
+  },
+  {
+    "slug": "thermo-power",
+    "title": "Thermo Power - 60 cápsulas",
+    "category": "Performance",
+    "image": "/assets/catalogo/thermo-power.png",
+    "description": "Thermo Power Lucof é uma fórmula da linha Performance com cafeína. A ficha nutricional informa 400 mg por porção de duas cápsulas.",
+    "benefits": [
+      "400 mg de cafeína por porção",
+      "Porção de 2 cápsulas, conforme o catálogo"
+    ],
+    "pdf_page": 30,
+    "specifications": {
+      "line": "Performance",
+      "package_content": "60 cápsulas",
+      "portion": "1,0 g (2 cápsulas)",
+      "servings_per_package": 30,
+      "suggested_use": "Ingerir 2 cápsulas ao dia 30 minutos antes do treino."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 6404,
+        "total_cents": 6404,
+        "original_total_cents": 8538,
+        "original_unit_price_cents": 8538
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 5764,
+        "total_cents": 11527,
+        "original_total_cents": 15370,
+        "original_unit_price_cents": 7685
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 5123,
+        "total_cents": 15368,
+        "original_total_cents": 20491,
+        "original_unit_price_cents": 6830
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/thermo-power.png",
+      "/assets/catalogo/angulos-recortados/thermo-power-24fa0b0a1c90.png",
+      "/assets/catalogo/galeria/thermo-power-2-unidades.svg",
+      "/assets/catalogo/galeria/thermo-power-3-unidades.svg",
+      "/assets/nutrition/thermo-power.png"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "standard",
+    "nutrition_image": "/assets/nutrition/thermo-power.png"
+  },
+  {
+    "slug": "creatina-300g",
+    "title": "Creatina Monohidratada - 300 g",
+    "category": "Performance",
+    "image": "/assets/catalogo/creatina-300g.png",
+    "description": "Creatina monohidratada Lucof em pó, sem sabor e sem aditivos, no pote de 300 g. Pode ser misturada em água ou suco conforme o preparo indicado no catálogo.",
+    "benefits": [
+      "Creatina monohidratada sem sabor",
+      "Embalagem de 300 g"
+    ],
+    "pdf_page": 31,
+    "specifications": {
+      "line": "Performance",
+      "package_content": "300 g",
+      "portion": null,
+      "servings_per_package": null,
+      "suggested_use": "Misturar 3g (1 colher dosadora) em 200 ml de água ou suco gelado, meia hora antes do treino ou atividade física intensa. Consumir no máximo uma porção de 3g ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 7830,
+        "total_cents": 7830,
+        "original_total_cents": 10440,
+        "original_unit_price_cents": 10440
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 7047,
+        "total_cents": 14094,
+        "original_total_cents": 18792,
+        "original_unit_price_cents": 9396
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 6264,
+        "total_cents": 18792,
+        "original_total_cents": 25056,
+        "original_unit_price_cents": 8352
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/creatina-300g.png",
+      "/assets/catalogo/angulos-recortados/creatina-300g-5522662b0765.png",
+      "/assets/catalogo/galeria/creatina-300g-2-unidades.svg",
+      "/assets/catalogo/galeria/creatina-300g-3-unidades.svg",
+      "/assets/catalogo/galeria/creatina-300g-informacoes.svg"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "standard"
+  },
+  {
+    "slug": "creatina-150g",
+    "title": "Creatina Monohidratada - 150 g",
+    "category": "Performance",
+    "image": "/assets/catalogo/creatina-150g.png",
+    "description": "Creatina monohidratada Lucof em pó, sem sabor, na embalagem compacta de 150 g. Pode ser misturada em água ou suco conforme o preparo indicado no catálogo.",
+    "benefits": [
+      "Creatina monohidratada sem sabor",
+      "Embalagem de 150 g"
+    ],
+    "pdf_page": 32,
+    "specifications": {
+      "line": "Performance",
+      "package_content": "150 g",
+      "portion": null,
+      "servings_per_package": null,
+      "suggested_use": "Misturar 3g (1 colher dosadora) em 200 ml de água ou suco gelado, meia hora antes do treino ou atividade física intensa. Consumir no máximo uma porção de 3g ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 5103,
+        "total_cents": 5103,
+        "original_total_cents": 6804,
+        "original_unit_price_cents": 6804
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4593,
+        "total_cents": 9185,
+        "original_total_cents": 12247,
+        "original_unit_price_cents": 6124
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 4082,
+        "total_cents": 12247,
+        "original_total_cents": 16330,
+        "original_unit_price_cents": 5443
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/creatina-150g.png",
+      "/assets/catalogo/angulos-recortados/creatina-150g-cbc48ee6a02f.png",
+      "/assets/catalogo/galeria/creatina-150g-2-unidades.svg",
+      "/assets/catalogo/galeria/creatina-150g-3-unidades.svg",
+      "/assets/catalogo/galeria/creatina-150g-informacoes.svg"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "compact"
+  },
+  {
+    "slug": "creatina-hpcl-capsulas",
+    "title": "Creatina HPCL - 120 cápsulas",
+    "category": "Performance",
+    "image": "/assets/catalogo/creatina-hpcl-capsulas.png",
+    "description": "Creatina HPCL Lucof em cápsulas, apresentada no catálogo como monohidratada e micronizada. A embalagem de 120 cápsulas oferece uma alternativa sem preparo de bebida.",
+    "benefits": [
+      "Creatina monohidratada e micronizada",
+      "Apresentação prática em cápsulas"
+    ],
+    "pdf_page": 33,
+    "specifications": {
+      "line": "Performance",
+      "package_content": "120 cápsulas",
+      "portion": null,
+      "servings_per_package": null,
+      "suggested_use": "Ingerir 4 cápsulas ao dia. Pode ser consumida antes ou após o treino."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 9408,
+        "total_cents": 9408,
+        "original_total_cents": 12544,
+        "original_unit_price_cents": 12544
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 8467,
+        "total_cents": 16933,
+        "original_total_cents": 22577,
+        "original_unit_price_cents": 11288
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 7526,
+        "total_cents": 22577,
+        "original_total_cents": 30103,
+        "original_unit_price_cents": 10034
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/creatina-hpcl-capsulas.png",
+      "/assets/catalogo/angulos-recortados/creatina-hpcl-capsulas-3b89e5ac5c9b.png",
+      "/assets/catalogo/galeria/creatina-hpcl-capsulas-2-unidades.svg",
+      "/assets/catalogo/galeria/creatina-hpcl-capsulas-3-unidades.svg",
+      "/assets/catalogo/galeria/creatina-hpcl-capsulas-informacoes.svg"
+    ],
+    "hover_angle": "inclinado-direita",
+    "brand": "Lucof",
+    "card_media": "standard"
+  },
+  {
+    "slug": "bcaa-411",
+    "title": "BCAA 4:1:1 - 120 cápsulas",
+    "category": "Performance",
+    "image": "/assets/catalogo/bcaa-411.png",
+    "description": "BCAA 4:1:1 Lucof combina leucina, valina e isoleucina com vitamina B6. A proporção 4:1:1 destaca a leucina na composição.",
+    "benefits": [
+      "Leucina, valina e isoleucina na fórmula",
+      "Vitamina B6 na composição"
+    ],
+    "pdf_page": 34,
+    "specifications": {
+      "line": "Performance",
+      "package_content": "120 cápsulas",
+      "portion": null,
+      "servings_per_package": null,
+      "suggested_use": "Ingerir 4 cápsulas ao dia ou conforme orientação do nutricionista ou médico."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 8640,
+        "total_cents": 8640,
+        "original_total_cents": 11520,
+        "original_unit_price_cents": 11520
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 7776,
+        "total_cents": 15552,
+        "original_total_cents": 20736,
+        "original_unit_price_cents": 10368
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 6912,
+        "total_cents": 20736,
+        "original_total_cents": 27648,
+        "original_unit_price_cents": 9216
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/bcaa-411.png",
+      "/assets/catalogo/angulos-recortados/bcaa-411-c5d32d1a7311.png",
+      "/assets/catalogo/galeria/bcaa-411-2-unidades.svg",
+      "/assets/catalogo/galeria/bcaa-411-3-unidades.svg",
+      "/assets/catalogo/galeria/bcaa-411-informacoes.svg"
+    ],
+    "hover_angle": "inclinado-esquerda",
+    "brand": "Lucof",
+    "card_media": "standard"
+  },
+  {
+    "slug": "nac",
+    "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+    "category": "Vitaminas e minerais",
+    "image": "/assets/catalogo/nac.png",
+    "description": "NAC (N-acetil L-cisteína) Lucovita em cápsulas. O catálogo informa 600 mg de L-cisteína por porção de uma cápsula.",
+    "benefits": [
+      "600 mg de L-cisteína por porção",
+      "Uma cápsula por porção"
+    ],
+    "pdf_page": 6,
+    "specifications": {
+      "line": "Lucovita",
+      "package_content": "60 cápsulas",
+      "portion": "0,9 g (1 cápsula)",
+      "servings_per_package": 60,
+      "suggested_use": "Ingerir 1 cápsula ao dia."
+    },
+    "tiers": [
+      {
+        "quantity": 1,
+        "unit_price_cents": 4000,
+        "total_cents": 4000,
+        "original_total_cents": 4000,
+        "original_unit_price_cents": 4000
+      },
+      {
+        "quantity": 2,
+        "unit_price_cents": 4000,
+        "total_cents": 8000,
+        "original_total_cents": 8000,
+        "original_unit_price_cents": 4000
+      },
+      {
+        "quantity": 3,
+        "unit_price_cents": 4000,
+        "total_cents": 12000,
+        "original_total_cents": 12000,
+        "original_unit_price_cents": 4000
+      }
+    ],
+    "gallery": [
+      "/assets/catalogo/nac.png",
+      "/assets/nutrition/nac.png"
+    ],
+    "brand": "Lucof",
+    "card_media": "compact",
+    "nutrition_image": "/assets/nutrition/nac.png"
+  }
+]

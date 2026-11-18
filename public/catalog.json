@@ -1,0 +1,2536 @@
+[
+  {
+    "slug": "5-magnesios--1",
+    "title": "5 Magnésios 500 mg - 60 cápsulas",
+    "price_cents": 4023,
+    "unit_price_cents": 4023,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=5-magnesios",
+    "image": "/assets/catalogo/5-magnesios.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/5-magnesios-263a74d65074.png",
+    "original_price_cents": 5364,
+    "original_unit_price_cents": 5364
+  },
+  {
+    "slug": "5-magnesios--2",
+    "title": "5 Magnésios 500 mg - 60 cápsulas - 2 unidades",
+    "price_cents": 7241,
+    "unit_price_cents": 3621,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=5-magnesios",
+    "image": "/assets/catalogo/5-magnesios.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/5-magnesios-263a74d65074.png",
+    "original_price_cents": 9655,
+    "original_unit_price_cents": 4828
+  },
+  {
+    "slug": "5-magnesios--3",
+    "title": "5 Magnésios 500 mg - 60 cápsulas - 3 unidades",
+    "price_cents": 9655,
+    "unit_price_cents": 3218,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=5-magnesios",
+    "image": "/assets/catalogo/5-magnesios.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/5-magnesios-263a74d65074.png",
+    "original_price_cents": 12874,
+    "original_unit_price_cents": 4291
+  },
+  {
+    "slug": "vitamina-d3--1",
+    "title": "Vitamina D3 2000 UI - 60 cápsulas",
+    "price_cents": 2673,
+    "unit_price_cents": 2673,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=vitamina-d3",
+    "image": "/assets/catalogo/vitamina-d3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-d3-597fbceafcef.png",
+    "original_price_cents": 3564,
+    "original_unit_price_cents": 3564
+  },
+  {
+    "slug": "vitamina-d3--2",
+    "title": "Vitamina D3 2000 UI - 60 cápsulas - 2 unidades",
+    "price_cents": 4811,
+    "unit_price_cents": 2406,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=vitamina-d3",
+    "image": "/assets/catalogo/vitamina-d3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-d3-597fbceafcef.png",
+    "original_price_cents": 6415,
+    "original_unit_price_cents": 3208
+  },
+  {
+    "slug": "vitamina-d3--3",
+    "title": "Vitamina D3 2000 UI - 60 cápsulas - 3 unidades",
+    "price_cents": 6415,
+    "unit_price_cents": 2138,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=vitamina-d3",
+    "image": "/assets/catalogo/vitamina-d3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-d3-597fbceafcef.png",
+    "original_price_cents": 8554,
+    "original_unit_price_cents": 2851
+  },
+  {
+    "slug": "zinco--1",
+    "title": "Zinco - 60 cápsulas",
+    "price_cents": 2808,
+    "unit_price_cents": 2808,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=zinco",
+    "image": "/assets/catalogo/zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/zinco-8e13e4598383.png",
+    "original_price_cents": 3744,
+    "original_unit_price_cents": 3744
+  },
+  {
+    "slug": "zinco--2",
+    "title": "Zinco - 60 cápsulas - 2 unidades",
+    "price_cents": 5054,
+    "unit_price_cents": 2527,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=zinco",
+    "image": "/assets/catalogo/zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/zinco-8e13e4598383.png",
+    "original_price_cents": 6739,
+    "original_unit_price_cents": 3370
+  },
+  {
+    "slug": "zinco--3",
+    "title": "Zinco - 60 cápsulas - 3 unidades",
+    "price_cents": 6739,
+    "unit_price_cents": 2246,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=zinco",
+    "image": "/assets/catalogo/zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/zinco-8e13e4598383.png",
+    "original_price_cents": 8986,
+    "original_unit_price_cents": 2995
+  },
+  {
+    "slug": "artritol--1",
+    "title": "Artritol 600 mg - 60 cápsulas",
+    "price_cents": 4914,
+    "unit_price_cents": 4914,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=artritol",
+    "image": "/assets/catalogo/artritol.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/artritol-9fd2373a64e8.png",
+    "original_price_cents": 6552,
+    "original_unit_price_cents": 6552
+  },
+  {
+    "slug": "artritol--2",
+    "title": "Artritol 600 mg - 60 cápsulas - 2 unidades",
+    "price_cents": 8845,
+    "unit_price_cents": 4423,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=artritol",
+    "image": "/assets/catalogo/artritol.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/artritol-9fd2373a64e8.png",
+    "original_price_cents": 11794,
+    "original_unit_price_cents": 5897
+  },
+  {
+    "slug": "artritol--3",
+    "title": "Artritol 600 mg - 60 cápsulas - 3 unidades",
+    "price_cents": 11794,
+    "unit_price_cents": 3931,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=artritol",
+    "image": "/assets/catalogo/artritol.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/artritol-9fd2373a64e8.png",
+    "original_price_cents": 15725,
+    "original_unit_price_cents": 5242
+  },
+  {
+    "slug": "biotina-cromo-selenio--1",
+    "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+    "price_cents": 4455,
+    "unit_price_cents": 4455,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=biotina-cromo-selenio",
+    "image": "/assets/catalogo/biotina-cromo-selenio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/biotina-cromo-selenio-65b8f0b605ef.png",
+    "original_price_cents": 5940,
+    "original_unit_price_cents": 5940
+  },
+  {
+    "slug": "biotina-cromo-selenio--2",
+    "title": "Biotina + Cromo + Selênio - 60 cápsulas - 2 unidades",
+    "price_cents": 8019,
+    "unit_price_cents": 4010,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=biotina-cromo-selenio",
+    "image": "/assets/catalogo/biotina-cromo-selenio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/biotina-cromo-selenio-65b8f0b605ef.png",
+    "original_price_cents": 10692,
+    "original_unit_price_cents": 5346
+  },
+  {
+    "slug": "biotina-cromo-selenio--3",
+    "title": "Biotina + Cromo + Selênio - 60 cápsulas - 3 unidades",
+    "price_cents": 10692,
+    "unit_price_cents": 3564,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=biotina-cromo-selenio",
+    "image": "/assets/catalogo/biotina-cromo-selenio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/biotina-cromo-selenio-65b8f0b605ef.png",
+    "original_price_cents": 14256,
+    "original_unit_price_cents": 4752
+  },
+  {
+    "slug": "calcio-mdk--1",
+    "title": "Cálcio MDK - 60 cápsulas",
+    "price_cents": 4023,
+    "unit_price_cents": 4023,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=calcio-mdk",
+    "image": "/assets/catalogo/calcio-mdk.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/calcio-mdk-49e09c6146b2.png",
+    "original_price_cents": 5364,
+    "original_unit_price_cents": 5364
+  },
+  {
+    "slug": "calcio-mdk--2",
+    "title": "Cálcio MDK - 60 cápsulas - 2 unidades",
+    "price_cents": 7241,
+    "unit_price_cents": 3621,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=calcio-mdk",
+    "image": "/assets/catalogo/calcio-mdk.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/calcio-mdk-49e09c6146b2.png",
+    "original_price_cents": 9655,
+    "original_unit_price_cents": 4828
+  },
+  {
+    "slug": "calcio-mdk--3",
+    "title": "Cálcio MDK - 60 cápsulas - 3 unidades",
+    "price_cents": 9655,
+    "unit_price_cents": 3218,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=calcio-mdk",
+    "image": "/assets/catalogo/calcio-mdk.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/calcio-mdk-49e09c6146b2.png",
+    "original_price_cents": 12874,
+    "original_unit_price_cents": 4291
+  },
+  {
+    "slug": "cloreto-magnesio-pa--1",
+    "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+    "price_cents": 2781,
+    "unit_price_cents": 2781,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=cloreto-magnesio-pa",
+    "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cloreto-magnesio-pa-ca3b642bb364.png",
+    "original_price_cents": 3708,
+    "original_unit_price_cents": 3708
+  },
+  {
+    "slug": "cloreto-magnesio-pa--2",
+    "title": "Cloreto de Magnésio P.A. - 60 cápsulas - 2 unidades",
+    "price_cents": 5006,
+    "unit_price_cents": 2503,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=cloreto-magnesio-pa",
+    "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cloreto-magnesio-pa-ca3b642bb364.png",
+    "original_price_cents": 6674,
+    "original_unit_price_cents": 3337
+  },
+  {
+    "slug": "cloreto-magnesio-pa--3",
+    "title": "Cloreto de Magnésio P.A. - 60 cápsulas - 3 unidades",
+    "price_cents": 6674,
+    "unit_price_cents": 2225,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=cloreto-magnesio-pa",
+    "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cloreto-magnesio-pa-ca3b642bb364.png",
+    "original_price_cents": 8899,
+    "original_unit_price_cents": 2966
+  },
+  {
+    "slug": "coenzima-q10-50mg--1",
+    "title": "Coenzima Q10 50 mg - 60 cápsulas",
+    "price_cents": 6237,
+    "unit_price_cents": 6237,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-50mg",
+    "image": "/assets/catalogo/coenzima-q10-50mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-50mg-97be65927443.png",
+    "original_price_cents": 8316,
+    "original_unit_price_cents": 8316
+  },
+  {
+    "slug": "coenzima-q10-50mg--2",
+    "title": "Coenzima Q10 50 mg - 60 cápsulas - 2 unidades",
+    "price_cents": 11227,
+    "unit_price_cents": 5614,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-50mg",
+    "image": "/assets/catalogo/coenzima-q10-50mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-50mg-97be65927443.png",
+    "original_price_cents": 14969,
+    "original_unit_price_cents": 7484
+  },
+  {
+    "slug": "coenzima-q10-50mg--3",
+    "title": "Coenzima Q10 50 mg - 60 cápsulas - 3 unidades",
+    "price_cents": 14969,
+    "unit_price_cents": 4990,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-50mg",
+    "image": "/assets/catalogo/coenzima-q10-50mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-50mg-97be65927443.png",
+    "original_price_cents": 19958,
+    "original_unit_price_cents": 6653
+  },
+  {
+    "slug": "coenzima-q10-100mg--1",
+    "title": "Coenzima Q10 100 mg - 60 cápsulas",
+    "price_cents": 8586,
+    "unit_price_cents": 8586,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-100mg",
+    "image": "/assets/catalogo/coenzima-q10-100mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-100mg-a6d6085502b2.png",
+    "original_price_cents": 11448,
+    "original_unit_price_cents": 11448
+  },
+  {
+    "slug": "coenzima-q10-100mg--2",
+    "title": "Coenzima Q10 100 mg - 60 cápsulas - 2 unidades",
+    "price_cents": 15455,
+    "unit_price_cents": 7728,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-100mg",
+    "image": "/assets/catalogo/coenzima-q10-100mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-100mg-a6d6085502b2.png",
+    "original_price_cents": 20606,
+    "original_unit_price_cents": 10303
+  },
+  {
+    "slug": "coenzima-q10-100mg--3",
+    "title": "Coenzima Q10 100 mg - 60 cápsulas - 3 unidades",
+    "price_cents": 20606,
+    "unit_price_cents": 6869,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=coenzima-q10-100mg",
+    "image": "/assets/catalogo/coenzima-q10-100mg.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/coenzima-q10-100mg-a6d6085502b2.png",
+    "original_price_cents": 27475,
+    "original_unit_price_cents": 9158
+  },
+  {
+    "slug": "colageno-tipo-2--1",
+    "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+    "price_cents": 4752,
+    "unit_price_cents": 4752,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2",
+    "image": "/assets/catalogo/colageno-tipo-2.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-6e90076aaf16.png",
+    "original_price_cents": 6336,
+    "original_unit_price_cents": 6336
+  },
+  {
+    "slug": "colageno-tipo-2--2",
+    "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas - 2 unidades",
+    "price_cents": 8554,
+    "unit_price_cents": 4277,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2",
+    "image": "/assets/catalogo/colageno-tipo-2.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-6e90076aaf16.png",
+    "original_price_cents": 11405,
+    "original_unit_price_cents": 5702
+  },
+  {
+    "slug": "colageno-tipo-2--3",
+    "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas - 3 unidades",
+    "price_cents": 11405,
+    "unit_price_cents": 3802,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2",
+    "image": "/assets/catalogo/colageno-tipo-2.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-6e90076aaf16.png",
+    "original_price_cents": 15206,
+    "original_unit_price_cents": 5069
+  },
+  {
+    "slug": "complexo-b--1",
+    "title": "Complexo B - 60 cápsulas",
+    "price_cents": 2646,
+    "unit_price_cents": 2646,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=complexo-b",
+    "image": "/assets/catalogo/complexo-b.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/complexo-b-bf2c0068648f.png",
+    "original_price_cents": 3528,
+    "original_unit_price_cents": 3528
+  },
+  {
+    "slug": "complexo-b--2",
+    "title": "Complexo B - 60 cápsulas - 2 unidades",
+    "price_cents": 4763,
+    "unit_price_cents": 2382,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=complexo-b",
+    "image": "/assets/catalogo/complexo-b.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/complexo-b-bf2c0068648f.png",
+    "original_price_cents": 6350,
+    "original_unit_price_cents": 3175
+  },
+  {
+    "slug": "complexo-b--3",
+    "title": "Complexo B - 60 cápsulas - 3 unidades",
+    "price_cents": 6350,
+    "unit_price_cents": 2117,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=complexo-b",
+    "image": "/assets/catalogo/complexo-b.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/complexo-b-bf2c0068648f.png",
+    "original_price_cents": 8467,
+    "original_unit_price_cents": 2822
+  },
+  {
+    "slug": "curcuma--1",
+    "title": "Cúrcuma - 60 cápsulas",
+    "price_cents": 5076,
+    "unit_price_cents": 5076,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=curcuma",
+    "image": "/assets/catalogo/curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/curcuma-5b7b512c6810.png",
+    "original_price_cents": 6768,
+    "original_unit_price_cents": 6768
+  },
+  {
+    "slug": "curcuma--2",
+    "title": "Cúrcuma - 60 cápsulas - 2 unidades",
+    "price_cents": 9137,
+    "unit_price_cents": 4569,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=curcuma",
+    "image": "/assets/catalogo/curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/curcuma-5b7b512c6810.png",
+    "original_price_cents": 12182,
+    "original_unit_price_cents": 6091
+  },
+  {
+    "slug": "curcuma--3",
+    "title": "Cúrcuma - 60 cápsulas - 3 unidades",
+    "price_cents": 12182,
+    "unit_price_cents": 4061,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=curcuma",
+    "image": "/assets/catalogo/curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/curcuma-5b7b512c6810.png",
+    "original_price_cents": 16243,
+    "original_unit_price_cents": 5414
+  },
+  {
+    "slug": "feno-grego-taurina--1",
+    "title": "Feno Grego + Taurina - 60 cápsulas",
+    "price_cents": 4320,
+    "unit_price_cents": 4320,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=feno-grego-taurina",
+    "image": "/assets/catalogo/feno-grego-taurina.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/feno-grego-taurina-14525de4ff58.png",
+    "original_price_cents": 5760,
+    "original_unit_price_cents": 5760
+  },
+  {
+    "slug": "feno-grego-taurina--2",
+    "title": "Feno Grego + Taurina - 60 cápsulas - 2 unidades",
+    "price_cents": 7776,
+    "unit_price_cents": 3888,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=feno-grego-taurina",
+    "image": "/assets/catalogo/feno-grego-taurina.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/feno-grego-taurina-14525de4ff58.png",
+    "original_price_cents": 10368,
+    "original_unit_price_cents": 5184
+  },
+  {
+    "slug": "feno-grego-taurina--3",
+    "title": "Feno Grego + Taurina - 60 cápsulas - 3 unidades",
+    "price_cents": 10368,
+    "unit_price_cents": 3456,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=feno-grego-taurina",
+    "image": "/assets/catalogo/feno-grego-taurina.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/feno-grego-taurina-14525de4ff58.png",
+    "original_price_cents": 13824,
+    "original_unit_price_cents": 4608
+  },
+  {
+    "slug": "guarana--1",
+    "title": "Guaraná - 60 cápsulas",
+    "price_cents": 3780,
+    "unit_price_cents": 3780,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=guarana",
+    "image": "/assets/catalogo/guarana.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/guarana-010f9336fc2a.png",
+    "original_price_cents": 5040,
+    "original_unit_price_cents": 5040
+  },
+  {
+    "slug": "guarana--2",
+    "title": "Guaraná - 60 cápsulas - 2 unidades",
+    "price_cents": 6804,
+    "unit_price_cents": 3402,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=guarana",
+    "image": "/assets/catalogo/guarana.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/guarana-010f9336fc2a.png",
+    "original_price_cents": 9072,
+    "original_unit_price_cents": 4536
+  },
+  {
+    "slug": "guarana--3",
+    "title": "Guaraná - 60 cápsulas - 3 unidades",
+    "price_cents": 9072,
+    "unit_price_cents": 3024,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=guarana",
+    "image": "/assets/catalogo/guarana.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/guarana-010f9336fc2a.png",
+    "original_price_cents": 12096,
+    "original_unit_price_cents": 4032
+  },
+  {
+    "slug": "l-treonat-magnesio--1",
+    "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+    "price_cents": 3996,
+    "unit_price_cents": 3996,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=l-treonat-magnesio",
+    "image": "/assets/catalogo/l-treonat-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/l-treonat-magnesio-2dc9bbb8fd23.png",
+    "original_price_cents": 5328,
+    "original_unit_price_cents": 5328
+  },
+  {
+    "slug": "l-treonat-magnesio--2",
+    "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas - 2 unidades",
+    "price_cents": 7193,
+    "unit_price_cents": 3597,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=l-treonat-magnesio",
+    "image": "/assets/catalogo/l-treonat-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/l-treonat-magnesio-2dc9bbb8fd23.png",
+    "original_price_cents": 9590,
+    "original_unit_price_cents": 4795
+  },
+  {
+    "slug": "l-treonat-magnesio--3",
+    "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas - 3 unidades",
+    "price_cents": 9590,
+    "unit_price_cents": 3197,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=l-treonat-magnesio",
+    "image": "/assets/catalogo/l-treonat-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/l-treonat-magnesio-2dc9bbb8fd23.png",
+    "original_price_cents": 12787,
+    "original_unit_price_cents": 4262
+  },
+  {
+    "slug": "magnesio-malato-zinco--1",
+    "title": "Magnésio Malato + Zinco - 60 cápsulas",
+    "price_cents": 4082,
+    "unit_price_cents": 4082,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=magnesio-malato-zinco",
+    "image": "/assets/catalogo/magnesio-malato-zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-zinco-3c22e1601ee2.png",
+    "original_price_cents": 5442,
+    "original_unit_price_cents": 5442
+  },
+  {
+    "slug": "magnesio-malato-zinco--2",
+    "title": "Magnésio Malato + Zinco - 60 cápsulas - 2 unidades",
+    "price_cents": 7348,
+    "unit_price_cents": 3674,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=magnesio-malato-zinco",
+    "image": "/assets/catalogo/magnesio-malato-zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-zinco-3c22e1601ee2.png",
+    "original_price_cents": 9797,
+    "original_unit_price_cents": 4898
+  },
+  {
+    "slug": "magnesio-malato-zinco--3",
+    "title": "Magnésio Malato + Zinco - 60 cápsulas - 3 unidades",
+    "price_cents": 9796,
+    "unit_price_cents": 3265,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=magnesio-malato-zinco",
+    "image": "/assets/catalogo/magnesio-malato-zinco.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-zinco-3c22e1601ee2.png",
+    "original_price_cents": 13061,
+    "original_unit_price_cents": 4354
+  },
+  {
+    "slug": "magnesio-malato--1",
+    "title": "Magnésio Malato - 60 cápsulas",
+    "price_cents": 3834,
+    "unit_price_cents": 3834,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=magnesio-malato",
+    "image": "/assets/catalogo/magnesio-malato.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-79e12623ba97.png",
+    "original_price_cents": 5112,
+    "original_unit_price_cents": 5112
+  },
+  {
+    "slug": "magnesio-malato--2",
+    "title": "Magnésio Malato - 60 cápsulas - 2 unidades",
+    "price_cents": 6901,
+    "unit_price_cents": 3451,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=magnesio-malato",
+    "image": "/assets/catalogo/magnesio-malato.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-79e12623ba97.png",
+    "original_price_cents": 9202,
+    "original_unit_price_cents": 4601
+  },
+  {
+    "slug": "magnesio-malato--3",
+    "title": "Magnésio Malato - 60 cápsulas - 3 unidades",
+    "price_cents": 9202,
+    "unit_price_cents": 3067,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=magnesio-malato",
+    "image": "/assets/catalogo/magnesio-malato.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/magnesio-malato-79e12623ba97.png",
+    "original_price_cents": 12269,
+    "original_unit_price_cents": 4090
+  },
+  {
+    "slug": "melatonina-triptofano--1",
+    "title": "Melatonina + Triptofano - 60 cápsulas",
+    "price_cents": 4482,
+    "unit_price_cents": 4482,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=melatonina-triptofano",
+    "image": "/assets/catalogo/melatonina-triptofano.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/melatonina-triptofano-9aa0859654a8.png",
+    "original_price_cents": 5976,
+    "original_unit_price_cents": 5976
+  },
+  {
+    "slug": "melatonina-triptofano--2",
+    "title": "Melatonina + Triptofano - 60 cápsulas - 2 unidades",
+    "price_cents": 8068,
+    "unit_price_cents": 4034,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=melatonina-triptofano",
+    "image": "/assets/catalogo/melatonina-triptofano.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/melatonina-triptofano-9aa0859654a8.png",
+    "original_price_cents": 10757,
+    "original_unit_price_cents": 5378
+  },
+  {
+    "slug": "melatonina-triptofano--3",
+    "title": "Melatonina + Triptofano - 60 cápsulas - 3 unidades",
+    "price_cents": 10757,
+    "unit_price_cents": 3586,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=melatonina-triptofano",
+    "image": "/assets/catalogo/melatonina-triptofano.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/melatonina-triptofano-9aa0859654a8.png",
+    "original_price_cents": 14342,
+    "original_unit_price_cents": 4781
+  },
+  {
+    "slug": "omega-3--1",
+    "title": "Ômega 3 - 60 cápsulas",
+    "price_cents": 4941,
+    "unit_price_cents": 4941,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=omega-3",
+    "image": "/assets/catalogo/omega-3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/omega-3-7e922dd90a24.png",
+    "original_price_cents": 6588,
+    "original_unit_price_cents": 6588
+  },
+  {
+    "slug": "omega-3--2",
+    "title": "Ômega 3 - 60 cápsulas - 2 unidades",
+    "price_cents": 8894,
+    "unit_price_cents": 4447,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=omega-3",
+    "image": "/assets/catalogo/omega-3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/omega-3-7e922dd90a24.png",
+    "original_price_cents": 11858,
+    "original_unit_price_cents": 5929
+  },
+  {
+    "slug": "omega-3--3",
+    "title": "Ômega 3 - 60 cápsulas - 3 unidades",
+    "price_cents": 11858,
+    "unit_price_cents": 3953,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=omega-3",
+    "image": "/assets/catalogo/omega-3.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/omega-3-7e922dd90a24.png",
+    "original_price_cents": 15811,
+    "original_unit_price_cents": 5270
+  },
+  {
+    "slug": "taurato-magnesio--1",
+    "title": "Taurato de Magnésio - 60 cápsulas",
+    "price_cents": 3564,
+    "unit_price_cents": 3564,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=taurato-magnesio",
+    "image": "/assets/catalogo/taurato-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/taurato-magnesio-8bd6a46db6b1.png",
+    "original_price_cents": 4752,
+    "original_unit_price_cents": 4752
+  },
+  {
+    "slug": "taurato-magnesio--2",
+    "title": "Taurato de Magnésio - 60 cápsulas - 2 unidades",
+    "price_cents": 6415,
+    "unit_price_cents": 3208,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=taurato-magnesio",
+    "image": "/assets/catalogo/taurato-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/taurato-magnesio-8bd6a46db6b1.png",
+    "original_price_cents": 8554,
+    "original_unit_price_cents": 4277
+  },
+  {
+    "slug": "taurato-magnesio--3",
+    "title": "Taurato de Magnésio - 60 cápsulas - 3 unidades",
+    "price_cents": 8554,
+    "unit_price_cents": 2851,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=taurato-magnesio",
+    "image": "/assets/catalogo/taurato-magnesio.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/taurato-magnesio-8bd6a46db6b1.png",
+    "original_price_cents": 11405,
+    "original_unit_price_cents": 3802
+  },
+  {
+    "slug": "vitamina-b12--1",
+    "title": "Vitamina B12 - 60 cápsulas",
+    "price_cents": 2835,
+    "unit_price_cents": 2835,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=vitamina-b12",
+    "image": "/assets/catalogo/vitamina-b12.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-b12-d9e55160fc4d.png",
+    "original_price_cents": 3780,
+    "original_unit_price_cents": 3780
+  },
+  {
+    "slug": "vitamina-b12--2",
+    "title": "Vitamina B12 - 60 cápsulas - 2 unidades",
+    "price_cents": 5103,
+    "unit_price_cents": 2552,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=vitamina-b12",
+    "image": "/assets/catalogo/vitamina-b12.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-b12-d9e55160fc4d.png",
+    "original_price_cents": 6804,
+    "original_unit_price_cents": 3402
+  },
+  {
+    "slug": "vitamina-b12--3",
+    "title": "Vitamina B12 - 60 cápsulas - 3 unidades",
+    "price_cents": 6804,
+    "unit_price_cents": 2268,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=vitamina-b12",
+    "image": "/assets/catalogo/vitamina-b12.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/vitamina-b12-d9e55160fc4d.png",
+    "original_price_cents": 9072,
+    "original_unit_price_cents": 3024
+  },
+  {
+    "slug": "colageno-tipo-2-curcuma--1",
+    "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+    "price_cents": 5076,
+    "unit_price_cents": 5076,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2-curcuma",
+    "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-curcuma-d354c27d1ddd.png",
+    "original_price_cents": 6768,
+    "original_unit_price_cents": 6768
+  },
+  {
+    "slug": "colageno-tipo-2-curcuma--2",
+    "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas - 2 unidades",
+    "price_cents": 9137,
+    "unit_price_cents": 4569,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2-curcuma",
+    "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-curcuma-d354c27d1ddd.png",
+    "original_price_cents": 12182,
+    "original_unit_price_cents": 6091
+  },
+  {
+    "slug": "colageno-tipo-2-curcuma--3",
+    "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas - 3 unidades",
+    "price_cents": 12182,
+    "unit_price_cents": 4061,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=colageno-tipo-2-curcuma",
+    "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/colageno-tipo-2-curcuma-d354c27d1ddd.png",
+    "original_price_cents": 16243,
+    "original_unit_price_cents": 5414
+  },
+  {
+    "slug": "cabelo-unha-pele--1",
+    "title": "Cabelo, Unha e Pele - 60 cápsulas",
+    "price_cents": 4806,
+    "unit_price_cents": 4806,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=cabelo-unha-pele",
+    "image": "/assets/catalogo/cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cabelo-unha-pele-43e66599a47b.png",
+    "original_price_cents": 6408,
+    "original_unit_price_cents": 6408
+  },
+  {
+    "slug": "cabelo-unha-pele--2",
+    "title": "Cabelo, Unha e Pele - 60 cápsulas - 2 unidades",
+    "price_cents": 8651,
+    "unit_price_cents": 4326,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=cabelo-unha-pele",
+    "image": "/assets/catalogo/cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cabelo-unha-pele-43e66599a47b.png",
+    "original_price_cents": 11534,
+    "original_unit_price_cents": 5767
+  },
+  {
+    "slug": "cabelo-unha-pele--3",
+    "title": "Cabelo, Unha e Pele - 60 cápsulas - 3 unidades",
+    "price_cents": 11534,
+    "unit_price_cents": 3845,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=cabelo-unha-pele",
+    "image": "/assets/catalogo/cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/cabelo-unha-pele-43e66599a47b.png",
+    "original_price_cents": 15379,
+    "original_unit_price_cents": 5126
+  },
+  {
+    "slug": "thermo-power--1",
+    "title": "Thermo Power - 60 cápsulas",
+    "price_cents": 6404,
+    "unit_price_cents": 6404,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=thermo-power",
+    "image": "/assets/catalogo/thermo-power.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/thermo-power-24fa0b0a1c90.png",
+    "original_price_cents": 8538,
+    "original_unit_price_cents": 8538
+  },
+  {
+    "slug": "thermo-power--2",
+    "title": "Thermo Power - 60 cápsulas - 2 unidades",
+    "price_cents": 11527,
+    "unit_price_cents": 5764,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=thermo-power",
+    "image": "/assets/catalogo/thermo-power.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/thermo-power-24fa0b0a1c90.png",
+    "original_price_cents": 15370,
+    "original_unit_price_cents": 7685
+  },
+  {
+    "slug": "thermo-power--3",
+    "title": "Thermo Power - 60 cápsulas - 3 unidades",
+    "price_cents": 15368,
+    "unit_price_cents": 5123,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=thermo-power",
+    "image": "/assets/catalogo/thermo-power.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/thermo-power-24fa0b0a1c90.png",
+    "original_price_cents": 20491,
+    "original_unit_price_cents": 6830
+  },
+  {
+    "slug": "creatina-300g--1",
+    "title": "Creatina Monohidratada - 300 g",
+    "price_cents": 7830,
+    "unit_price_cents": 7830,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=creatina-300g",
+    "image": "/assets/catalogo/creatina-300g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-300g-5522662b0765.png",
+    "original_price_cents": 10440,
+    "original_unit_price_cents": 10440
+  },
+  {
+    "slug": "creatina-300g--2",
+    "title": "Creatina Monohidratada - 300 g - 2 unidades",
+    "price_cents": 14094,
+    "unit_price_cents": 7047,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=creatina-300g",
+    "image": "/assets/catalogo/creatina-300g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-300g-5522662b0765.png",
+    "original_price_cents": 18792,
+    "original_unit_price_cents": 9396
+  },
+  {
+    "slug": "creatina-300g--3",
+    "title": "Creatina Monohidratada - 300 g - 3 unidades",
+    "price_cents": 18792,
+    "unit_price_cents": 6264,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=creatina-300g",
+    "image": "/assets/catalogo/creatina-300g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-300g-5522662b0765.png",
+    "original_price_cents": 25056,
+    "original_unit_price_cents": 8352
+  },
+  {
+    "slug": "creatina-150g--1",
+    "title": "Creatina Monohidratada - 150 g",
+    "price_cents": 5103,
+    "unit_price_cents": 5103,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=creatina-150g",
+    "image": "/assets/catalogo/creatina-150g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-150g-cbc48ee6a02f.png",
+    "original_price_cents": 6804,
+    "original_unit_price_cents": 6804
+  },
+  {
+    "slug": "creatina-150g--2",
+    "title": "Creatina Monohidratada - 150 g - 2 unidades",
+    "price_cents": 9185,
+    "unit_price_cents": 4593,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=creatina-150g",
+    "image": "/assets/catalogo/creatina-150g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-150g-cbc48ee6a02f.png",
+    "original_price_cents": 12247,
+    "original_unit_price_cents": 6124
+  },
+  {
+    "slug": "creatina-150g--3",
+    "title": "Creatina Monohidratada - 150 g - 3 unidades",
+    "price_cents": 12247,
+    "unit_price_cents": 4082,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=creatina-150g",
+    "image": "/assets/catalogo/creatina-150g.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-150g-cbc48ee6a02f.png",
+    "original_price_cents": 16330,
+    "original_unit_price_cents": 5443
+  },
+  {
+    "slug": "creatina-hpcl-capsulas--1",
+    "title": "Creatina HPCL - 120 cápsulas",
+    "price_cents": 9408,
+    "unit_price_cents": 9408,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=creatina-hpcl-capsulas",
+    "image": "/assets/catalogo/creatina-hpcl-capsulas.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-hpcl-capsulas-3b89e5ac5c9b.png",
+    "original_price_cents": 12544,
+    "original_unit_price_cents": 12544
+  },
+  {
+    "slug": "creatina-hpcl-capsulas--2",
+    "title": "Creatina HPCL - 120 cápsulas - 2 unidades",
+    "price_cents": 16933,
+    "unit_price_cents": 8467,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=creatina-hpcl-capsulas",
+    "image": "/assets/catalogo/creatina-hpcl-capsulas.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-hpcl-capsulas-3b89e5ac5c9b.png",
+    "original_price_cents": 22577,
+    "original_unit_price_cents": 11288
+  },
+  {
+    "slug": "creatina-hpcl-capsulas--3",
+    "title": "Creatina HPCL - 120 cápsulas - 3 unidades",
+    "price_cents": 22577,
+    "unit_price_cents": 7526,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=creatina-hpcl-capsulas",
+    "image": "/assets/catalogo/creatina-hpcl-capsulas.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/creatina-hpcl-capsulas-3b89e5ac5c9b.png",
+    "original_price_cents": 30103,
+    "original_unit_price_cents": 10034
+  },
+  {
+    "slug": "bcaa-411--1",
+    "title": "BCAA 4:1:1 - 120 cápsulas",
+    "price_cents": 8640,
+    "unit_price_cents": 8640,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=bcaa-411",
+    "image": "/assets/catalogo/bcaa-411.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/bcaa-411-c5d32d1a7311.png",
+    "original_price_cents": 11520,
+    "original_unit_price_cents": 11520
+  },
+  {
+    "slug": "bcaa-411--2",
+    "title": "BCAA 4:1:1 - 120 cápsulas - 2 unidades",
+    "price_cents": 15552,
+    "unit_price_cents": 7776,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=bcaa-411",
+    "image": "/assets/catalogo/bcaa-411.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/bcaa-411-c5d32d1a7311.png",
+    "original_price_cents": 20736,
+    "original_unit_price_cents": 10368
+  },
+  {
+    "slug": "bcaa-411--3",
+    "title": "BCAA 4:1:1 - 120 cápsulas - 3 unidades",
+    "price_cents": 20736,
+    "unit_price_cents": 6912,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=bcaa-411",
+    "image": "/assets/catalogo/bcaa-411.png",
+    "approved_for_sale": true,
+    "alternate_image": "/assets/catalogo/angulos-recortados/bcaa-411-c5d32d1a7311.png",
+    "original_price_cents": 27648,
+    "original_unit_price_cents": 9216
+  },
+  {
+    "slug": "nac--1",
+    "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas - 1 unidade",
+    "price_cents": 4000,
+    "unit_price_cents": 4000,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=nac",
+    "image": "/assets/catalogo/nac.png",
+    "approved_for_sale": true,
+    "original_price_cents": 4000,
+    "original_unit_price_cents": 4000
+  },
+  {
+    "slug": "nac--2",
+    "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas - 2 unidades",
+    "price_cents": 8000,
+    "unit_price_cents": 4000,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=nac",
+    "image": "/assets/catalogo/nac.png",
+    "approved_for_sale": true,
+    "original_price_cents": 8000,
+    "original_unit_price_cents": 4000
+  },
+  {
+    "slug": "nac--3",
+    "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas - 3 unidades",
+    "price_cents": 12000,
+    "unit_price_cents": 4000,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=nac",
+    "image": "/assets/catalogo/nac.png",
+    "approved_for_sale": true,
+    "original_price_cents": 12000,
+    "original_unit_price_cents": 4000
+  },
+  {
+    "slug": "kit-3-cabelo-unha-pele",
+    "title": "Kit 3× Cabelo, Unha e Pele",
+    "price_cents": 12976,
+    "original_price_cents": 17302,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
+    "image": "/assets/kits/kit-3-cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-cabelo-unha-pele--1",
+    "title": "Kit 3× Cabelo, Unha e Pele - 1 kit",
+    "price_cents": 12976,
+    "original_price_cents": 17302,
+    "unit_price_cents": 12976,
+    "original_unit_price_cents": 17302,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
+    "image": "/assets/kits/kit-3-cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-cabelo-unha-pele--2",
+    "title": "Kit 3× Cabelo, Unha e Pele - 2 kits",
+    "price_cents": 23069,
+    "original_price_cents": 34603,
+    "unit_price_cents": 11535,
+    "original_unit_price_cents": 17302,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
+    "image": "/assets/kits/kit-3-cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 6,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-cabelo-unha-pele--3",
+    "title": "Kit 3× Cabelo, Unha e Pele - 3 kits",
+    "price_cents": 30278,
+    "original_price_cents": 51905,
+    "unit_price_cents": 10093,
+    "original_unit_price_cents": 17302,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
+    "image": "/assets/kits/kit-3-cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 9,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-magnesio-malato",
+    "title": "Kit 3× Magnésio Malato",
+    "price_cents": 10352,
+    "original_price_cents": 13802,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
+    "image": "/assets/kits/kit-3-magnesio-malato.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-magnesio-malato--1",
+    "title": "Kit 3× Magnésio Malato - 1 kit",
+    "price_cents": 10352,
+    "original_price_cents": 13802,
+    "unit_price_cents": 10352,
+    "original_unit_price_cents": 13802,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
+    "image": "/assets/kits/kit-3-magnesio-malato.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-magnesio-malato--2",
+    "title": "Kit 3× Magnésio Malato - 2 kits",
+    "price_cents": 18403,
+    "original_price_cents": 27605,
+    "unit_price_cents": 9202,
+    "original_unit_price_cents": 13802,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
+    "image": "/assets/kits/kit-3-magnesio-malato.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 6,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-magnesio-malato--3",
+    "title": "Kit 3× Magnésio Malato - 3 kits",
+    "price_cents": 24154,
+    "original_price_cents": 41407,
+    "unit_price_cents": 8051,
+    "original_unit_price_cents": 13802,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
+    "image": "/assets/kits/kit-3-magnesio-malato.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 9,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      }
+    ]
+  },
+  {
+    "slug": "kit-malato-zinco-nac",
+    "title": "Kit Magnésio Malato + Zinco + NAC",
+    "price_cents": 9578,
+    "original_price_cents": 12770,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
+    "image": "/assets/kits/kit-malato-zinco-nac.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      },
+      {
+        "slug": "zinco",
+        "title": "Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/zinco.png",
+        "price_cents": 2808
+      },
+      {
+        "slug": "nac",
+        "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/nac.png",
+        "price_cents": 4000
+      }
+    ]
+  },
+  {
+    "slug": "kit-malato-zinco-nac--1",
+    "title": "Kit Magnésio Malato + Zinco + NAC - 1 kit",
+    "price_cents": 9578,
+    "original_price_cents": 12770,
+    "unit_price_cents": 9578,
+    "original_unit_price_cents": 12770,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
+    "image": "/assets/kits/kit-malato-zinco-nac.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      },
+      {
+        "slug": "zinco",
+        "title": "Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/zinco.png",
+        "price_cents": 2808
+      },
+      {
+        "slug": "nac",
+        "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/nac.png",
+        "price_cents": 4000
+      }
+    ]
+  },
+  {
+    "slug": "kit-malato-zinco-nac--2",
+    "title": "Kit Magnésio Malato + Zinco + NAC - 2 kits",
+    "price_cents": 17027,
+    "original_price_cents": 25541,
+    "unit_price_cents": 8514,
+    "original_unit_price_cents": 12770,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
+    "image": "/assets/kits/kit-malato-zinco-nac.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      },
+      {
+        "slug": "zinco",
+        "title": "Zinco - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/zinco.png",
+        "price_cents": 2808
+      },
+      {
+        "slug": "nac",
+        "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/nac.png",
+        "price_cents": 4000
+      }
+    ]
+  },
+  {
+    "slug": "kit-malato-zinco-nac--3",
+    "title": "Kit Magnésio Malato + Zinco + NAC - 3 kits",
+    "price_cents": 22348,
+    "original_price_cents": 38311,
+    "unit_price_cents": 7449,
+    "original_unit_price_cents": 12770,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
+    "image": "/assets/kits/kit-malato-zinco-nac.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      },
+      {
+        "slug": "zinco",
+        "title": "Zinco - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/zinco.png",
+        "price_cents": 2808
+      },
+      {
+        "slug": "nac",
+        "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/nac.png",
+        "price_cents": 4000
+      }
+    ]
+  },
+  {
+    "slug": "kit-b12-q10-biotina",
+    "title": "Kit B12 + Q10 100 mg + Biotina",
+    "price_cents": 14288,
+    "original_price_cents": 19051,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
+    "image": "/assets/kits/kit-b12-q10-biotina.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "vitamina-b12",
+        "title": "Vitamina B12 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-b12.png",
+        "price_cents": 2835
+      },
+      {
+        "slug": "coenzima-q10-100mg",
+        "title": "Coenzima Q10 100 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/coenzima-q10-100mg.png",
+        "price_cents": 8586
+      },
+      {
+        "slug": "biotina-cromo-selenio",
+        "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/biotina-cromo-selenio.png",
+        "price_cents": 4455
+      }
+    ]
+  },
+  {
+    "slug": "kit-b12-q10-biotina--1",
+    "title": "Kit B12 + Q10 100 mg + Biotina - 1 kit",
+    "price_cents": 14288,
+    "original_price_cents": 19051,
+    "unit_price_cents": 14288,
+    "original_unit_price_cents": 19051,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
+    "image": "/assets/kits/kit-b12-q10-biotina.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "vitamina-b12",
+        "title": "Vitamina B12 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-b12.png",
+        "price_cents": 2835
+      },
+      {
+        "slug": "coenzima-q10-100mg",
+        "title": "Coenzima Q10 100 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/coenzima-q10-100mg.png",
+        "price_cents": 8586
+      },
+      {
+        "slug": "biotina-cromo-selenio",
+        "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/biotina-cromo-selenio.png",
+        "price_cents": 4455
+      }
+    ]
+  },
+  {
+    "slug": "kit-b12-q10-biotina--2",
+    "title": "Kit B12 + Q10 100 mg + Biotina - 2 kits",
+    "price_cents": 25402,
+    "original_price_cents": 38102,
+    "unit_price_cents": 12701,
+    "original_unit_price_cents": 19051,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
+    "image": "/assets/kits/kit-b12-q10-biotina.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "vitamina-b12",
+        "title": "Vitamina B12 - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/vitamina-b12.png",
+        "price_cents": 2835
+      },
+      {
+        "slug": "coenzima-q10-100mg",
+        "title": "Coenzima Q10 100 mg - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/coenzima-q10-100mg.png",
+        "price_cents": 8586
+      },
+      {
+        "slug": "biotina-cromo-selenio",
+        "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/biotina-cromo-selenio.png",
+        "price_cents": 4455
+      }
+    ]
+  },
+  {
+    "slug": "kit-b12-q10-biotina--3",
+    "title": "Kit B12 + Q10 100 mg + Biotina - 3 kits",
+    "price_cents": 33340,
+    "original_price_cents": 57154,
+    "unit_price_cents": 11113,
+    "original_unit_price_cents": 19051,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
+    "image": "/assets/kits/kit-b12-q10-biotina.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "vitamina-b12",
+        "title": "Vitamina B12 - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/vitamina-b12.png",
+        "price_cents": 2835
+      },
+      {
+        "slug": "coenzima-q10-100mg",
+        "title": "Coenzima Q10 100 mg - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/coenzima-q10-100mg.png",
+        "price_cents": 8586
+      },
+      {
+        "slug": "biotina-cromo-selenio",
+        "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/biotina-cromo-selenio.png",
+        "price_cents": 4455
+      }
+    ]
+  },
+  {
+    "slug": "kit-colageno-curcuma-artritol-omega",
+    "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3",
+    "price_cents": 13438,
+    "original_price_cents": 17917,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
+    "image": "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "colageno-tipo-2-curcuma",
+        "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      },
+      {
+        "slug": "omega-3",
+        "title": "Ômega 3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/omega-3.png",
+        "price_cents": 4941
+      }
+    ]
+  },
+  {
+    "slug": "kit-colageno-curcuma-artritol-omega--1",
+    "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3 - 1 kit",
+    "price_cents": 13438,
+    "original_price_cents": 17917,
+    "unit_price_cents": 13438,
+    "original_unit_price_cents": 17917,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
+    "image": "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "colageno-tipo-2-curcuma",
+        "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      },
+      {
+        "slug": "omega-3",
+        "title": "Ômega 3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/omega-3.png",
+        "price_cents": 4941
+      }
+    ]
+  },
+  {
+    "slug": "kit-colageno-curcuma-artritol-omega--2",
+    "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3 - 2 kits",
+    "price_cents": 23890,
+    "original_price_cents": 35834,
+    "unit_price_cents": 11945,
+    "original_unit_price_cents": 17917,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
+    "image": "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "colageno-tipo-2-curcuma",
+        "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      },
+      {
+        "slug": "omega-3",
+        "title": "Ômega 3 - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/omega-3.png",
+        "price_cents": 4941
+      }
+    ]
+  },
+  {
+    "slug": "kit-colageno-curcuma-artritol-omega--3",
+    "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3 - 3 kits",
+    "price_cents": 31355,
+    "original_price_cents": 53752,
+    "unit_price_cents": 10452,
+    "original_unit_price_cents": 17917,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
+    "image": "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "colageno-tipo-2-curcuma",
+        "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      },
+      {
+        "slug": "omega-3",
+        "title": "Ômega 3 - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/omega-3.png",
+        "price_cents": 4941
+      }
+    ]
+  },
+  {
+    "slug": "kit-melatonina-cabelo-creatina",
+    "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g",
+    "price_cents": 12952,
+    "original_price_cents": 17269,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
+    "image": "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      },
+      {
+        "slug": "creatina-150g",
+        "title": "Creatina Monohidratada - 150 g",
+        "quantity": 1,
+        "image": "/assets/catalogo/creatina-150g.png",
+        "price_cents": 5103
+      }
+    ]
+  },
+  {
+    "slug": "kit-melatonina-cabelo-creatina--1",
+    "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g - 1 kit",
+    "price_cents": 12952,
+    "original_price_cents": 17269,
+    "unit_price_cents": 12952,
+    "original_unit_price_cents": 17269,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
+    "image": "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      },
+      {
+        "slug": "creatina-150g",
+        "title": "Creatina Monohidratada - 150 g",
+        "quantity": 1,
+        "image": "/assets/catalogo/creatina-150g.png",
+        "price_cents": 5103
+      }
+    ]
+  },
+  {
+    "slug": "kit-melatonina-cabelo-creatina--2",
+    "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g - 2 kits",
+    "price_cents": 23026,
+    "original_price_cents": 34538,
+    "unit_price_cents": 11513,
+    "original_unit_price_cents": 17269,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
+    "image": "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      },
+      {
+        "slug": "creatina-150g",
+        "title": "Creatina Monohidratada - 150 g",
+        "quantity": 2,
+        "image": "/assets/catalogo/creatina-150g.png",
+        "price_cents": 5103
+      }
+    ]
+  },
+  {
+    "slug": "kit-melatonina-cabelo-creatina--3",
+    "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g - 3 kits",
+    "price_cents": 30221,
+    "original_price_cents": 51808,
+    "unit_price_cents": 10074,
+    "original_unit_price_cents": 17269,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
+    "image": "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      },
+      {
+        "slug": "creatina-150g",
+        "title": "Creatina Monohidratada - 150 g",
+        "quantity": 3,
+        "image": "/assets/catalogo/creatina-150g.png",
+        "price_cents": 5103
+      }
+    ]
+  },
+  {
+    "slug": "kit-5-magnesios-calcio-d3",
+    "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3",
+    "price_cents": 9647,
+    "original_price_cents": 12863,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
+    "image": "/assets/kits/kit-5-magnesios-calcio-d3.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "5-magnesios",
+        "title": "5 Magnésios 500 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/5-magnesios.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "calcio-mdk",
+        "title": "Cálcio MDK - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/calcio-mdk.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "vitamina-d3",
+        "title": "Vitamina D3 2000 UI - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-d3.png",
+        "price_cents": 2673
+      }
+    ]
+  },
+  {
+    "slug": "kit-5-magnesios-calcio-d3--1",
+    "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3 - 1 kit",
+    "price_cents": 9647,
+    "original_price_cents": 12863,
+    "unit_price_cents": 9647,
+    "original_unit_price_cents": 12863,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
+    "image": "/assets/kits/kit-5-magnesios-calcio-d3.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "5-magnesios",
+        "title": "5 Magnésios 500 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/5-magnesios.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "calcio-mdk",
+        "title": "Cálcio MDK - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/calcio-mdk.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "vitamina-d3",
+        "title": "Vitamina D3 2000 UI - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-d3.png",
+        "price_cents": 2673
+      }
+    ]
+  },
+  {
+    "slug": "kit-5-magnesios-calcio-d3--2",
+    "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3 - 2 kits",
+    "price_cents": 17150,
+    "original_price_cents": 25726,
+    "unit_price_cents": 8575,
+    "original_unit_price_cents": 12863,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
+    "image": "/assets/kits/kit-5-magnesios-calcio-d3.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "5-magnesios",
+        "title": "5 Magnésios 500 mg - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/5-magnesios.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "calcio-mdk",
+        "title": "Cálcio MDK - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/calcio-mdk.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "vitamina-d3",
+        "title": "Vitamina D3 2000 UI - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/vitamina-d3.png",
+        "price_cents": 2673
+      }
+    ]
+  },
+  {
+    "slug": "kit-5-magnesios-calcio-d3--3",
+    "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3 - 3 kits",
+    "price_cents": 22510,
+    "original_price_cents": 38588,
+    "unit_price_cents": 7503,
+    "original_unit_price_cents": 12863,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
+    "image": "/assets/kits/kit-5-magnesios-calcio-d3.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "5-magnesios",
+        "title": "5 Magnésios 500 mg - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/5-magnesios.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "calcio-mdk",
+        "title": "Cálcio MDK - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/calcio-mdk.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "vitamina-d3",
+        "title": "Vitamina D3 2000 UI - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/vitamina-d3.png",
+        "price_cents": 2673
+      }
+    ]
+  },
+  {
+    "slug": "kit-cloreto-colageno-complexo-b",
+    "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B",
+    "price_cents": 9161,
+    "original_price_cents": 12215,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
+    "image": "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cloreto-magnesio-pa",
+        "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+        "price_cents": 2781
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "complexo-b",
+        "title": "Complexo B - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/complexo-b.png",
+        "price_cents": 2646
+      }
+    ]
+  },
+  {
+    "slug": "kit-cloreto-colageno-complexo-b--1",
+    "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B - 1 kit",
+    "price_cents": 9161,
+    "original_price_cents": 12215,
+    "unit_price_cents": 9161,
+    "original_unit_price_cents": 12215,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
+    "image": "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cloreto-magnesio-pa",
+        "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+        "price_cents": 2781
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "complexo-b",
+        "title": "Complexo B - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/complexo-b.png",
+        "price_cents": 2646
+      }
+    ]
+  },
+  {
+    "slug": "kit-cloreto-colageno-complexo-b--2",
+    "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B - 2 kits",
+    "price_cents": 16286,
+    "original_price_cents": 24430,
+    "unit_price_cents": 8143,
+    "original_unit_price_cents": 12215,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
+    "image": "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cloreto-magnesio-pa",
+        "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+        "price_cents": 2781
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "complexo-b",
+        "title": "Complexo B - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/complexo-b.png",
+        "price_cents": 2646
+      }
+    ]
+  },
+  {
+    "slug": "kit-cloreto-colageno-complexo-b--3",
+    "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B - 3 kits",
+    "price_cents": 21376,
+    "original_price_cents": 36644,
+    "unit_price_cents": 7125,
+    "original_unit_price_cents": 12215,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
+    "image": "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cloreto-magnesio-pa",
+        "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+        "price_cents": 2781
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "complexo-b",
+        "title": "Complexo B - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/complexo-b.png",
+        "price_cents": 2646
+      }
+    ]
+  },
+  {
+    "slug": "kit-curcuma-colageno-artritol",
+    "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol",
+    "price_cents": 13268,
+    "original_price_cents": 17690,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
+    "image": "/assets/kits/kit-curcuma-colageno-artritol.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "curcuma",
+        "title": "Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      }
+    ]
+  },
+  {
+    "slug": "kit-curcuma-colageno-artritol--1",
+    "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol - 1 kit",
+    "price_cents": 13268,
+    "original_price_cents": 17690,
+    "unit_price_cents": 13268,
+    "original_unit_price_cents": 17690,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
+    "image": "/assets/kits/kit-curcuma-colageno-artritol.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "curcuma",
+        "title": "Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      }
+    ]
+  },
+  {
+    "slug": "kit-curcuma-colageno-artritol--2",
+    "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol - 2 kits",
+    "price_cents": 23587,
+    "original_price_cents": 35381,
+    "unit_price_cents": 11794,
+    "original_unit_price_cents": 17690,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
+    "image": "/assets/kits/kit-curcuma-colageno-artritol.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "curcuma",
+        "title": "Cúrcuma - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      }
+    ]
+  },
+  {
+    "slug": "kit-curcuma-colageno-artritol--3",
+    "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol - 3 kits",
+    "price_cents": 30958,
+    "original_price_cents": 53071,
+    "unit_price_cents": 10319,
+    "original_unit_price_cents": 17690,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
+    "image": "/assets/kits/kit-curcuma-colageno-artritol.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "curcuma",
+        "title": "Cúrcuma - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      }
+    ]
+  },
+  {
+    "slug": "kit-feno-guarana-malato-zinco",
+    "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco",
+    "price_cents": 10964,
+    "original_price_cents": 14618,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
+    "image": "/assets/kits/kit-feno-guarana-malato-zinco.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "feno-grego-taurina",
+        "title": "Feno Grego + Taurina - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/feno-grego-taurina.png",
+        "price_cents": 4320
+      },
+      {
+        "slug": "guarana",
+        "title": "Guaraná - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/guarana.png",
+        "price_cents": 3780
+      },
+      {
+        "slug": "magnesio-malato-zinco",
+        "title": "Magnésio Malato + Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato-zinco.png",
+        "price_cents": 4082
+      }
+    ]
+  },
+  {
+    "slug": "kit-feno-guarana-malato-zinco--1",
+    "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco - 1 kit",
+    "price_cents": 10964,
+    "original_price_cents": 14618,
+    "unit_price_cents": 10964,
+    "original_unit_price_cents": 14618,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
+    "image": "/assets/kits/kit-feno-guarana-malato-zinco.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "feno-grego-taurina",
+        "title": "Feno Grego + Taurina - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/feno-grego-taurina.png",
+        "price_cents": 4320
+      },
+      {
+        "slug": "guarana",
+        "title": "Guaraná - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/guarana.png",
+        "price_cents": 3780
+      },
+      {
+        "slug": "magnesio-malato-zinco",
+        "title": "Magnésio Malato + Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato-zinco.png",
+        "price_cents": 4082
+      }
+    ]
+  },
+  {
+    "slug": "kit-feno-guarana-malato-zinco--2",
+    "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco - 2 kits",
+    "price_cents": 19491,
+    "original_price_cents": 29237,
+    "unit_price_cents": 9746,
+    "original_unit_price_cents": 14618,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
+    "image": "/assets/kits/kit-feno-guarana-malato-zinco.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "feno-grego-taurina",
+        "title": "Feno Grego + Taurina - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/feno-grego-taurina.png",
+        "price_cents": 4320
+      },
+      {
+        "slug": "guarana",
+        "title": "Guaraná - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/guarana.png",
+        "price_cents": 3780
+      },
+      {
+        "slug": "magnesio-malato-zinco",
+        "title": "Magnésio Malato + Zinco - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/magnesio-malato-zinco.png",
+        "price_cents": 4082
+      }
+    ]
+  },
+  {
+    "slug": "kit-feno-guarana-malato-zinco--3",
+    "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco - 3 kits",
+    "price_cents": 25582,
+    "original_price_cents": 43855,
+    "unit_price_cents": 8527,
+    "original_unit_price_cents": 14618,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
+    "image": "/assets/kits/kit-feno-guarana-malato-zinco.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "feno-grego-taurina",
+        "title": "Feno Grego + Taurina - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/feno-grego-taurina.png",
+        "price_cents": 4320
+      },
+      {
+        "slug": "guarana",
+        "title": "Guaraná - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/guarana.png",
+        "price_cents": 3780
+      },
+      {
+        "slug": "magnesio-malato-zinco",
+        "title": "Magnésio Malato + Zinco - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/magnesio-malato-zinco.png",
+        "price_cents": 4082
+      }
+    ]
+  },
+  {
+    "slug": "kit-taurato-melatonina-treonat",
+    "title": "Kit Taurato + Melatonina + L-Treonat",
+    "price_cents": 10838,
+    "original_price_cents": 14450,
+    "pack_units": 0,
+    "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
+    "image": "/assets/kits/kit-taurato-melatonina-treonat.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "taurato-magnesio",
+        "title": "Taurato de Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/taurato-magnesio.png",
+        "price_cents": 3564
+      },
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "l-treonat-magnesio",
+        "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/l-treonat-magnesio.png",
+        "price_cents": 3996
+      }
+    ]
+  },
+  {
+    "slug": "kit-taurato-melatonina-treonat--1",
+    "title": "Kit Taurato + Melatonina + L-Treonat - 1 kit",
+    "price_cents": 10838,
+    "original_price_cents": 14450,
+    "unit_price_cents": 10838,
+    "original_unit_price_cents": 14450,
+    "pack_units": 1,
+    "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
+    "image": "/assets/kits/kit-taurato-melatonina-treonat.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "taurato-magnesio",
+        "title": "Taurato de Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/taurato-magnesio.png",
+        "price_cents": 3564
+      },
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "l-treonat-magnesio",
+        "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/l-treonat-magnesio.png",
+        "price_cents": 3996
+      }
+    ]
+  },
+  {
+    "slug": "kit-taurato-melatonina-treonat--2",
+    "title": "Kit Taurato + Melatonina + L-Treonat - 2 kits",
+    "price_cents": 19267,
+    "original_price_cents": 28901,
+    "unit_price_cents": 9634,
+    "original_unit_price_cents": 14450,
+    "pack_units": 2,
+    "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
+    "image": "/assets/kits/kit-taurato-melatonina-treonat.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "taurato-magnesio",
+        "title": "Taurato de Magnésio - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/taurato-magnesio.png",
+        "price_cents": 3564
+      },
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "l-treonat-magnesio",
+        "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+        "quantity": 2,
+        "image": "/assets/catalogo/l-treonat-magnesio.png",
+        "price_cents": 3996
+      }
+    ]
+  },
+  {
+    "slug": "kit-taurato-melatonina-treonat--3",
+    "title": "Kit Taurato + Melatonina + L-Treonat - 3 kits",
+    "price_cents": 25288,
+    "original_price_cents": 43351,
+    "unit_price_cents": 8429,
+    "original_unit_price_cents": 14450,
+    "pack_units": 3,
+    "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
+    "image": "/assets/kits/kit-taurato-melatonina-treonat.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "taurato-magnesio",
+        "title": "Taurato de Magnésio - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/taurato-magnesio.png",
+        "price_cents": 3564
+      },
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "l-treonat-magnesio",
+        "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/l-treonat-magnesio.png",
+        "price_cents": 3996
+      }
+    ]
+  }
+]

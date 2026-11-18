@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Painel do administrador | Lucof</title>
+  <link rel="stylesheet" href="../assets/lucof-app.css">
+  <link rel="stylesheet" href="../assets/lucof-palette.css">
+  <link rel="stylesheet" href="../assets/lucof-auth.css">
+  <link rel="stylesheet" href="../assets/lucof-checkout.css">
+  <link rel="stylesheet" href="../assets/lucof-admin.css">
+</head>
+<body>
+  <header class="top"><div class="top-inner"><a href="../index.html"><img src="../assets/lucof-logo-anexo.png" alt="Lucof"></a><nav><a href="../catalogo/index.html">Catálogo</a><a href="../conta/index.html">Minha conta</a></nav></div></header>
+  <main class="wrap admin-layout">
+    <div class="admin-heading"><div><span class="admin-eyebrow">Gestão da loja</span><h1>Painel do administrador</h1><p>Analise cadastros, defina categorias e acompanhe os pedidos.</p></div><span class="admin-live">Lucof</span></div>
+    <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" data-tab="overview" aria-selected="true" class="active">Visão geral</button>
+      <button type="button" role="tab" data-tab="requests" aria-selected="false">Solicitações <span id="pending-count" class="admin-count" hidden></span></button>
+      <button type="button" role="tab" data-tab="users" aria-selected="false">Usuários</button>
+      <button type="button" role="tab" data-tab="orders" aria-selected="false">Pedidos feitos</button>
+      <button type="button" role="tab" data-tab="fulfillment" aria-selected="false">Expedição</button>
+      <button type="button" role="tab" data-tab="alerts" aria-selected="false">Falhas de compra</button>
+      <button type="button" role="tab" data-tab="telegram" aria-selected="false">Telegram</button>
+      <button type="button" role="tab" data-tab="payment" aria-selected="false">Pagamentos</button>
+    </div>
+    <div id="admin-content" role="tabpanel" aria-live="polite">Carregando...</div>
+  </main>
+  <script src="../assets/lucof-admin.js" defer></script>
+</body>
+</html>

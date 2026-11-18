@@ -1,0 +1,17 @@
+/* Navigation stays level with the content of each carousel. */
+.hero-carousel-art .hero-slides{position:relative}
+.hero-carousel-art .hero-arrows{position:absolute;z-index:3;inset:0 18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hero-carousel-art .hero-arrows button{width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;background:#fff9eeec;box-shadow:0 4px 16px #0005}
+.hero-carousel-art .hero-navigation{justify-content:center}
+.home-carousel-stage,.reviews-stage{position:relative;margin-inline:48px}
+.home-carousel-stage .home-slide-controls,.reviews-stage .reviews-buttons{position:absolute;z-index:4;top:50%;left:-60px;right:-60px;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.home-carousel-stage .home-slide-controls button,.reviews-stage .reviews-buttons button{width:44px;height:44px;flex:none;pointer-events:auto;background:#fffaf2f2;box-shadow:0 4px 16px #3e28002e}
+.home-carousel-stage .home-slide-controls button:hover:not(:disabled),.home-carousel-stage .home-slide-controls button:focus-visible:not(:disabled){background:#ee9200;color:#20170a;border-color:#ee9200}
+.home-carousel-stage .home-slide-controls button:focus-visible,.reviews-stage .reviews-buttons button:focus-visible,.hero-carousel-art .hero-arrows button:focus-visible{outline:3px solid #6b4200;outline-offset:3px}
+@media(max-width:650px){
+  .hero-carousel-art .hero-arrows{inset:0 10px}
+  .hero-carousel-art .hero-arrows button{width:36px;height:36px}
+  .home-carousel-stage,.reviews-stage{margin-inline:36px}
+  .home-carousel-stage .home-slide-controls,.reviews-stage .reviews-buttons{left:-50px;right:-50px}
+  .home-carousel-stage .home-slide-controls button,.reviews-stage .reviews-buttons button{width:36px;height:36px;font-size:21px}
+}

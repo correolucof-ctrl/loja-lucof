@@ -1,0 +1,514 @@
+import { env } from 'cloudflare:workers';
+import catalogData from '../../../public/catalog.json';
+
+export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
+type Dict = Record<string, unknown>;
+type User = { id: number; name: string; email: string; whatsapp: string | null; role: string; csrf: string; requested_role: string | null; approval_status: string };
+type Order = { id: string; user_id: number; address_json: string; subtotal_cents: number; shipping_cents: number; total_cents: number; status: string; mp_preference_id: string | null; mp_order_id: string | null; mp_payment_id: string | null; payment_method: string | null; created_at: number; updated_at: number };
+const products = new Map((catalogData as Array<{ slug: string; title: string; price_cents: number; approved_for_sale?: boolean; items?: Array<{title:string;quantity:number}> }>).map(p => [p.slug, p]));
+const roles = new Set(['cliente', 'revendedor_base', 'revendedor_premium', 'administrador']);
+const cookieName = 'lucof_session';
+const now = () => Math.floor(Date.now() / 1000);
+const config = () => env as unknown as Record<string, string | D1Database | undefined>;
+const database = () => { const db = config().DB as D1Database | undefined; if (!db) throw new Error('D1 indisponível'); return db; };
+const secret = (name: string) => String(config()[name] || '');
+const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+const random = (length: number) => crypto.getRandomValues(new Uint8Array(length));
+const token = (length = 32) => btoa(String.fromCharCode(...random(length))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha256 = async (value: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))));
+const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+function validWhatsapp(value: unknown) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return /^55[1-9]\d9?\d{8}$/.test(digits) ? digits : '';
+}
+function validTaxNumber(value: unknown) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (!/^(\d{11}|\d{14})$/.test(digits) || /^(\d)\1+$/.test(digits)) return '';
+  const check = (length: number, weights: number[]) => {
+    const sum = [...digits.slice(0, length)].reduce((total, digit, index) => total + Number(digit) * weights[index], 0);
+    const remainder = sum % 11;
+    return Number(digits[length]) === (remainder < 2 ? 0 : 11 - remainder);
+  };
+  if (digits.length === 11) return check(9, [10,9,8,7,6,5,4,3,2]) && check(10, [11,10,9,8,7,6,5,4,3,2]) ? digits : '';
+  return check(12, [5,4,3,2,9,8,7,6,5,4,3,2]) && check(13, [6,5,4,3,2,9,8,7,6,5,4,3,2]) ? digits : '';
+}
+function json(status: number, body: Dict, cookie?: string) {
+  const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  if (cookie) headers.set('Set-Cookie', cookie);
+  return new Response(JSON.stringify(body), { status, headers });
+}
+function error(status: number, message: string, extra: Dict = {}) { return json(status, { error: message, ...extra }); }
+async function passwordHash(password: string, salt?: Uint8Array, iterations = 100000) {
+  salt ||= random(16);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const digest = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt as BufferSource, iterations, hash: 'SHA-256' }, key, 256));
+  return `pbkdf2$${iterations}$${hex(salt)}$${hex(digest)}`;
+}
+async function verifyPassword(password: string, encoded: string) {
+  const [scheme, count, salt, digest] = encoded.split('$');
+  if (scheme !== 'pbkdf2' || !['100000','180000'].includes(count) || !/^[0-9a-f]{32}$/.test(salt || '') || !/^[0-9a-f]{64}$/.test(digest || '')) return false;
+  const saltBytes = Uint8Array.from(salt.match(/../g)!, pair => parseInt(pair, 16));
+  const computed = await passwordHash(password, saltBytes, Number(count));
+  const candidate = computed.split('$')[3];
+  let diff = 0; for (let i = 0; i < 64; i++) diff |= candidate.charCodeAt(i) ^ digest.charCodeAt(i);
+  return diff === 0;
+}
+function getCookie(req: Request) {
+  const match = req.headers.get('cookie')?.match(/(?:^|;\s*)lucof_session=([^;]+)/);
+  return match?.[1] || '';
+}
+async function session(req: Request): Promise<User | null> {
+  const raw = getCookie(req); if (!raw) return null;
+  return (await database().prepare(`SELECT users.id,users.name,users.email,users.whatsapp,users.role,users.requested_role,users.approval_status,sessions.csrf FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>? AND users.approval_status!='removido'`).bind(await sha256(raw), now()).first<User>()) || null;
+}
+function publicUser(user: User) { return { id: user.id, name: user.name, email: user.email, whatsapp: user.whatsapp, role: user.role, requested_role: user.requested_role, approval_status: user.approval_status }; }
+async function createSession(user: User, req: Request, status = 200) {
+  const raw = token(), csrf = token(24);
+  await database().prepare('INSERT INTO sessions(token_hash,user_id,csrf,expires_at) VALUES(?,?,?,?)').bind(await sha256(raw), user.id, csrf, now() + 604800).run();
+  const secure = new URL(req.url).protocol === 'https:' ? '; Secure' : '';
+  return json(status, { user: publicUser(user), csrf }, `${cookieName}=${raw}; HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=604800`);
+}
+function requireCsrf(req: Request, user: User | null) { return !!user && !!req.headers.get('x-csrf-token') && req.headers.get('x-csrf-token') === user.csrf; }
+function activeAdmin(user: User | null) { return user?.role === 'administrador' && user.approval_status === 'aprovado'; }
+function sameOrigin(req: Request) { const origin = req.headers.get('origin'); return !!origin && origin === new URL(req.url).origin; }
+async function body(req: Request): Promise<Dict> {
+  if (!req.headers.get('content-type')?.startsWith('application/json')) throw Error('Envie dados em JSON.');
+  const size = Number(req.headers.get('content-length') || 0); if (size > 10000) throw Error('Dados extensos demais.');
+  const value = await req.json(); if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Dados inválidos.'); return value as Dict;
+}
+function paymentConfig() {
+  const base = secret('LUCOF_PUBLIC_BASE_URL');
+  return { token: !!secret('MERCADO_PAGO_ACCESS_TOKEN'), webhook_secret: !!secret('MERCADO_PAGO_WEBHOOK_SECRET'), public_url: /^https:\/\/[^/]+/.test(base) && !/localhost|127\.0\.0\.1/.test(base), shipping: /^\d+$/.test(secret('LUCOF_SHIPPING_CENTS') || '0'), catalog: [...products.values()].every(p => p.approved_for_sale === true), enabled: secret('LUCOF_CHECKOUT_ENABLED') === '1' };
+}
+async function verifyWebhook(req: Request, orderId: string) {
+  const signature = Object.fromEntries((req.headers.get('x-signature') || '').split(',').map(x => x.trim().split('=', 2)).filter(x => x.length === 2));
+  const timestamp = signature.ts || '', signed = signature.v1 || '', requestId = req.headers.get('x-request-id') || '';
+  const secretKey = secret('MERCADO_PAGO_WEBHOOK_SECRET');
+  if (!secretKey || !/^ORD[A-Z0-9]{10,60}$/i.test(orderId) || !/^\d+$/.test(timestamp) || !requestId || !/^[0-9a-f]{64}$/i.test(signed)) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secretKey), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+  const manifest = `id:${orderId};request-id:${requestId};ts:${timestamp};`;
+  const actual = hex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(manifest))));
+  let diff = 0; for (let i = 0; i < 64; i++) diff |= actual.charCodeAt(i) ^ signed.toLowerCase().charCodeAt(i);
+  return diff === 0;
+}
+async function paymentWebhook(req: Request) {
+  const orderId = new URL(req.url).searchParams.get('data.id') || '';
+  if (!(await verifyWebhook(req, orderId)) || !secret('MERCADO_PAGO_ACCESS_TOKEN')) return error(403, 'Notificação inválida.');
+  await syncOrder(orderId);
+  return json(200, { ok:true });
+}
+async function syncOrder(mpOrderId: string, expectedOrderId?: string) {
+  if (!/^ORD[A-Z0-9]{10,60}$/i.test(mpOrderId) || !secret('MERCADO_PAGO_ACCESS_TOKEN')) return;
+  const row = await database().prepare('SELECT * FROM orders WHERE mp_order_id=?').bind(mpOrderId).first<Order>();
+  if (!row || (expectedOrderId && expectedOrderId !== row.id)) return;
+  const response = await fetch(`https://api.mercadopago.com/v1/orders/${encodeURIComponent(mpOrderId)}`, { headers: { Authorization: `Bearer ${secret('MERCADO_PAGO_ACCESS_TOKEN')}` } });
+  if (!response.ok) throw Error('Falha ao consultar pagamento.');
+  const order = await response.json() as Dict;
+  if (String(order.id) !== mpOrderId || String(order.external_reference) !== row.id || String(order.currency) !== 'BRL' || Math.round(Number(order.total_amount) * 100) !== row.total_cents) return;
+  if (order.status === 'processed' && (order.status_detail !== 'accredited' || Math.round(Number(order.total_paid_amount) * 100) !== row.total_cents)) return;
+  const status = ({ created:'aguardando_pagamento', processing:'aguardando_pagamento', action_required:'aguardando_pagamento', processed:'pago', failed:'recusado', canceled:'cancelado', refunded:'reembolsado' } as Record<string,string>)[String(order.status || '')];
+  if (!status) return;
+  if (row.status === 'pago' && !['pago','reembolsado','contestacao'].includes(status)) return;
+  if (['reembolsado','contestacao'].includes(row.status)) return;
+  const payments = (order.transactions as { payments?: Array<{ id?: string; payment_method?: { type?: string } }> } | undefined)?.payments || [];
+  const payment = payments[payments.length - 1];
+  await database().prepare('UPDATE orders SET status=?,mp_payment_id=?,payment_method=?,updated_at=? WHERE id=?').bind(status, String(payment?.id || ''), String(payment?.payment_method?.type || ''), now(), row.id).run();
+  if (status === 'recusado' && row.status !== 'recusado') await recordCheckoutAlert(row.user_id, row.id, 'Pagamento recusado pelo Mercado Pago', row.total_cents);
+  if (status !== row.status) {
+    const event = ({pago:'pagamento_aprovado',recusado:'pagamento_recusado',cancelado:'pedido_cancelado',reembolsado:'pagamento_reembolsado'} as Record<string,string>)[status];
+    if (event) await recordTelegramNotification(row.user_id,row.id,event,row.total_cents,undefined,String(payment?.payment_method?.type||''));
+  }
+}
+async function addressData(value: Dict) {
+  const fields = ['recipient', 'cep', 'street', 'number', 'complement', 'neighborhood', 'city', 'state'];
+  const a = Object.fromEntries(fields.map(key => [key, String(value[key] || '').trim()])) as Record<string, string>;
+  a.cep = a.cep.replace(/\D/g, ''); a.state = a.state.toUpperCase();
+  if (!/^\d{8}$/.test(a.cep) || !/^[A-Z]{2}$/.test(a.state) || ['recipient', 'street', 'neighborhood', 'city'].some(k => a[k].length < 2 || a[k].length > 100) || a.number.length < 1 || a.number.length > 20 || a.complement.length > 100) throw Error('Confira os dados do endereço.');
+  return a;
+}
+async function orderView(row: Order) {
+  const { address_json, ...rest } = row;
+  const items = (await database().prepare('SELECT sku,title,quantity,unit_price_cents FROM order_items WHERE order_id=?').bind(row.id).all()).results;
+  return { ...rest, address: JSON.parse(address_json), items };
+}
+function whatsappAlertConfigured() {
+  return !!secret('LUCOF_WHATSAPP_TOKEN') && /^\d+$/.test(secret('LUCOF_WHATSAPP_PHONE_ID')) && !!validWhatsapp(secret('LUCOF_ALERT_WHATSAPP')) && /^[a-z0-9_]+$/.test(secret('LUCOF_WHATSAPP_TEMPLATE')) && /^v\d+\.\d+$/.test(secret('LUCOF_WHATSAPP_API_VERSION'));
+}
+type TelegramSettings = {bot_username:string;token_ciphertext:string;token_iv:string;chat_id:string|null;pairing_hash:string|null;pairing_expires_at:number|null};
+function telegramEncryptionKey() {
+  try { const bytes = Uint8Array.from(atob(secret('LUCOF_TELEGRAM_ENCRYPTION_KEY')),c=>c.charCodeAt(0)); return bytes.length===32?bytes:null; }
+  catch { return null; }
+}
+async function encryptTelegramToken(value:string) {
+  const raw = telegramEncryptionKey(); if (!raw) throw Error('Chave de proteção do Telegram indisponível.');
+  const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+  const iv = random(12), encrypted = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(value)));
+  return {ciphertext:btoa(String.fromCharCode(...encrypted)),iv:hex(iv)};
+}
+async function decryptTelegramToken(settings:TelegramSettings) {
+  const raw = telegramEncryptionKey(); if (!raw) return '';
+  try {
+    const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const iv = Uint8Array.from(settings.token_iv.match(/../g)||[],pair=>parseInt(pair,16));
+    const data = Uint8Array.from(atob(settings.token_ciphertext),c=>c.charCodeAt(0));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data));
+  } catch { return ''; }
+}
+async function telegramCredentials() {
+  const envToken = secret('LUCOF_TELEGRAM_BOT_TOKEN'),envChat = secret('LUCOF_TELEGRAM_CHAT_ID');
+  if (envToken && /^-?\d+$/.test(envChat)) return {botToken:envToken,chatId:envChat};
+  const settings = await database().prepare('SELECT * FROM telegram_settings WHERE id=1').first<TelegramSettings>();
+  if (!settings?.chat_id || !/^-?\d+$/.test(settings.chat_id)) return null;
+  const botToken = await decryptTelegramToken(settings);
+  return botToken?{botToken,chatId:settings.chat_id}:null;
+}
+async function telegramConfigured() { return !!(await telegramCredentials()); }
+type TelegramNotification = {id:number;order_id:string;event:string;details_json:string;delivery_status:string};
+async function deliverTelegramNotification(id: number) {
+  const credentials = await telegramCredentials(); if (!credentials) return;
+  const db = database();
+  const claimed = await db.prepare("UPDATE telegram_notifications SET delivery_status='sending' WHERE id=? AND delivery_status IN ('pending','failed')").bind(id).run();
+  if (!claimed.meta.changes) return;
+  const row = await db.prepare('SELECT * FROM telegram_notifications WHERE id=?').bind(id).first<TelegramNotification>();
+  if (!row) return;
+  const details = JSON.parse(row.details_json) as {customer_name:string;customer_whatsapp:string;items:Array<{title:string;quantity:number}>;total_cents:number;payment_method?:string};
+  const label = ({pedido_iniciado:'Pedido iniciado — pagamento pendente',pagamento_aprovado:'Pagamento aprovado',pagamento_recusado:'Pagamento recusado',pedido_cancelado:'Pedido cancelado',pagamento_reembolsado:'Pagamento reembolsado',falha_checkout:'Falha ao iniciar o pagamento',pagamento_indisponivel:'Pagamento indisponível'} as Record<string,string>)[row.event] || row.event;
+  const amount = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(details.total_cents/100);
+  const lines = details.items.map(item => `${item.quantity} × ${item.title}`).join('\n');
+  const message = [`Lucof | ${label}`,`Pedido: ${row.order_id}`,`Cliente: ${details.customer_name}`,`WhatsApp: ${details.customer_whatsapp || 'não cadastrado'}`,`Produtos:\n${lines}`,`Total: ${amount}`,details.payment_method ? `Pagamento: ${details.payment_method}` : ''].filter(Boolean).join('\n').slice(0,3500);
+  let accepted = false;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${credentials.botToken}/sendMessage`, {method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:credentials.chatId,text:message})});
+    if (response.ok) accepted = (await response.json() as {ok?:boolean}).ok === true;
+  } catch { /* A notificação não pode interromper o checkout. */ }
+  await db.prepare('UPDATE telegram_notifications SET delivery_status=?,sent_at=? WHERE id=?').bind(accepted?'accepted':'failed',accepted?now():null,id).run();
+}
+async function recordTelegramNotification(userId:number, orderId:string, event:string, totalCents:number, fallbackItems?:Array<{title:string;quantity:number}>, paymentMethod?:string) {
+  try {
+    const db = database();
+    const customer = await db.prepare('SELECT name,whatsapp FROM users WHERE id=?').bind(userId).first<{name:string;whatsapp:string|null}>();
+    if (!customer) return;
+    const savedItems = await db.prepare('SELECT title,quantity FROM order_items WHERE order_id=?').bind(orderId).all<{title:string;quantity:number}>();
+    const details = {customer_name:customer.name,customer_whatsapp:customer.whatsapp||'',items:savedItems.results.length?savedItems.results:(fallbackItems||[]),total_cents:totalCents,payment_method:paymentMethod||''};
+    await db.prepare('INSERT OR IGNORE INTO telegram_notifications(order_id,event,details_json,created_at) VALUES(?,?,?,?)').bind(orderId,event,JSON.stringify(details),now()).run();
+    const row = await db.prepare('SELECT id FROM telegram_notifications WHERE order_id=? AND event=?').bind(orderId,event).first<{id:number}>();
+    if (row) await deliverTelegramNotification(row.id);
+  } catch { /* O pedido continua registrado mesmo se o Telegram falhar. */ }
+}
+async function recordCheckoutAlert(userId: number, orderId: string, reason: string, totalCents: number, fallbackItems?: Array<{title:string;quantity:number}>) {
+  try {
+    const db = database();
+    const existing = await db.prepare('SELECT id FROM checkout_alerts WHERE order_id=? AND reason=?').bind(orderId, reason).first();
+    if (existing) return;
+    const customer = await db.prepare('SELECT name,email,whatsapp FROM users WHERE id=?').bind(userId).first<{name:string;email:string;whatsapp:string|null}>();
+    if (!customer) return;
+    const savedItems = await db.prepare('SELECT title,quantity FROM order_items WHERE order_id=?').bind(orderId).all<{title:string;quantity:number}>();
+    const items = savedItems.results.length ? savedItems.results : (fallbackItems || []);
+    const details = { customer_name:customer.name, customer_email:customer.email, customer_whatsapp:customer.whatsapp || '', items, total_cents:totalCents };
+    const inserted = await db.prepare('INSERT INTO checkout_alerts(user_id,order_id,reason,details_json,created_at) VALUES(?,?,?,?,?)').bind(userId, orderId, reason, JSON.stringify(details), now()).run();
+    if (!whatsappAlertConfigured()) return;
+    const lineItems = items.map(item => `${item.quantity}x ${item.title}`).join(', ');
+    const message = `Pedido ${orderId.slice(0,12)} | ${reason} | Cliente: ${customer.name} | WhatsApp: ${customer.whatsapp || 'não cadastrado'} | E-mail: ${customer.email} | Produtos: ${lineItems} | Total: R$ ${(totalCents/100).toFixed(2)}`.slice(0, 1000);
+    const response = await fetch(`https://graph.facebook.com/${secret('LUCOF_WHATSAPP_API_VERSION')}/${secret('LUCOF_WHATSAPP_PHONE_ID')}/messages`, {
+      method:'POST', signal:AbortSignal.timeout(6000),
+      headers:{ Authorization:`Bearer ${secret('LUCOF_WHATSAPP_TOKEN')}`, 'Content-Type':'application/json' },
+      body:JSON.stringify({ messaging_product:'whatsapp', to:validWhatsapp(secret('LUCOF_ALERT_WHATSAPP')), type:'template', template:{ name:secret('LUCOF_WHATSAPP_TEMPLATE'), language:{ code:secret('LUCOF_WHATSAPP_TEMPLATE_LANGUAGE') || 'pt_BR' }, components:[{ type:'body', parameters:[{ type:'text', text:message }] }] } })
+    });
+    await db.prepare('UPDATE checkout_alerts SET delivery_status=?,sent_at=? WHERE id=?').bind(response.ok ? 'accepted' : 'failed', response.ok ? now() : null, inserted.meta.last_row_id).run();
+  } catch { /* Checkout and webhook responses must not depend on alert delivery. */ }
+}
+async function handle(req: Request, parts: string[]) {
+  const path = '/' + parts.join('/');
+  const method = req.method;
+  const db = database();
+  if (method === 'GET' && path === '/me') { const u = await session(req); return json(200, { user: u ? publicUser(u) : null, csrf: u?.csrf || null }); }
+  if (method === 'GET' && path === '/bootstrap/identity') return json(200, { id: req.headers.get('oai-authenticated-user-id') || null });
+  if (method === 'GET' && path === '/bootstrap/status') { const count = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='administrador' AND email NOT LIKE '%@lucof-test.invalid'").first<{ n: number }>(); const owner = secret('LUCOF_OWNER_SITE_USER_ID'); return json(200, { available: !!owner && req.headers.get('oai-authenticated-user-id') === owner && (count?.n || 0) === 0, owner_authenticated:!!owner && req.headers.get('oai-authenticated-user-id') === owner, requires_owner_signin: !req.headers.get('oai-authenticated-user-id') && (count?.n || 0) === 0 }); }
+  if (method === 'GET' && path === '/addresses') {
+    const u = await session(req); if (!u) return error(401, 'Entre na sua conta.', { login_required: true });
+    if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda análise do administrador.');
+    const rows = await db.prepare('SELECT * FROM addresses WHERE user_id=? ORDER BY id DESC').bind(u.id).all(); return json(200, { addresses: rows.results });
+  }
+  if (method === 'GET' && path === '/admin/payment-status') { const u = await session(req); return activeAdmin(u) ? json(200, paymentConfig()) : error(403, 'Acesso restrito a administradores.'); }
+  if (method === 'GET' && path === '/admin/checkout-alerts') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const alerts = await db.prepare('SELECT id,order_id,reason,details_json,delivery_status,created_at FROM checkout_alerts ORDER BY created_at DESC,id DESC LIMIT 100').all();
+    return json(200, { alerts:alerts.results.map(row => ({ ...row, details:JSON.parse(String(row.details_json)), details_json:undefined })), whatsapp_configured:whatsappAlertConfigured() });
+  }
+  if (method === 'GET' && path === '/admin/telegram-notifications') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403,'Acesso restrito a administradores.');
+    const rows = await db.prepare('SELECT id,order_id,event,details_json,delivery_status,created_at,sent_at FROM telegram_notifications ORDER BY created_at DESC,id DESC LIMIT 100').all();
+    const settings = await db.prepare('SELECT bot_username,chat_id,pairing_expires_at FROM telegram_settings WHERE id=1').first<{bot_username:string;chat_id:string|null;pairing_expires_at:number|null}>();
+    return json(200,{configured:await telegramConfigured(),setup_ready:!!telegramEncryptionKey(),bot_username:settings?.bot_username||null,paired:!!settings?.chat_id,pairing_pending:!!settings?.pairing_expires_at&&settings.pairing_expires_at>now(),notifications:rows.results.map(row=>({...row,details:JSON.parse(String(row.details_json)),details_json:undefined}))});
+  }
+  if (method === 'GET' && path === '/payment-status') return json(200, { available: Object.values(paymentConfig()).every(Boolean) });
+  if (method === 'GET' && path === '/admin/summary') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const counts = await db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN approval_status='pendente' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN (role='revendedor_base' OR role='revendedor') AND approval_status='aprovado' THEN 1 ELSE 0 END) AS base, SUM(CASE WHEN role='revendedor_premium' AND approval_status='aprovado' THEN 1 ELSE 0 END) AS premium, SUM(CASE WHEN role='administrador' AND approval_status='aprovado' THEN 1 ELSE 0 END) AS admins FROM users WHERE approval_status!='removido'").first<Dict>();
+    const orders = await db.prepare('SELECT COUNT(*) AS total FROM orders').first<{total:number}>();
+    return json(200, { users:counts || {}, orders:orders?.total || 0 });
+  }
+  if (method === 'GET' && path === '/admin/users') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT id,name,email,role,requested_role,approval_status,created_at,reviewed_at,removed_at FROM users ORDER BY CASE WHEN approval_status=\'removido\' THEN 1 ELSE 0 END,created_at DESC,id DESC LIMIT 500').all(); return json(200, { users: rows.results, current_user_id:u!.id }); }
+  if (method === 'GET' && path === '/admin/requests') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare("SELECT id,name,email,requested_role,created_at FROM users WHERE approval_status='pendente' ORDER BY created_at,id").all(); return json(200, { requests: rows.results }); }
+  if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email FROM orders JOIN users ON users.id=orders.user_id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
+  if (method === 'GET' && path === '/admin/fulfillment') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status='pago' ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
+    return json(200, { orders:await Promise.all(rows.results.map(orderView)) });
+  }
+  if (method === 'GET' && path.startsWith('/orders/')) { const u = await session(req); if (!u) return error(401, 'Entre na sua conta.'); let row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(parts[1]).first<Order>(); if (!row || (row.user_id !== u.id && u.role !== 'administrador')) return error(404, 'Pedido não encontrado.'); if (row.mp_order_id && row.status !== 'pago') { try { await syncOrder(row.mp_order_id, row.id); row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(row.id).first<Order>(); } catch {} } return json(200, { order: await orderView(row!) }); }
+  if (method === 'GET' && path === '/revendedor/area') { const u = await session(req); return u?.approval_status === 'aprovado' && ['revendedor','revendedor_base','revendedor_premium','administrador'].includes(u.role) ? json(200, { message: 'Área de revendedores da Lucof.', category:u.role }) : error(403, 'Acesso restrito a revendedores.'); }
+  if (method === 'POST' && path === '/webhooks/mercadopago') return paymentWebhook(req);
+  if (method === 'GET') return error(404, 'Rota não encontrada.');
+  if (!sameOrigin(req)) return error(403, 'Origem não permitida.');
+  if (method === 'PATCH' && path === '/admin/fulfillment') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    const data = await body(req), orderId = String(data.order_id||'');
+    if (!/^[0-9a-f]{32}$/.test(orderId)) return error(400,'Pedido inválido.');
+    const row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(orderId).first<Order>();
+    if (!row) return error(404,'Pedido não encontrado.');
+    if (row.status !== 'pago') return error(409,'Somente pedidos com pagamento confirmado podem entrar na expedição.');
+    const invoiceNumber = String(data.invoice_number||'').trim(), invoiceKey = String(data.invoice_key||'').replace(/\s/g,''), carrier = String(data.carrier||'').trim(), trackingNumber = String(data.tracking_number||'').trim();
+    if ((invoiceNumber || invoiceKey) && (!/^\d{1,9}$/.test(invoiceNumber) || !/^\d{44}$/.test(invoiceKey))) return error(400,'Informe número da NF-e e chave de acesso de 44 dígitos, ou deixe ambos vazios.');
+    if (invoiceKey && (invoiceKey.slice(6,20)!=='63160079000138' || invoiceKey.slice(20,22)!=='55' || Number(invoiceKey.slice(25,34))!==Number(invoiceNumber))) return error(400,'A chave deve ser de uma NF-e modelo 55, do CNPJ 63.160.079/0001-38, e corresponder ao número informado.');
+    if (carrier.length>80 || trackingNumber.length>80 || (trackingNumber && !carrier)) return error(400,'Confira transportadora e rastreio.');
+    const snapshot = JSON.parse(row.address_json) as Dict;
+    if (data.tax_number !== undefined) {
+      const taxNumber = validTaxNumber(data.tax_number);
+      if (!taxNumber) return error(400,'Informe um CPF ou CNPJ válido.');
+      snapshot.tax_number = taxNumber;
+    }
+    await db.batch([
+      db.prepare('UPDATE orders SET address_json=?,updated_at=? WHERE id=?').bind(JSON.stringify(snapshot),now(),orderId),
+      db.prepare('INSERT INTO fulfillment(order_id,invoice_number,invoice_key,carrier,tracking_number,updated_by,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(order_id) DO UPDATE SET invoice_number=excluded.invoice_number,invoice_key=excluded.invoice_key,carrier=excluded.carrier,tracking_number=excluded.tracking_number,updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(orderId,invoiceNumber||null,invoiceKey||null,carrier||null,trackingNumber||null,u!.id,now()),
+    ]);
+    return json(200,{ok:true,invoice_recorded:!!invoiceKey,tracking_recorded:!!trackingNumber});
+  }
+  if (method === 'POST' && path === '/admin/telegram/setup') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    if (!telegramEncryptionKey()) return error(503,'A proteção do bot ainda não está configurada.');
+    const botToken = String((await body(req)).bot_token||'').trim();
+    if (!/^\d+:[A-Za-z0-9_-]{25,100}$/.test(botToken)) return error(400,'Token do bot inválido.');
+    try {
+      const result = await fetch(`https://api.telegram.org/bot${botToken}/getMe`,{signal:AbortSignal.timeout(7000)});
+      const data = await result.json() as {ok?:boolean;result?:{username?:string}};
+      if (!result.ok || !data.ok || data.result?.username?.toLowerCase()!=='chatcrdev_bot') return error(400,'O token não pertence ao @chatCRdev_bot.');
+      const webhook = await fetch(`https://api.telegram.org/bot${botToken}/getWebhookInfo`,{signal:AbortSignal.timeout(7000)});
+      const webhookData = await webhook.json() as {ok?:boolean;result?:{url?:string}};
+      if (!webhook.ok || !webhookData.ok) return error(502,'Não foi possível verificar o bot.');
+      if (webhookData.result?.url) return error(409,'Este bot já usa um webhook. Desative-o no serviço atual antes de vincular a loja.');
+      const encrypted = await encryptTelegramToken(botToken), pairingCode='LUCOF'+token(12);
+      await db.prepare('INSERT INTO telegram_settings(id,bot_username,token_ciphertext,token_iv,chat_id,pairing_hash,pairing_expires_at) VALUES(1,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET bot_username=excluded.bot_username,token_ciphertext=excluded.token_ciphertext,token_iv=excluded.token_iv,chat_id=NULL,pairing_hash=excluded.pairing_hash,pairing_expires_at=excluded.pairing_expires_at').bind(data.result.username,encrypted.ciphertext,encrypted.iv,null,await sha256(pairingCode),now()+1200).run();
+      return json(200,{bot_username:data.result.username,start_url:`https://t.me/${data.result.username}?start=${pairingCode}`,expires_in_seconds:1200});
+    } catch { return error(502,'Não foi possível conectar ao Telegram. Tente novamente.'); }
+  }
+  if (method === 'POST' && path === '/admin/telegram/confirm') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    const settings = await db.prepare('SELECT * FROM telegram_settings WHERE id=1').first<TelegramSettings>();
+    if (!settings?.pairing_hash || !settings.pairing_expires_at || settings.pairing_expires_at<now()) return error(409,'O link expirou. Inicie uma nova vinculação.');
+    const botToken = await decryptTelegramToken(settings); if (!botToken) return error(503,'Não foi possível abrir a credencial protegida do bot.');
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates`,{method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json'},body:JSON.stringify({limit:100,timeout:0})});
+      const data = await response.json() as {ok?:boolean;result?:Array<{message?:{text?:string;chat?:{id?:number;type?:string}}}>};
+      if (!response.ok || !data.ok) return error(502,'Não foi possível ler a conversa do bot. Confira se ele usa outro serviço.');
+      let chatId='';
+      for (const update of data.result||[]) {
+        const message=update.message,code=message?.text?.match(/^\/start(?:@\w+)?\s+(LUCOF[A-Za-z0-9_-]+)$/)?.[1];
+        if (code && message?.chat?.type==='private' && await sha256(code)===settings.pairing_hash) {chatId=String(message.chat.id);break;}
+      }
+      if (!/^-?\d+$/.test(chatId)) return error(409,'Abra o link de vinculação na sua conta do Telegram e toque em Iniciar.');
+      const test = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`,{method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text:'Lucof: alertas de pedidos conectados. Você receberá aqui as tentativas e confirmações de pagamento.'})});
+      const testData = await test.json() as {ok?:boolean};
+      if (!test.ok || !testData.ok) return error(502,'O bot encontrou o chat, mas não conseguiu enviar o teste.');
+      await db.prepare('UPDATE telegram_settings SET chat_id=?,pairing_hash=NULL,pairing_expires_at=NULL WHERE id=1').bind(chatId).run();
+      return json(200,{configured:true});
+    } catch { return error(502,'Não foi possível concluir a vinculação. Tente novamente.'); }
+  }
+  if (method === 'POST' && path === '/admin/telegram/retry') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    if (!(await telegramConfigured())) return error(409,'Conecte o bot do Telegram antes de reenviar.');
+    const rows = await db.prepare("SELECT id FROM telegram_notifications WHERE delivery_status IN ('pending','failed') ORDER BY created_at,id LIMIT 20").all<{id:number}>();
+    for (const row of rows.results) await deliverTelegramNotification(row.id);
+    return json(200,{processed:rows.results.length});
+  }
+  if (method === 'POST' && path === '/admin/telegram/test') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    const credentials = await telegramCredentials(); if (!credentials) return error(409,'Conecte o bot do Telegram antes de testar.');
+    try {
+      const response = await fetch(`https://api.telegram.org/bot${credentials.botToken}/sendMessage`, {
+        method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({chat_id:credentials.chatId,text:'Teste de notificação da loja Lucof. O bot de vendas está conectado; este aviso não representa uma compra.'})
+      });
+      const result = await response.json() as {ok?:boolean};
+      return response.ok && result.ok ? json(200,{sent:true}) : error(502,'O Telegram não aceitou a mensagem de teste.');
+    } catch { return error(502,'Não foi possível enviar a mensagem de teste.'); }
+  }
+  if (method === 'POST' && path === '/logout') { const u = await session(req); if (!requireCsrf(req, u)) return error(403, 'Sessão inválida.'); await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha256(getCookie(req))).run(); const secure = new URL(req.url).protocol === 'https:' ? '; Secure' : ''; return json(200, { ok: true }, `${cookieName}=; HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=0`); }
+  if (method === 'PATCH' && path === '/me/whatsapp') {
+    const u = await session(req); if (!requireCsrf(req,u)) return error(403,'Sessão inválida.');
+    const whatsapp = validWhatsapp((await body(req)).whatsapp);
+    if (!whatsapp) return error(400,'Informe um WhatsApp brasileiro válido com DDD.');
+    await db.prepare('UPDATE users SET whatsapp=? WHERE id=?').bind(whatsapp,u!.id).run();
+    return json(200,{whatsapp});
+  }
+  if (method === 'POST' && path === '/register') {
+    const b = await body(req), name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), password = b.password, whatsapp = validWhatsapp(b.whatsapp);
+    const accountType = String(b.account_type || 'cliente');
+    if (!['cliente','revendedor','administrador'].includes(accountType)) return error(400, 'Tipo de cadastro inválido.');
+    if (name.length < 2 || name.length > 100 || !validEmail(email)) return error(400, 'Nome ou e-mail inválido.');
+    if (!whatsapp) return error(400, 'Informe um WhatsApp brasileiro válido com DDD.');
+    if (typeof password !== 'string' || password.length < 12 || password.length > 128) return error(400, 'A senha deve ter de 12 a 128 caracteres.');
+    const requestedRole = accountType === 'cliente' ? null : accountType;
+    const approvalStatus = requestedRole ? 'pendente' : 'aprovado';
+    try { const result = await db.prepare('INSERT INTO users(name,email,whatsapp,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(name, email, whatsapp, await passwordHash(password), 'cliente', requestedRole, approvalStatus, now()).run(); return createSession({ id: Number(result.meta.last_row_id), name, email, whatsapp, role: 'cliente', requested_role:requestedRole, approval_status:approvalStatus, csrf: '' }, req, 201); }
+    catch { return error(409, 'Este e-mail já possui cadastro.'); }
+  }
+  if (method === 'POST' && path === '/login') {
+    const b = await body(req), email = String(b.email || '').trim().toLowerCase(), password = b.password;
+    if (typeof password !== 'string' || password.length > 128) return error(400, 'Dados inválidos.');
+    const emailHash = await sha256(email);
+    const attempt = await db.prepare('SELECT count,reset_at FROM login_attempts WHERE email_hash=?').bind(emailHash).first<{count:number;reset_at:number}>();
+    if (attempt && attempt.reset_at > now() && attempt.count >= 8) return error(429, 'Muitas tentativas. Aguarde 15 minutos.');
+    const u = await db.prepare('SELECT id,name,email,whatsapp,role,requested_role,approval_status,password_hash FROM users WHERE email=?').bind(email).first<User & { password_hash: string }>();
+    if (!u || !(await verifyPassword(password, u.password_hash))) {
+      const count = attempt && attempt.reset_at > now() ? attempt.count + 1 : 1;
+      await db.prepare('INSERT INTO login_attempts(email_hash,count,reset_at) VALUES(?,?,?) ON CONFLICT(email_hash) DO UPDATE SET count=excluded.count,reset_at=excluded.reset_at').bind(emailHash, count, now() + 900).run();
+      return error(401, 'E-mail ou senha incorretos.');
+    }
+    if (u.approval_status === 'removido') return error(403, 'Esta conta foi removida. Entre em contato com o administrador.');
+    await db.prepare('DELETE FROM login_attempts WHERE email_hash=?').bind(emailHash).run();
+    return createSession(u, req);
+  }
+  if (method === 'POST' && path === '/bootstrap/admin') {
+    const owner = secret('LUCOF_OWNER_SITE_USER_ID');
+    if (!owner || req.headers.get('oai-authenticated-user-id') !== owner) return error(403, 'Configuração restrita ao proprietário.');
+    const count = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='administrador' AND email NOT LIKE '%@lucof-test.invalid'").first<{ n: number }>();
+    if (count?.n) return error(409, 'O primeiro administrador já foi criado.');
+    const b = await body(req), name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), password = b.password;
+    if (name.length < 2 || name.length > 100 || !validEmail(email) || typeof password !== 'string' || password.length < 12 || password.length > 128) return error(400, 'Informe nome, e-mail válido e senha com 12 a 128 caracteres.');
+    try { const result = await db.prepare('INSERT INTO users(name,email,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,?,?,?)').bind(name, email, await passwordHash(password), 'administrador', null, 'aprovado', now()).run(); return createSession({ id: Number(result.meta.last_row_id), name, email, whatsapp:null, role: 'administrador', requested_role:null, approval_status:'aprovado', csrf: '' }, req, 201); }
+    catch { return error(409, 'Este e-mail já possui cadastro.'); }
+  }
+  if (method === 'POST' && path === '/bootstrap/test-users') {
+    const owner = secret('LUCOF_OWNER_SITE_USER_ID');
+    if (!owner || req.headers.get('oai-authenticated-user-id') !== owner) return error(403, 'Configuração restrita ao proprietário.');
+    const b = await body(req), index = Number(b.index);
+    if (!Number.isInteger(index) || index < 0 || index > 3) return error(400, 'Conta de teste inválida.');
+    const accounts = [
+      {name:'Cliente Teste',email:'cliente@lucof-test.invalid',role:'cliente'},
+      {name:'Revendedor Base Teste',email:'base@lucof-test.invalid',role:'revendedor_base'},
+      {name:'Revendedor Premium Teste',email:'premium@lucof-test.invalid',role:'revendedor_premium'},
+      {name:'Administrador Teste',email:'admin@lucof-test.invalid',role:'administrador'},
+    ];
+    const account = accounts[index], password = token(24);
+    let hash: string;
+    try { hash = await passwordHash(password); } catch { return error(500, 'Falha ao gerar a senha de teste.'); }
+    let existing: {id:number} | null;
+    try { existing = await db.prepare('SELECT id FROM users WHERE email=?').bind(account.email).first<{id:number}>(); } catch { return error(500, 'Falha ao consultar a conta de teste.'); }
+    if (existing) {
+      try { await db.prepare("UPDATE users SET password_hash=?,role=?,approval_status='aprovado',requested_role=NULL WHERE id=?").bind(hash,account.role,existing.id).run(); } catch { return error(500, 'Falha ao atualizar a conta de teste.'); }
+      try { await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(existing.id).run(); } catch { return error(500, 'Falha ao encerrar a sessão anterior.'); }
+    } else {
+      try { await db.prepare("INSERT INTO users(name,email,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,NULL,'aprovado',?)").bind(account.name,account.email,hash,account.role,now()).run(); } catch { return error(500, 'Falha ao salvar a conta de teste.'); }
+    }
+    return json(201,{account:{...account,password}});
+  }
+  if (method === 'PATCH' && path === '/admin/users/role') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const b = await body(req), userId = Number(b.user_id), role = String(b.role || '');
+    if (!Number.isSafeInteger(userId) || !roles.has(role)) return error(400, 'Categoria inválida.');
+    const target = await db.prepare('SELECT id,role,approval_status FROM users WHERE id=?').bind(userId).first<{id:number;role:string;approval_status:string}>(); if (!target) return error(404, 'Usuário não encontrado.');
+    if (target.approval_status !== 'aprovado') return error(409, 'Analise a solicitação antes de alterar a categoria.');
+    const result = await db.prepare("UPDATE users SET role=?,requested_role=NULL,reviewed_by=?,reviewed_at=? WHERE id=? AND approval_status='aprovado' AND (role!='administrador' OR ?='administrador' OR (SELECT COUNT(*) FROM users WHERE role='administrador' AND approval_status='aprovado')>1)").bind(role, u!.id, now(), userId, role).run();
+    if (!result.meta.changes) return error(409, 'É preciso manter ao menos um administrador.');
+    await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(userId).run(); return json(200, { ok: true });
+  }
+  if (method === 'PATCH' && path === '/admin/users/remove') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const b = await body(req), userId = Number(b.user_id);
+    if (!Number.isSafeInteger(userId) || userId < 1) return error(400, 'Usuário inválido.');
+    if (userId === u!.id) return error(409, 'Você não pode remover a própria conta.');
+    const result = await db.prepare("UPDATE users SET previous_approval_status=approval_status,approval_status='removido',removed_at=?,removed_by=? WHERE id=? AND approval_status IN ('aprovado','recusado') AND (role!='administrador' OR (SELECT COUNT(*) FROM users WHERE role='administrador' AND approval_status='aprovado')>1)").bind(now(),u!.id,userId).run();
+    if (!result.meta.changes) return error(409, 'A conta não pode ser removida ou é o último administrador.');
+    await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(userId).run();
+    return json(200, {ok:true,approval_status:'removido'});
+  }
+  if (method === 'PATCH' && path === '/admin/users/restore') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const b = await body(req), userId = Number(b.user_id);
+    if (!Number.isSafeInteger(userId) || userId < 1) return error(400, 'Usuário inválido.');
+    const target = await db.prepare("SELECT previous_approval_status FROM users WHERE id=? AND approval_status='removido'").bind(userId).first<{previous_approval_status:string|null}>();
+    if (!target) return error(409, 'Esta conta não está removida.');
+    const restoredStatus = target.previous_approval_status === 'recusado' ? 'recusado' : 'aprovado';
+    const result = await db.prepare("UPDATE users SET approval_status=?,previous_approval_status=NULL,removed_at=NULL,removed_by=NULL WHERE id=? AND approval_status='removido'").bind(restoredStatus,userId).run();
+    if (!result.meta.changes) return error(409, 'Esta conta não está removida.');
+    return json(200, {ok:true,approval_status:restoredStatus});
+  }
+  if (method === 'PATCH' && path === '/admin/users/review') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const b = await body(req), userId = Number(b.user_id), decision = String(b.decision || ''), role = String(b.role || '');
+    if (!Number.isSafeInteger(userId) || !['aprovar','recusar'].includes(decision)) return error(400, 'Decisão inválida.');
+    const target = await db.prepare('SELECT id,requested_role,approval_status FROM users WHERE id=?').bind(userId).first<{id:number;requested_role:string|null;approval_status:string}>();
+    if (!target) return error(404, 'Usuário não encontrado.');
+    if (target.approval_status !== 'pendente' || !target.requested_role) return error(409, 'Esta solicitação já foi analisada.');
+    if (decision === 'aprovar' && !(target.requested_role === 'revendedor' ? ['revendedor_base','revendedor_premium'].includes(role) : target.requested_role === 'administrador' && role === 'administrador')) return error(400, 'Categoria incompatível com a solicitação.');
+    const newRole = decision === 'aprovar' ? role : 'cliente', newStatus = decision === 'aprovar' ? 'aprovado' : 'recusado';
+    const result = await db.prepare("UPDATE users SET role=?,approval_status=?,reviewed_at=?,reviewed_by=? WHERE id=? AND approval_status='pendente'").bind(newRole, newStatus, now(), u!.id, userId).run();
+    if (!result.meta.changes) return error(409, 'Esta solicitação já foi analisada.');
+    await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(userId).run();
+    return json(200, { ok:true, role:newRole, approval_status:newStatus });
+  }
+  if (method === 'POST' && path === '/addresses') {
+    const u = await session(req); if (!u) return error(401, 'Entre na sua conta.', { login_required: true }); if (!requireCsrf(req, u)) return error(403, 'Sessão inválida.');
+    if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda análise do administrador.');
+    const a = await addressData(await body(req));
+    const result = await db.prepare('INSERT INTO addresses(user_id,recipient,cep,street,number,complement,neighborhood,city,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(u.id, a.recipient, a.cep, a.street, a.number, a.complement, a.neighborhood, a.city, a.state, now()).run();
+    return json(201, { id: result.meta.last_row_id, address: a });
+  }
+  if (method === 'POST' && path === '/checkout') {
+    const u = await session(req); if (!u) return error(401, 'Entre na sua conta para finalizar a compra.', { login_required: true }); if (!requireCsrf(req, u)) return error(403, 'Sessão inválida.');
+    if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda análise do administrador.');
+    if (!u.whatsapp) return error(409, 'Cadastre seu WhatsApp em Minha conta antes de finalizar a compra.', { whatsapp_required:true });
+    const b = await body(req), addressId = Number(b.address_id);
+    const taxNumber = validTaxNumber(b.tax_number);
+    if (!taxNumber) return error(400, 'Informe um CPF ou CNPJ válido para a nota fiscal.');
+    if (!Number.isSafeInteger(addressId)) return error(400, 'Selecione um endereço cadastrado.');
+    const address = await db.prepare('SELECT * FROM addresses WHERE id=? AND user_id=?').bind(addressId, u.id).first<Dict>(); if (!address) return error(400, 'Selecione um endereço cadastrado.');
+    const cart = b.cart; if (!cart || typeof cart !== 'object' || Array.isArray(cart)) return error(400, 'Carrinho inválido.');
+    const entries = Object.entries(cart as Record<string, unknown>); if (entries.length < 1 || entries.length > 50) return error(400, 'Carrinho inválido.');
+    const items = [] as Array<{ sku:string; title:string; order_title:string; quantity:number; unit_price_cents:number }>;
+    for (const [sku, qty] of entries) { const p = products.get(sku); if (!p || !Number.isInteger(qty) || Number(qty) < 1 || Number(qty) > 99) return error(400, 'Quantidade inválida.'); const orderTitle=p.items?.length?`${p.title} (${p.items.map(item=>`${item.quantity}× ${item.title}`).join('; ')})`:p.title; items.push({ sku, title:p.title, order_title:orderTitle, quantity:Number(qty), unit_price_cents:p.price_cents }); }
+    const subtotal = items.reduce((sum, item) => sum + item.unit_price_cents * item.quantity, 0), id = crypto.randomUUID().replace(/-/g, ''), timestamp = now();
+    const snapshot = { ...Object.fromEntries(['recipient','cep','street','number','complement','neighborhood','city','state'].map(k => [k,address[k]])), tax_number:taxNumber };
+    const paymentReady = Object.values(paymentConfig()).every(Boolean) && items.every(i => products.get(i.sku)?.approved_for_sale === true);
+    if (!paymentReady) { await recordCheckoutAlert(u.id, id, 'Pagamento indisponível na loja', subtotal, items); await recordTelegramNotification(u.id,id,'pagamento_indisponivel',subtotal,items); return error(503, 'Pagamento temporariamente indisponível. Tente novamente em breve.'); }
+    await db.batch([db.prepare('INSERT INTO orders(id,user_id,address_json,subtotal_cents,shipping_cents,total_cents,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(id, u.id, JSON.stringify(snapshot), subtotal, 0, subtotal, 'aguardando_pagamento', timestamp, timestamp), ...items.map(i => db.prepare('INSERT INTO order_items(order_id,sku,title,quantity,unit_price_cents) VALUES(?,?,?,?,?)').bind(id, i.sku, i.order_title, i.quantity, i.unit_price_cents))]);
+    const base = secret('LUCOF_PUBLIC_BASE_URL').replace(/\/$/, '');
+    const mpOrder = { type:'online', processing_mode:'manual', total_amount:(subtotal/100).toFixed(2), external_reference:id, items:items.map(i => ({ title:i.title, quantity:i.quantity, unit_price:(i.unit_price_cents/100).toFixed(2), external_code:i.sku })), payer:{ email:u.email }, config:{ online:{ success_url:`${base}/pedido/index.html?id=${id}`, pending_url:`${base}/pedido/index.html?id=${id}`, failure_url:`${base}/pedido/index.html?id=${id}`, auto_return:'approved' } } };
+    try {
+      const idempotencyKey = `${id.slice(0,8)}-${id.slice(8,12)}-${id.slice(12,16)}-${id.slice(16,20)}-${id.slice(20)}`;
+      const mp = await fetch('https://api.mercadopago.com/v1/orders', { method:'POST', headers:{ Authorization:`Bearer ${secret('MERCADO_PAGO_ACCESS_TOKEN')}`, 'Content-Type':'application/json', 'X-Idempotency-Key':idempotencyKey }, body:JSON.stringify(mpOrder) });
+      if (!mp.ok) throw Error('Mercado Pago indisponível.');
+      const result = await mp.json() as Dict;
+      const checkoutUrl = new URL(String(result.checkout_url || ''));
+      if (checkoutUrl.protocol !== 'https:' || !['www.mercadopago.com.br','www.mercadopago.com'].includes(checkoutUrl.hostname) || !/^ORD[A-Z0-9]{10,60}$/i.test(String(result.id || ''))) throw Error('Resposta incompleta.');
+      await db.prepare('UPDATE orders SET mp_order_id=?,updated_at=? WHERE id=?').bind(String(result.id), now(), id).run();
+      await recordTelegramNotification(u.id,id,'pedido_iniciado',subtotal,items);
+      return json(201, { order_id:id, status:'aguardando_pagamento', checkout_url:checkoutUrl.toString() });
+    } catch {
+      await db.prepare("UPDATE orders SET status='erro_pagamento',updated_at=? WHERE id=?").bind(now(), id).run();
+      await recordCheckoutAlert(u.id, id, 'Falha ao iniciar o Mercado Pago', subtotal);
+      await recordTelegramNotification(u.id,id,'falha_checkout',subtotal,items);
+      return json(502, { order_id:id, error:'Pedido salvo, mas o Mercado Pago não iniciou o pagamento.' });
+    }
+  }
+  return error(404, 'Rota não encontrada.');
+}
+type Context = { params: Promise<{ path: string[] }> };
+async function route(req: Request, context: Context) {
+  try { return await handle(req, (await context.params).path); }
+  catch (err) { if (err instanceof SyntaxError) return error(400, 'Dados inválidos.'); if (err instanceof Error && /Dados|endereço|JSON|extensos/.test(err.message)) return error(400, err.message); return error(500, 'Não foi possível concluir a solicitação.'); }
+}
+export { route as GET, route as POST, route as PATCH };

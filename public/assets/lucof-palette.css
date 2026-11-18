@@ -1,0 +1,30 @@
+/* The orange comes from the supplied Lucof logo. Green is reserved for prices. */
+:root{--red:#ee9200;--brand-orange:#ee9200;--brand-orange-dark:#925600;--brand-soft:#fff7e8;--price-green:#13723a}
+.site-header,.top{border-bottom-color:#efe5d5}
+.hero{background:#fff7e8}
+.eyebrow,.section-head a,.header-nav a:hover,.lucof-account-link,.lucof-role-panel a{color:var(--brand-orange-dark)}
+.search-form button,.top button,.btn,.primary,.auth-tabs button.active,.users-table button{background:var(--brand-orange);color:#2b210b}
+.search-form button:hover,.top button:hover,.btn:hover,.primary:hover,.users-table button:hover{background:#f4a71b}
+.filter.active{background:var(--brand-orange);border-color:var(--brand-orange);color:#2b210b}
+.price,.tier .tier-unit-price,.tier .tier-price{color:var(--price-green)}
+.summary strong{color:var(--price-green)}
+.tier:has(input:checked){border-color:var(--brand-orange);background:#fff9ee}
+.tier input{accent-color:var(--brand-orange-dark)}
+.notice,.note,.lucof-role-panel{background:var(--brand-soft);border-color:var(--brand-orange)}
+.account-actions a,.account-actions button{border-color:var(--brand-orange);color:var(--brand-orange-dark)}
+.role-badge{background:var(--brand-soft);color:var(--brand-orange-dark)}
+.remove,.empty a{color:var(--brand-orange-dark)}
+.specifications{margin-top:28px;padding:28px;border:1px solid #eee2d0;border-radius:12px;background:#fffdf9}
+.specifications h2{font-size:23px;line-height:1.2;margin:0 0 19px;color:#2a251c}
+.specifications dl{margin:0}
+.spec-row{display:grid;grid-template-columns:minmax(150px,42%) 1fr;gap:18px;padding:12px 0;border-top:1px solid #efe9df;line-height:1.45}
+.spec-row dt{font-weight:700;color:#5d5342}
+.spec-row dd{margin:0;color:#29251d}
+.spec-source{font-size:13px;line-height:1.5;color:#625949;margin:19px 0 0}
+.product-description{font-size:16px;line-height:1.55;color:#3d372e;margin:18px 0 16px;max-width:64ch}
+.product-benefits{margin:0 0 22px}
+.product-benefits h2{font-size:17px;line-height:1.35;margin:0 0 8px;color:#3c301e}
+.product-benefits ul{margin:0;padding-left:20px;color:#4a4337;line-height:1.5}
+.product-benefits li+li{margin-top:5px}
+.product-benefits li::marker{color:#b87500}
+@media(max-width:650px){.specifications{padding:20px}.spec-row{grid-template-columns:1fr;gap:3px}}

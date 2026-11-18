@@ -1,0 +1,95 @@
+/* リセットCSS */
+.sa-017-ur-mobileapp-banner * {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+  background: transparent;
+}
+
+.sa-017-ur-mobileapp-banner body {
+  line-height: 1;
+}
+
+.sa-017-ur-mobileapp-banner article,
+.sa-017-ur-mobileapp-banner aside,
+.sa-017-ur-mobileapp-banner details,
+.sa-017-ur-mobileapp-banner figcaption,
+.sa-017-ur-mobileapp-banner figure,
+.sa-017-ur-mobileapp-banner footer,
+.sa-017-ur-mobileapp-banner header,
+.sa-017-ur-mobileapp-banner hgroup,
+.sa-017-ur-mobileapp-banner menu,
+.sa-017-ur-mobileapp-banner nav,
+.sa-017-ur-mobileapp-banner section {
+  display: block;
+}
+
+.sa-017-ur-mobileapp-banner nav ul {
+  list-style: none;
+}
+
+.sa-017-ur-mobileapp-banner blockquote,
+.sa-017-ur-mobileapp-banner q {
+  quotes: none;
+}
+
+.sa-017-ur-mobileapp-banner blockquote:before,
+.sa-017-ur-mobileapp-banner blockquote:after,
+.sa-017-ur-mobileapp-banner q:before,
+.sa-017-ur-mobileapp-banner q:after {
+  content: '';
+  content: none;
+}
+
+.sa-017-ur-mobileapp-banner a {
+  margin: 0;
+  padding: 0;
+  font-size: 100%;
+  vertical-align: baseline;
+  background: transparent;
+}
+
+.sa-017-ur-mobileapp-banner ins {
+  background-color: #ff9;
+  color: #000;
+  text-decoration: none;
+}
+
+.sa-017-ur-mobileapp-banner mark {
+  background-color: #ff9;
+  color: #000;
+  font-style: italic;
+  font-weight: bold;
+}
+
+.sa-017-ur-mobileapp-banner del {
+  text-decoration: line-through;
+}
+
+.sa-017-ur-mobileapp-banner abbr[title],
+.sa-017-ur-mobileapp-banner dfn[title] {
+  border-bottom: 1px dotted;
+  cursor: help;
+}
+
+.sa-017-ur-mobileapp-banner table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.sa-017-ur-mobileapp-banner hr {
+  display: block;
+  height: 1px;
+  border: 0;
+  border-top: 1px solid #cccccc;
+  margin: 1em 0;
+  padding: 0;
+}
+
+.sa-017-ur-mobileapp-banner input,
+.sa-017-ur-mobileapp-banner select {
+  vertical-align: middle;
+}

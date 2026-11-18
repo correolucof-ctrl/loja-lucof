@@ -1,0 +1,18 @@
+.lucof-hero{min-height:430px;background:linear-gradient(115deg,#330903,#991908 54%,#e52308);color:white;display:flex;align-items:center}
+.lucof-hero__inner{width:min(1250px,90%);margin:auto;padding:70px 0}
+.lucof-hero h1{color:white;font-size:clamp(36px,5vw,68px);line-height:1.06;max-width:760px;margin:12px 0 20px}
+.lucof-hero p{color:white;font-size:18px;max-width:570px}
+.lucof-hero .lucof-eyebrow{font-size:14px;letter-spacing:.2em;font-weight:800}
+.lucof-hero a{display:inline-block;background:white;color:#9e1907;border-radius:5px;padding:14px 26px;margin-top:24px;font-weight:700}
+.lucof-hero a:hover{background:#ffe8e2}
+bevean-popup,.powr-popup{display:none!important}
+.lucof-notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:1000;background:#242424;color:#fff;padding:12px 18px;border-radius:6px;box-shadow:0 5px 20px #0004;max-width:90vw}
+@media(max-width:640px){.lucof-hero{min-height:310px}.lucof-hero__inner{padding:46px 0}.lucof-hero p{font-size:15px}}
+/* Updated brand palette for archived reference pages that remain in the project. */
+:root{--primary-button-background:#ee9200;--primary-button-background-rgb:238,146,0;--primary-button-text-color:#2b210b;--header-light-text-color:#925600;--header-border-color:rgba(146,86,0,.3);--footer-body-text-color:#925600;--product-on-sale-accent:#13723a;--product-on-sale-accent-rgb:19,114,58;--product-in-stock-color:#13723a;--product-custom-label-1-background:#ee9200;--product-custom-label-1-color:#2b210b;--product-custom-label-2-background:#ee9200;--product-custom-label-2-color:#2b210b;--success-color:#13723a;--success-background:rgba(19,114,58,.1)}
+.product-item__price-list .price,.product-meta__price-list .price,.price-list .price,.price--highlight{color:#13723a!important}
+.lucof-hero{background:linear-gradient(115deg,#915700,#d98500 54%,#ee9200)}
+.lucof-hero a{color:#925600}
+.lucof-hero a:hover{background:#fff7e8}
+.lucof-account-link{color:#925600!important}
+.product-item b[style*="color:#e52308"],.product-meta b[style*="color:#e52308"]{color:#13723a!important}

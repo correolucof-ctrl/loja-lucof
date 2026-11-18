@@ -1,0 +1,773 @@
+[
+  {
+    "slug": "kit-3-cabelo-unha-pele",
+    "title": "Kit 3× Cabelo, Unha e Pele",
+    "price_cents": 12976,
+    "original_price_cents": 17302,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 3 × Cabelo, Unha e Pele - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "3 × Cabelo, Unha e Pele - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "3 × Cabelo, Unha e Pele - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-3-cabelo-unha-pele.png",
+      "/assets/kits/kit-3-cabelo-unha-pele-02.jpeg",
+      "/assets/kits/kit-3-cabelo-unha-pele-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 12976,
+        "original_total_cents": 17302,
+        "unit_price_cents": 12976,
+        "original_unit_price_cents": 17302
+      },
+      {
+        "quantity": 2,
+        "total_cents": 23069,
+        "original_total_cents": 34603,
+        "unit_price_cents": 11535,
+        "original_unit_price_cents": 17302
+      },
+      {
+        "quantity": 3,
+        "total_cents": 30278,
+        "original_total_cents": 51905,
+        "unit_price_cents": 10093,
+        "original_unit_price_cents": 17302
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
+    "image": "/assets/kits/kit-3-cabelo-unha-pele.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      }
+    ]
+  },
+  {
+    "slug": "kit-3-magnesio-malato",
+    "title": "Kit 3× Magnésio Malato",
+    "price_cents": 10352,
+    "original_price_cents": 13802,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 3 × Magnésio Malato - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "3 × Magnésio Malato - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "3 × Magnésio Malato - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-3-magnesio-malato.png",
+      "/assets/kits/kit-3-magnesio-malato-02.png",
+      "/assets/kits/kit-3-magnesio-malato-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 10352,
+        "original_total_cents": 13802,
+        "unit_price_cents": 10352,
+        "original_unit_price_cents": 13802
+      },
+      {
+        "quantity": 2,
+        "total_cents": 18403,
+        "original_total_cents": 27605,
+        "unit_price_cents": 9202,
+        "original_unit_price_cents": 13802
+      },
+      {
+        "quantity": 3,
+        "total_cents": 24154,
+        "original_total_cents": 41407,
+        "unit_price_cents": 8051,
+        "original_unit_price_cents": 13802
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
+    "image": "/assets/kits/kit-3-magnesio-malato.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 3,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      }
+    ]
+  },
+  {
+    "slug": "kit-malato-zinco-nac",
+    "title": "Kit Magnésio Malato + Zinco + NAC",
+    "price_cents": 9578,
+    "original_price_cents": 12770,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Magnésio Malato - 60 cápsulas, 1 × Zinco - 60 cápsulas, 1 × NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Magnésio Malato - 60 cápsulas",
+      "1 × Zinco - 60 cápsulas",
+      "1 × NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Magnésio Malato - 60 cápsulas · 1 × Zinco - 60 cápsulas · 1 × NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-malato-zinco-nac.png",
+      "/assets/kits/kit-malato-zinco-nac-02.png",
+      "/assets/kits/kit-malato-zinco-nac-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 9578,
+        "original_total_cents": 12770,
+        "unit_price_cents": 9578,
+        "original_unit_price_cents": 12770
+      },
+      {
+        "quantity": 2,
+        "total_cents": 17027,
+        "original_total_cents": 25541,
+        "unit_price_cents": 8514,
+        "original_unit_price_cents": 12770
+      },
+      {
+        "quantity": 3,
+        "total_cents": 22348,
+        "original_total_cents": 38311,
+        "unit_price_cents": 7449,
+        "original_unit_price_cents": 12770
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
+    "image": "/assets/kits/kit-malato-zinco-nac.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "magnesio-malato",
+        "title": "Magnésio Malato - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato.png",
+        "price_cents": 3834
+      },
+      {
+        "slug": "zinco",
+        "title": "Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/zinco.png",
+        "price_cents": 2808
+      },
+      {
+        "slug": "nac",
+        "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/nac.png",
+        "price_cents": 4000
+      }
+    ]
+  },
+  {
+    "slug": "kit-b12-q10-biotina",
+    "title": "Kit B12 + Q10 100 mg + Biotina",
+    "price_cents": 14288,
+    "original_price_cents": 19051,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Vitamina B12 - 60 cápsulas, 1 × Coenzima Q10 100 mg - 60 cápsulas, 1 × Biotina + Cromo + Selênio - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Vitamina B12 - 60 cápsulas",
+      "1 × Coenzima Q10 100 mg - 60 cápsulas",
+      "1 × Biotina + Cromo + Selênio - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Vitamina B12 - 60 cápsulas · 1 × Coenzima Q10 100 mg - 60 cápsulas · 1 × Biotina + Cromo + Selênio - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-b12-q10-biotina.png",
+      "/assets/kits/kit-b12-q10-biotina-02.png",
+      "/assets/kits/kit-b12-q10-biotina-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 14288,
+        "original_total_cents": 19051,
+        "unit_price_cents": 14288,
+        "original_unit_price_cents": 19051
+      },
+      {
+        "quantity": 2,
+        "total_cents": 25402,
+        "original_total_cents": 38102,
+        "unit_price_cents": 12701,
+        "original_unit_price_cents": 19051
+      },
+      {
+        "quantity": 3,
+        "total_cents": 33340,
+        "original_total_cents": 57154,
+        "unit_price_cents": 11113,
+        "original_unit_price_cents": 19051
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
+    "image": "/assets/kits/kit-b12-q10-biotina.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "vitamina-b12",
+        "title": "Vitamina B12 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-b12.png",
+        "price_cents": 2835
+      },
+      {
+        "slug": "coenzima-q10-100mg",
+        "title": "Coenzima Q10 100 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/coenzima-q10-100mg.png",
+        "price_cents": 8586
+      },
+      {
+        "slug": "biotina-cromo-selenio",
+        "title": "Biotina + Cromo + Selênio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/biotina-cromo-selenio.png",
+        "price_cents": 4455
+      }
+    ]
+  },
+  {
+    "slug": "kit-colageno-curcuma-artritol-omega",
+    "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3",
+    "price_cents": 13438,
+    "original_price_cents": 17917,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Colágeno Tipo II + Cúrcuma - 60 cápsulas, 1 × Artritol 600 mg - 60 cápsulas, 1 × Ômega 3 - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+      "1 × Artritol 600 mg - 60 cápsulas",
+      "1 × Ômega 3 - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Colágeno Tipo II + Cúrcuma - 60 cápsulas · 1 × Artritol 600 mg - 60 cápsulas · 1 × Ômega 3 - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+      "/assets/kits/kit-colageno-curcuma-artritol-omega-02.png",
+      "/assets/kits/kit-colageno-curcuma-artritol-omega-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 13438,
+        "original_total_cents": 17917,
+        "unit_price_cents": 13438,
+        "original_unit_price_cents": 17917
+      },
+      {
+        "quantity": 2,
+        "total_cents": 23890,
+        "original_total_cents": 35834,
+        "unit_price_cents": 11945,
+        "original_unit_price_cents": 17917
+      },
+      {
+        "quantity": 3,
+        "total_cents": 31355,
+        "original_total_cents": 53752,
+        "unit_price_cents": 10452,
+        "original_unit_price_cents": 17917
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
+    "image": "/assets/kits/kit-colageno-curcuma-artritol-omega.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "colageno-tipo-2-curcuma",
+        "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      },
+      {
+        "slug": "omega-3",
+        "title": "Ômega 3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/omega-3.png",
+        "price_cents": 4941
+      }
+    ]
+  },
+  {
+    "slug": "kit-melatonina-cabelo-creatina",
+    "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g",
+    "price_cents": 12952,
+    "original_price_cents": 17269,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Melatonina + Triptofano - 60 cápsulas, 1 × Cabelo, Unha e Pele - 60 cápsulas, 1 × Creatina Monohidratada - 150 g. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Melatonina + Triptofano - 60 cápsulas",
+      "1 × Cabelo, Unha e Pele - 60 cápsulas",
+      "1 × Creatina Monohidratada - 150 g"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Melatonina + Triptofano - 60 cápsulas · 1 × Cabelo, Unha e Pele - 60 cápsulas · 1 × Creatina Monohidratada - 150 g"
+    },
+    "gallery": [
+      "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+      "/assets/kits/kit-melatonina-cabelo-creatina-02.png",
+      "/assets/kits/kit-melatonina-cabelo-creatina-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 12952,
+        "original_total_cents": 17269,
+        "unit_price_cents": 12952,
+        "original_unit_price_cents": 17269
+      },
+      {
+        "quantity": 2,
+        "total_cents": 23026,
+        "original_total_cents": 34538,
+        "unit_price_cents": 11513,
+        "original_unit_price_cents": 17269
+      },
+      {
+        "quantity": 3,
+        "total_cents": 30221,
+        "original_total_cents": 51808,
+        "unit_price_cents": 10074,
+        "original_unit_price_cents": 17269
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
+    "image": "/assets/kits/kit-melatonina-cabelo-creatina.webp",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "cabelo-unha-pele",
+        "title": "Cabelo, Unha e Pele - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cabelo-unha-pele.png",
+        "price_cents": 4806
+      },
+      {
+        "slug": "creatina-150g",
+        "title": "Creatina Monohidratada - 150 g",
+        "quantity": 1,
+        "image": "/assets/catalogo/creatina-150g.png",
+        "price_cents": 5103
+      }
+    ]
+  },
+  {
+    "slug": "kit-5-magnesios-calcio-d3",
+    "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3",
+    "price_cents": 9647,
+    "original_price_cents": 12863,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × 5 Magnésios 500 mg - 60 cápsulas, 1 × Cálcio MDK - 60 cápsulas, 1 × Vitamina D3 2000 UI - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × 5 Magnésios 500 mg - 60 cápsulas",
+      "1 × Cálcio MDK - 60 cápsulas",
+      "1 × Vitamina D3 2000 UI - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × 5 Magnésios 500 mg - 60 cápsulas · 1 × Cálcio MDK - 60 cápsulas · 1 × Vitamina D3 2000 UI - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-5-magnesios-calcio-d3.png",
+      "/assets/kits/kit-5-magnesios-calcio-d3-02.png",
+      "/assets/kits/kit-5-magnesios-calcio-d3-03.webp"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 9647,
+        "original_total_cents": 12863,
+        "unit_price_cents": 9647,
+        "original_unit_price_cents": 12863
+      },
+      {
+        "quantity": 2,
+        "total_cents": 17150,
+        "original_total_cents": 25726,
+        "unit_price_cents": 8575,
+        "original_unit_price_cents": 12863
+      },
+      {
+        "quantity": 3,
+        "total_cents": 22510,
+        "original_total_cents": 38588,
+        "unit_price_cents": 7503,
+        "original_unit_price_cents": 12863
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
+    "image": "/assets/kits/kit-5-magnesios-calcio-d3.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "5-magnesios",
+        "title": "5 Magnésios 500 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/5-magnesios.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "calcio-mdk",
+        "title": "Cálcio MDK - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/calcio-mdk.png",
+        "price_cents": 4023
+      },
+      {
+        "slug": "vitamina-d3",
+        "title": "Vitamina D3 2000 UI - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/vitamina-d3.png",
+        "price_cents": 2673
+      }
+    ]
+  },
+  {
+    "slug": "kit-cloreto-colageno-complexo-b",
+    "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B",
+    "price_cents": 9161,
+    "original_price_cents": 12215,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Cloreto de Magnésio P.A. - 60 cápsulas, 1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas, 1 × Complexo B - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Cloreto de Magnésio P.A. - 60 cápsulas",
+      "1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+      "1 × Complexo B - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Cloreto de Magnésio P.A. - 60 cápsulas · 1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas · 1 × Complexo B - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+      "/assets/kits/kit-cloreto-colageno-complexo-b-02.png",
+      "/assets/kits/kit-cloreto-colageno-complexo-b-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 9161,
+        "original_total_cents": 12215,
+        "unit_price_cents": 9161,
+        "original_unit_price_cents": 12215
+      },
+      {
+        "quantity": 2,
+        "total_cents": 16286,
+        "original_total_cents": 24430,
+        "unit_price_cents": 8143,
+        "original_unit_price_cents": 12215
+      },
+      {
+        "quantity": 3,
+        "total_cents": 21376,
+        "original_total_cents": 36644,
+        "unit_price_cents": 7125,
+        "original_unit_price_cents": 12215
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
+    "image": "/assets/kits/kit-cloreto-colageno-complexo-b.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "cloreto-magnesio-pa",
+        "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/cloreto-magnesio-pa.png",
+        "price_cents": 2781
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "complexo-b",
+        "title": "Complexo B - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/complexo-b.png",
+        "price_cents": 2646
+      }
+    ]
+  },
+  {
+    "slug": "kit-curcuma-colageno-artritol",
+    "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol",
+    "price_cents": 13268,
+    "original_price_cents": 17690,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Cúrcuma - 60 cápsulas, 1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas, 1 × Artritol 600 mg - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Cúrcuma - 60 cápsulas",
+      "1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+      "1 × Artritol 600 mg - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Cúrcuma - 60 cápsulas · 1 × Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas · 1 × Artritol 600 mg - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-curcuma-colageno-artritol.png",
+      "/assets/kits/kit-curcuma-colageno-artritol-02.png",
+      "/assets/kits/kit-curcuma-colageno-artritol-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 13268,
+        "original_total_cents": 17690,
+        "unit_price_cents": 13268,
+        "original_unit_price_cents": 17690
+      },
+      {
+        "quantity": 2,
+        "total_cents": 23587,
+        "original_total_cents": 35381,
+        "unit_price_cents": 11794,
+        "original_unit_price_cents": 17690
+      },
+      {
+        "quantity": 3,
+        "total_cents": 30958,
+        "original_total_cents": 53071,
+        "unit_price_cents": 10319,
+        "original_unit_price_cents": 17690
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
+    "image": "/assets/kits/kit-curcuma-colageno-artritol.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "curcuma",
+        "title": "Cúrcuma - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/curcuma.png",
+        "price_cents": 5076
+      },
+      {
+        "slug": "colageno-tipo-2",
+        "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/colageno-tipo-2.png",
+        "price_cents": 4752
+      },
+      {
+        "slug": "artritol",
+        "title": "Artritol 600 mg - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/artritol.png",
+        "price_cents": 4914
+      }
+    ]
+  },
+  {
+    "slug": "kit-feno-guarana-malato-zinco",
+    "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco",
+    "price_cents": 10964,
+    "original_price_cents": 14618,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Feno Grego + Taurina - 60 cápsulas, 1 × Guaraná - 60 cápsulas, 1 × Magnésio Malato + Zinco - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Feno Grego + Taurina - 60 cápsulas",
+      "1 × Guaraná - 60 cápsulas",
+      "1 × Magnésio Malato + Zinco - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Feno Grego + Taurina - 60 cápsulas · 1 × Guaraná - 60 cápsulas · 1 × Magnésio Malato + Zinco - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-feno-guarana-malato-zinco.png",
+      "/assets/kits/kit-feno-guarana-malato-zinco-02.png",
+      "/assets/kits/kit-feno-guarana-malato-zinco-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 10964,
+        "original_total_cents": 14618,
+        "unit_price_cents": 10964,
+        "original_unit_price_cents": 14618
+      },
+      {
+        "quantity": 2,
+        "total_cents": 19491,
+        "original_total_cents": 29237,
+        "unit_price_cents": 9746,
+        "original_unit_price_cents": 14618
+      },
+      {
+        "quantity": 3,
+        "total_cents": 25582,
+        "original_total_cents": 43855,
+        "unit_price_cents": 8527,
+        "original_unit_price_cents": 14618
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
+    "image": "/assets/kits/kit-feno-guarana-malato-zinco.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "feno-grego-taurina",
+        "title": "Feno Grego + Taurina - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/feno-grego-taurina.png",
+        "price_cents": 4320
+      },
+      {
+        "slug": "guarana",
+        "title": "Guaraná - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/guarana.png",
+        "price_cents": 3780
+      },
+      {
+        "slug": "magnesio-malato-zinco",
+        "title": "Magnésio Malato + Zinco - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/magnesio-malato-zinco.png",
+        "price_cents": 4082
+      }
+    ]
+  },
+  {
+    "slug": "kit-taurato-melatonina-treonat",
+    "title": "Kit Taurato + Melatonina + L-Treonat",
+    "price_cents": 10838,
+    "original_price_cents": 14450,
+    "pack_units": 0,
+    "category": "Kits",
+    "brand": "Lucof",
+    "description": "Kit Lucof com 1 × Taurato de Magnésio - 60 cápsulas, 1 × Melatonina + Triptofano - 60 cápsulas, 1 × L-Treonat + Treonina + Magnésio - 60 cápsulas. Confira as informações de cada produto antes de usar.",
+    "benefits": [
+      "1 × Taurato de Magnésio - 60 cápsulas",
+      "1 × Melatonina + Triptofano - 60 cápsulas",
+      "1 × L-Treonat + Treonina + Magnésio - 60 cápsulas"
+    ],
+    "specifications": {
+      "line": "Lucof",
+      "package_content": "1 × Taurato de Magnésio - 60 cápsulas · 1 × Melatonina + Triptofano - 60 cápsulas · 1 × L-Treonat + Treonina + Magnésio - 60 cápsulas"
+    },
+    "gallery": [
+      "/assets/kits/kit-taurato-melatonina-treonat.png",
+      "/assets/kits/kit-taurato-melatonina-treonat-02.png",
+      "/assets/kits/kit-taurato-melatonina-treonat-03.png"
+    ],
+    "tiers": [
+      {
+        "quantity": 1,
+        "total_cents": 10838,
+        "original_total_cents": 14450,
+        "unit_price_cents": 10838,
+        "original_unit_price_cents": 14450
+      },
+      {
+        "quantity": 2,
+        "total_cents": 19267,
+        "original_total_cents": 28901,
+        "unit_price_cents": 9634,
+        "original_unit_price_cents": 14450
+      },
+      {
+        "quantity": 3,
+        "total_cents": 25288,
+        "original_total_cents": 43351,
+        "unit_price_cents": 8429,
+        "original_unit_price_cents": 14450
+      }
+    ],
+    "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
+    "image": "/assets/kits/kit-taurato-melatonina-treonat.png",
+    "approved_for_sale": true,
+    "items": [
+      {
+        "slug": "taurato-magnesio",
+        "title": "Taurato de Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/taurato-magnesio.png",
+        "price_cents": 3564
+      },
+      {
+        "slug": "melatonina-triptofano",
+        "title": "Melatonina + Triptofano - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/melatonina-triptofano.png",
+        "price_cents": 4482
+      },
+      {
+        "slug": "l-treonat-magnesio",
+        "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
+        "quantity": 1,
+        "image": "/assets/catalogo/l-treonat-magnesio.png",
+        "price_cents": 3996
+      }
+    ]
+  }
+]
