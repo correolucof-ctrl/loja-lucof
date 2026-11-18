@@ -19,13 +19,7 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 
 const localBindingConfig = {
   ...(directCloudflare ? { name: "loja-lucof" } : {}),
-  ...(directCloudflare ? {
-    vars: {
-      LUCOF_PUBLIC_BASE_URL: "https://loja-lucof.correo-lucof-708.workers.dev",
-      LUCOF_SHIPPING_CENTS: "0",
-      LUCOF_CHECKOUT_ENABLED: "0",
-    },
-  } : {}),
+  ...(directCloudflare ? { keep_vars: true } : {}),
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
