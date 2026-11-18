@@ -21,7 +21,8 @@ const sha256 = async (value: string) => hex(new Uint8Array(await crypto.subtle.d
 const validEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
 function validWhatsapp(value: unknown) {
   const digits = String(value || '').replace(/\D/g, '');
-  return /^55[1-9]\d9?\d{8}$/.test(digits) ? digits : '';
+  const normalized = /^[1-9]\d9?\d{8}$/.test(digits) ? `55${digits}` : digits;
+  return /^55[1-9]\d9?\d{8}$/.test(normalized) ? normalized : '';
 }
 function validTaxNumber(value: unknown) {
   const digits = String(value || '').replace(/\D/g, '');
