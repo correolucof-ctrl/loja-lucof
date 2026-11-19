@@ -26,3 +26,15 @@
   .hero-mobile-caption a{font-size:11px;padding:9px}
   .hero-carousel-art .hero-arrows button{width:32px;height:32px}
 }
+
+.line-carousel .hero-slide {min-height:0}
+.line-carousel .hero-slide::after {content:none}
+.line-carousel .line-banner-link {display:block;max-width:1600px;margin:auto}
+.line-carousel .line-banner-image {display:block;width:100%;height:auto;object-fit:contain}
+.line-carousel .line-banner-caption {display:flex;justify-content:center;padding:10px 16px 0}
+.line-carousel .line-banner-caption .btn {min-height:44px}
+.line-carousel .line-navigation {display:flex;align-items:center;justify-content:center;gap:20px;padding:12px}
+.line-carousel .line-navigation>button {width:44px;height:44px;border:1px solid #f5a21a;border-radius:50%;background:#211b16;color:#fff;font-size:26px;cursor:pointer}
+.line-carousel .hero-dots {display:flex;gap:0}
+.line-carousel .hero-dots button {width:44px;height:44px;padding:0;border:0;background:radial-gradient(circle,#b29b77 5px,transparent 6px);cursor:pointer}
+.line-carousel .hero-dots button[aria-current="true"] {background:radial-gradient(circle,#f5a21a 5px,transparent 6px)}
