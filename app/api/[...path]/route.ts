@@ -89,10 +89,16 @@ async function verifyWebhook(req: Request, orderId: string) {
   const secretKey = secret('MERCADO_PAGO_WEBHOOK_SECRET');
   if (!secretKey || !/^ORD[A-Z0-9]{10,60}$/i.test(orderId) || !/^\d+$/.test(timestamp) || !requestId || !/^[0-9a-f]{64}$/i.test(signed)) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secretKey), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
-  const manifest = `id:${orderId};request-id:${requestId};ts:${timestamp};`;
-  const actual = hex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(manifest))));
-  let diff = 0; for (let i = 0; i < 64; i++) diff |= actual.charCodeAt(i) ^ signed.toLowerCase().charCodeAt(i);
-  return diff === 0;
+  // Orders chegam em maiúsculas, mas notificações reais também são assinadas com o ID em minúsculas.
+  const ids = orderId === orderId.toLowerCase() ? [orderId] : [orderId, orderId.toLowerCase()];
+  let valid = false;
+  for (const id of ids) {
+    const manifest = `id:${id};request-id:${requestId};ts:${timestamp};`;
+    const actual = hex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(manifest))));
+    let diff = 0; for (let i = 0; i < 64; i++) diff |= actual.charCodeAt(i) ^ signed.toLowerCase().charCodeAt(i);
+    valid ||= diff === 0;
+  }
+  return valid;
 }
 async function paymentWebhook(req: Request) {
   const queryId = new URL(req.url).searchParams.get('data.id') || '';
