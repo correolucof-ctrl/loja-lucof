@@ -1,0 +1,13 @@
+{
+  "name": "loja-lucof",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "assets": { "directory": "dist/client" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "lucof-loja",
+    "database_id": "6a60b8e3-fa07-487b-b445-5b5821ef7c94"
+  }]
+}

@@ -1,4 +1,6 @@
-# Loja Lucof hospedada no Sites
+# Loja Lucof — código editável e hospedagem Cloudflare
+
+Para editar e publicar sem este chat, leia [ATUALIZAR-SITE.md](ATUALIZAR-SITE.md). O Worker e o banco D1 da Cloudflare são independentes do Sites. Em 04/12/2026, o domínio principal ainda apontava para a hospedagem antiga; a troca do DNS e a validação do checkout continuam pendentes.
 
 O catálogo e as páginas ficam em `public/`. O servidor de contas, endereços, pedidos e permissões está em `app/api/[...path]/route.ts`. O banco persistente é Cloudflare D1, declarado em `.openai/hosting.json` e migrado pelos arquivos `drizzle/*.sql`.
 
