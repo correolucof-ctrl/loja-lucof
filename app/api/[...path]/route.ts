@@ -131,6 +131,14 @@ async function syncOrder(mpOrderId: string, expectedOrderId?: string) {
     if (event) await recordTelegramNotification(row.user_id,row.id,event,row.total_cents,undefined,String(payment?.payment_method?.type||''));
   }
 }
+export async function syncPendingOrders() {
+  if (!secret('MERCADO_PAGO_ACCESS_TOKEN')) return;
+  const pending = await database().prepare("SELECT id,mp_order_id FROM orders WHERE status='aguardando_pagamento' AND mp_order_id IS NOT NULL AND created_at>? ORDER BY created_at DESC LIMIT 20").bind(now() - 14 * 86400).all<{id:string;mp_order_id:string}>();
+  for (const order of pending.results) {
+    try { await syncOrder(order.mp_order_id, order.id); }
+    catch { /* One unavailable order must not stop the remaining checks. */ }
+  }
+}
 async function addressData(value: Dict) {
   const fields = ['recipient', 'cep', 'street', 'number', 'complement', 'neighborhood', 'city', 'state'];
   const a = Object.fromEntries(fields.map(key => [key, String(value[key] || '').trim()])) as Record<string, string>;

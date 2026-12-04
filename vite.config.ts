@@ -20,6 +20,7 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 const localBindingConfig = {
   ...(directCloudflare ? { name: "loja-lucof" } : {}),
   ...(directCloudflare ? { keep_vars: true } : {}),
+  ...(directCloudflare ? { triggers: { crons: ["*/15 * * * *"] } } : {}),
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1

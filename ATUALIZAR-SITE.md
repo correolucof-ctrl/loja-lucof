@@ -23,4 +23,6 @@ O domínio `lucof.com.br` ainda atende pelo Sites. O Worker independente está p
 
 O checkout no Worker permanece desativado enquanto o domínio e o webhook do Mercado Pago apontarem para o Sites. Não ative vendas no Worker antes de ajustar o domínio público, o webhook e validar o fluxo de pedido. Mantenha os registros MX, SPF, DMARC, DKIM e verificações do e-mail ao migrar o DNS da Locaweb para a Cloudflare.
 
+Como proteção adicional, o Worker consulta no Mercado Pago a cada 15 minutos até 20 pedidos pendentes dos últimos 14 dias. Essa rotina não substitui a configuração do webhook de produção, que deve apontar para `https://lucof.com.br/api/webhooks/mercadopago`.
+
 Os segredos do Mercado Pago já estão guardados no Worker da Cloudflare; não os copie para arquivos ou commits. Os dados de produção ficam no D1 da Cloudflare, separado do banco do Sites.
