@@ -15,14 +15,14 @@ Edite a fonte do repositório no VS Code e salve as alterações no GitHub. A pa
 
 Com o repositório aberto no VS Code, instale as dependências com `npm ci` e publique com `npm run deploy:cloudflare`. A primeira publicação em um computador requer entrar na conta Cloudflare correta pelo fluxo oficial do Wrangler. O script compila os arquivos, sincroniza os kits e publica o Worker `loja-lucof`; não depende do Sites. Para compilar sem publicar, use `npm run build:cloudflare`.
 
-Confira a loja publicada em `https://loja-lucof.correo-lucof-708.workers.dev`. Depois que o domínio for transferido, confira também `https://lucof.com.br` e `https://lucof.com.br/api/payment-status`.
+Confira a loja publicada em `https://lucof.com.br` e a disponibilidade do checkout em `https://lucof.com.br/api/payment-status`. O endereço temporário `https://loja-lucof.correo-lucof-708.workers.dev` continua disponível.
 
 ## Estado da migração em 04/12/2026
 
-O domínio `lucof.com.br` ainda atende pelo Sites. O Worker independente está publicado e seu banco recebeu as sete contas, três endereços, seis pedidos, sete itens de pedido e dez eventos de notificação existentes no Sites. Sessões de login não foram copiadas: os usuários precisarão entrar novamente após a troca. O bot do Telegram precisa ser vinculado de novo porque a chave secreta de criptografia do Sites não é exportável.
+O domínio `lucof.com.br` foi delegado à Cloudflare em 04/12/2026 e a zona ficou ativa. O Worker independente está publicado e seu banco recebeu as sete contas, três endereços, seis pedidos, sete itens de pedido e dez eventos de notificação existentes no Sites. Os totais foram conferidos novamente antes da troca. Sessões de login não foram copiadas: os usuários precisam entrar novamente. O bot do Telegram precisa ser vinculado de novo porque a chave secreta de criptografia do Sites não é exportável.
 
-O checkout no Worker permanece desativado enquanto o domínio e o webhook do Mercado Pago apontarem para o Sites. Não ative vendas no Worker antes de ajustar o domínio público, o webhook e validar o fluxo de pedido. Mantenha os registros MX, SPF, DMARC, DKIM e verificações do e-mail ao migrar o DNS da Locaweb para a Cloudflare.
+O checkout no Worker está habilitado com `LUCOF_PUBLIC_BASE_URL=https://lucof.com.br`, frete grátis e segredos de produção armazenados na Cloudflare. O endpoint `/api/payment-status` respondeu `available:true` no domínio público. Uma compra completa com retorno do Mercado Pago ainda não foi executada após a migração. O painel de integrações do Mercado Pago retornou erro ao tentar conferir a URL do webhook; revise a configuração de produção assim que o painel voltar. Os registros MX, SPF, DMARC, DKIM e verificação do e-mail foram preservados na zona Cloudflare.
 
-Como proteção adicional, o Worker consulta no Mercado Pago a cada 15 minutos até 20 pedidos pendentes dos últimos 14 dias. Essa rotina não substitui a configuração do webhook de produção, que deve apontar para `https://lucof.com.br/api/webhooks/mercadopago`.
+Como proteção adicional, o Worker foi configurado para consultar no Mercado Pago a cada 15 minutos até 20 pedidos pendentes dos últimos 14 dias. A Cloudflare ainda não mostrava a primeira execução no histórico logo após publicar o cron. Essa rotina não substitui a configuração do webhook de produção, que deve apontar para `https://lucof.com.br/api/webhooks/mercadopago`.
 
 Os segredos do Mercado Pago já estão guardados no Worker da Cloudflare; não os copie para arquivos ou commits. Os dados de produção ficam no D1 da Cloudflare, separado do banco do Sites.
