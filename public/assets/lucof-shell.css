@@ -15,3 +15,11 @@
 .lucof-footer-bottom{display:flex;justify-content:space-between;gap:16px;max-width:1160px;margin:48px auto 0;padding-top:18px;border-top:1px solid #5b5144;color:#c8bbaa;font-size:12px;line-height:1.5}
 @media(max-width:900px){.lucof-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.lucof-footer-brand{grid-column:1/-1}}
 @media(max-width:580px){.store-nav-inner{min-height:44px;padding:0 16px;gap:22px}.lucof-footer{padding:42px 20px 18px}.lucof-footer-inner{gap:30px 18px}.lucof-footer-brand{grid-column:1/-1}.lucof-footer-column h2{font-size:12px}.lucof-footer-bottom{flex-direction:column;margin-top:36px}}
+
+.lucof-whatsapp{position:fixed;right:20px;bottom:20px;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#168b45;color:#fff;box-shadow:0 4px 16px #0003;text-decoration:none;transition:background .15s}
+.lucof-whatsapp svg{width:30px;height:30px}
+.lucof-whatsapp:hover{background:#106d35;color:#fff}
+.lucof-whatsapp:focus-visible{outline:3px solid #ffb443;outline-offset:4px}
+.lucof-footer-column a{overflow-wrap:anywhere}
+.lucof-footer-bottom{padding-bottom:68px}
+@media(max-width:580px){.lucof-whatsapp{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}}
