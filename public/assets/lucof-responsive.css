@@ -2,6 +2,7 @@
 img,video{max-width:100%}
 .product-card,.kit-card,.card,.detail,.purchase-panel,.cart-line{min-width:0}
 .product-copy,.kit-card-content,.card{overflow-wrap:anywhere}
+.kit-card-content .kit-price{width:100%;min-width:0}
 
 /* Keep enough room for prices, labels and product names at each width. */
 @media(max-width:1050px){
