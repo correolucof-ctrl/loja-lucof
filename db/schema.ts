@@ -86,3 +86,15 @@ export const loginAttempts = sqliteTable('login_attempts', {
   count: integer('count').notNull(),
   resetAt: integer('reset_at').notNull(),
 });
+
+export const customerReviews = sqliteTable('customer_reviews', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  productSlug: text('product_slug').notNull(),
+  rating: integer('rating').notNull(),
+  comment: text('comment').notNull(),
+  status: text('status').notNull().default('pendente'),
+  createdAt: integer('created_at').notNull(),
+  reviewedAt: integer('reviewed_at'),
+  reviewedBy: integer('reviewed_by').references(() => users.id),
+}, t => [index('customer_reviews_status_created').on(t.status, t.createdAt), index('customer_reviews_user_created').on(t.userId, t.createdAt)]);

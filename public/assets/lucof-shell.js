@@ -6,7 +6,7 @@
     header.insertAdjacentHTML('afterend', `<nav class="store-nav" aria-label="Explorar a loja"><div class="store-nav-inner"><a href="${home}#mais-vendidos">Destaques</a><a href="${home}#kits">Kits</a><a href="${home}#categorias">Categorias</a><a href="${root}catalogo/index.html">Todos os produtos</a><a href="${home}#avaliacoes">Avaliações</a></div></nav>`);
   }
 
-  const whatsapp = 'https://wa.me/5561983160055';
+  const whatsapp = 'https://wa.me/5561983160055?text=' + encodeURIComponent('Olá! Vim pelo site da Lucof e gostaria de saber mais sobre os produtos.');
   const contactButton = document.createElement('a');
   contactButton.className = 'lucof-whatsapp';
   contactButton.href = whatsapp;

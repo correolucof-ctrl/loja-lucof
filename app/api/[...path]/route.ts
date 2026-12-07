@@ -1,5 +1,7 @@
 import { env } from 'cloudflare:workers';
 import catalogData from '../../../public/catalog.json';
+import reviewCatalogData from '../../../public/catalog-products.json';
+import reviewKitsData from '../../../public/kits.json';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -8,6 +10,7 @@ type Dict = Record<string, unknown>;
 type User = { id: number; name: string; email: string; whatsapp: string | null; role: string; csrf: string; requested_role: string | null; approval_status: string };
 type Order = { id: string; user_id: number; address_json: string; subtotal_cents: number; shipping_cents: number; total_cents: number; status: string; mp_preference_id: string | null; mp_order_id: string | null; mp_payment_id: string | null; payment_method: string | null; created_at: number; updated_at: number };
 const products = new Map((catalogData as Array<{ slug: string; title: string; price_cents: number; approved_for_sale?: boolean; items?: Array<{title:string;quantity:number}> }>).map(p => [p.slug, p]));
+const reviewProducts = new Map(([...reviewCatalogData,...reviewKitsData] as Array<{slug:string;title:string}>).map(p => [p.slug,p.title]));
 const roles = new Set(['cliente', 'revendedor_base', 'revendedor_premium', 'administrador']);
 const cookieName = 'lucof_session';
 const now = () => Math.floor(Date.now() / 1000);
@@ -242,6 +245,10 @@ async function handle(req: Request, parts: string[]) {
   const method = req.method;
   const db = database();
   if (method === 'GET' && path === '/me') { const u = await session(req); return json(200, { user: u ? publicUser(u) : null, csrf: u?.csrf || null }); }
+  if (method === 'GET' && path === '/reviews') {
+    const rows = await db.prepare("SELECT customer_reviews.id,customer_reviews.product_slug,customer_reviews.rating,customer_reviews.comment,customer_reviews.created_at,users.name FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id WHERE customer_reviews.status='aprovado' ORDER BY customer_reviews.created_at DESC,customer_reviews.id DESC LIMIT 60").all();
+    return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof',name:String(row.name).trim().split(/\s+/)[0]})) });
+  }
   if (method === 'GET' && path === '/bootstrap/identity') return json(200, { id: req.headers.get('oai-authenticated-user-id') || null });
   if (method === 'GET' && path === '/bootstrap/status') { const count = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='administrador' AND email NOT LIKE '%@lucof-test.invalid'").first<{ n: number }>(); const owner = secret('LUCOF_OWNER_SITE_USER_ID'); return json(200, { available: !!owner && req.headers.get('oai-authenticated-user-id') === owner && (count?.n || 0) === 0, owner_authenticated:!!owner && req.headers.get('oai-authenticated-user-id') === owner, requires_owner_signin: !req.headers.get('oai-authenticated-user-id') && (count?.n || 0) === 0 }); }
   if (method === 'GET' && path === '/addresses') {
@@ -270,6 +277,11 @@ async function handle(req: Request, parts: string[]) {
   }
   if (method === 'GET' && path === '/admin/users') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT id,name,email,role,requested_role,approval_status,created_at,reviewed_at,removed_at FROM users ORDER BY CASE WHEN approval_status=\'removido\' THEN 1 ELSE 0 END,created_at DESC,id DESC LIMIT 500').all(); return json(200, { users: rows.results, current_user_id:u!.id }); }
   if (method === 'GET' && path === '/admin/requests') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare("SELECT id,name,email,requested_role,created_at FROM users WHERE approval_status='pendente' ORDER BY created_at,id").all(); return json(200, { requests: rows.results }); }
+  if (method === 'GET' && path === '/admin/reviews') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const rows = await db.prepare('SELECT customer_reviews.*,users.name,users.email FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id ORDER BY CASE WHEN customer_reviews.status=\'pendente\' THEN 0 ELSE 1 END,customer_reviews.created_at DESC LIMIT 200').all();
+    return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof'})) });
+  }
   if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email FROM orders JOIN users ON users.id=orders.user_id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
   if (method === 'GET' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
@@ -281,6 +293,24 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'POST' && path === '/webhooks/mercadopago') return paymentWebhook(req);
   if (method === 'GET') return error(404, 'Rota não encontrada.');
   if (!sameOrigin(req)) return error(403, 'Origem não permitida.');
+  if (method === 'POST' && path === '/reviews') {
+    const u = await session(req); if (!u || !requireCsrf(req,u)) return error(403, 'Entre na sua conta para avaliar.');
+    if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda aprovação.');
+    const data = await body(req), slug = String(data.product_slug || ''), comment = String(data.comment || '').trim(), rating = Number(data.rating);
+    if (!reviewProducts.has(slug) || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 15 || comment.length > 1200) return error(400, 'Escolha o produto, a nota e escreva de 15 a 1.200 caracteres.');
+    const recent = await db.prepare('SELECT COUNT(*) AS total FROM customer_reviews WHERE user_id=? AND created_at>?').bind(u.id,now()-86400).first<{total:number}>();
+    if ((recent?.total || 0) >= 3) return error(429, 'Você já enviou três avaliações hoje. Tente novamente amanhã.');
+    await db.prepare('INSERT INTO customer_reviews(user_id,product_slug,rating,comment,status,created_at) VALUES(?,?,?,?,?,?)').bind(u.id,slug,rating,comment,'pendente',now()).run();
+    return json(201, { message:'Avaliação recebida. Ela ficará visível após análise da equipe.' });
+  }
+  if (method === 'PATCH' && path === '/admin/reviews') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
+    const data = await body(req), id = Number(data.id), decision = String(data.decision || '');
+    if (!Number.isSafeInteger(id) || id < 1 || !['aprovado','recusado'].includes(decision)) return error(400,'Avaliação ou decisão inválida.');
+    const result = await db.prepare("UPDATE customer_reviews SET status=?,reviewed_at=?,reviewed_by=? WHERE id=? AND status='pendente'").bind(decision,now(),u!.id,id).run();
+    if (!result.meta.changes) return error(404,'Avaliação pendente não encontrada.');
+    return json(200,{ status:decision });
+  }
   if (method === 'PATCH' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
     const data = await body(req), orderId = String(data.order_id||'');

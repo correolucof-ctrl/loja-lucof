@@ -68,6 +68,16 @@
       catch(error){box.querySelector('#admin-feedback').textContent=error.message;button.disabled=false;}
     });
   }
+  async function reviews() {
+    const {reviews:items} = await api('/api/admin/reviews');
+    const pending = items.filter(item => item.status === 'pendente').length;
+    box.innerHTML = section('Avaliações de clientes', `${pending} aguardando análise · ${items.length} no total`) + (items.length ? `<div class="admin-grid">${items.map(item => `<article class="admin-card"><div class="admin-order-head"><h3>${esc(item.product_title)}</h3><span class="admin-status ${esc(item.status)}">${esc(item.status)}</span></div><p><strong>${esc(item.name)}</strong> · ${esc(item.email)} · ${date(item.created_at)}</p><p class="admin-review-stars" aria-label="${Number(item.rating)} de 5 estrelas">${'★'.repeat(Math.max(1,Math.min(5,Number(item.rating))))}</p><p class="admin-review-text">${esc(item.comment)}</p>${item.status==='pendente'?`<div class="admin-review-actions"><button type="button" data-review-id="${item.id}" data-decision="aprovado">Aprovar</button><button type="button" class="admin-remove" data-review-id="${item.id}" data-decision="recusado">Recusar</button></div>`:''}</article>`).join('')}</div>` : '<div class="admin-empty">Nenhuma avaliação enviada pelo site ainda.</div>') + '<p class="admin-feedback" id="admin-feedback" role="status"></p>';
+    box.querySelectorAll('[data-review-id]').forEach(button => button.onclick = async () => {
+      button.disabled = true;
+      try { await api('/api/admin/reviews','PATCH',{id:Number(button.dataset.reviewId),decision:button.dataset.decision}); await reviews(); box.querySelector('#admin-feedback').textContent = 'Avaliação atualizada.'; }
+      catch (error) { box.querySelector('#admin-feedback').textContent = error.message; button.disabled = false; }
+    });
+  }
   async function orders() {
     const {orders:items} = await api('/api/admin/orders');
     box.innerHTML = section('Pedidos feitos',`${items.length} pedidos recentes`) + (items.length ? `<div class="admin-grid">${items.map(item=>`<article class="admin-card"><div class="admin-order-head"><h3>Pedido ${esc(item.id.slice(0,10))}</h3><span class="admin-status">${esc(item.status.replaceAll('_',' '))}</span></div><p><strong>${esc(item.customer_name)}</strong> · ${esc(item.customer_email)}</p><p>${date(item.created_at)} · Total <strong>${money(item.total_cents)}</strong> · Frete grátis</p><p>Pagamento: ${esc(item.payment_method||'Aguardando configuração')}</p><details><summary>Itens e entrega</summary><ul class="order-items">${item.items.map(product=>`<li>${esc(product.quantity)} × ${esc(product.title)} — ${money(product.unit_price_cents*product.quantity)}</li>`).join('')}</ul><p>Entrega: ${esc(item.address.recipient)}, ${esc(item.address.street)}, ${esc(item.address.number)}${item.address.complement?', '+esc(item.address.complement):''} — ${esc(item.address.neighborhood)}, ${esc(item.address.city)}/${esc(item.address.state)}, CEP ${esc(item.address.cep)}</p></details></article>`).join('')}</div>`:'<div class="admin-empty">Nenhum pedido foi registrado ainda.</div>');
@@ -103,7 +113,7 @@
   }
   async function load(tab) {
     selectTab(tab);box.textContent='Carregando...';
-    try {await ({overview,requests,users,orders,fulfillment,alerts,telegram,payment}[tab]||overview)();}
+    try {await ({overview,requests,users,reviews,orders,fulfillment,alerts,telegram,payment}[tab]||overview)();}
     catch(error) {box.innerHTML=`<div class="admin-empty" role="alert">${esc(error.message)}</div>`;}
   }
   tabs.forEach(button=>button.onclick=()=>load(button.dataset.tab));

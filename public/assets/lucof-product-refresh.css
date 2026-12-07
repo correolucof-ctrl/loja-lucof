@@ -1,6 +1,6 @@
 :root{--product-ink:#252019;--product-cream:#fffaf2;--product-line:#e9ddc9}
 
-/* Give every packshot a reserved area below the Black Friday ribbon. */
+/* Give every packshot a reserved area below the promotion ribbon. */
 .product-card .product-image{height:302px;flex:none;background:#f8f7f5}
 .product-card .product-image .photo-front,.product-card .product-image .photo-angle{inset:44px 7% 16px;width:86%;height:calc(100% - 60px);object-fit:contain;object-position:center}
 .product-card.compact-packshot .product-image .photo-front{transform:scale(1.18)}

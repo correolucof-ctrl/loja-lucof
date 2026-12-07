@@ -21,7 +21,7 @@
 .hero-dots button[aria-current="true"]{width:28px;border-radius:9px;background:#ee9200;opacity:1}
 .hero-arrows button{width:38px;height:38px;border:1px solid #ee920070;border-radius:50%;background:#fff8e8;color:#3a2a15;font-size:21px;line-height:1}
 .hero-arrows button:hover,.hero-arrows button:focus-visible{background:#ee9200}
-.product-card .product-image::after,.card .search-photo::after{content:"BLACK FRIDAY • OFERTA ESPECIAL";position:absolute;z-index:2;left:0;right:0;top:0;padding:10px 8px;border-bottom:2px solid #ee9200;background:#252019;color:#ffbd56;text-align:center;font-size:11px;font-weight:900;letter-spacing:.08em;box-shadow:0 3px 12px #261d1226}
+.product-card .product-image::after,.card .search-photo::after{content:"PROMOÇÃO DE FIM DE ANO";position:absolute;z-index:2;left:0;right:0;top:0;padding:10px 8px;border-bottom:2px solid #ee9200;background:#252019;color:#ffbd56;text-align:center;font-size:11px;font-weight:900;letter-spacing:.08em;box-shadow:0 3px 12px #261d1226}
 .product-card{display:flex;flex-direction:column;border-color:#e8d3ad;box-shadow:0 3px 0 #f1a3292b;transition:box-shadow .2s ease,transform .2s ease}
 .product-card:hover,.product-card:focus-within{box-shadow:0 12px 28px #7c4f1724;transform:translateY(-3px)}
 .product-card .product-copy{display:flex;flex:1;flex-direction:column}
