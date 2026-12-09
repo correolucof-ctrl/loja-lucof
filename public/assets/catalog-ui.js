@@ -105,7 +105,7 @@
       }).catch(() => {document.querySelector('#kit-grid').innerHTML = '<p class="muted">Não foi possível carregar os kits.</p>';});
       const reviewStyles = document.createElement('link');
       reviewStyles.rel = 'stylesheet';
-      reviewStyles.href = root + 'assets/lucof-reviews-20261102.css?v=20261207';
+      reviewStyles.href = root + 'assets/lucof-reviews-20261102.css?v=20261209';
       document.head.append(reviewStyles);
       const reviews = [
         {quote:'Energia:top potente\nMinerais:perfeito bom', product:'5 Magnésios Lucovita', date:'18/03/2026', image:'lucovita-5-magnesios-2026-03-18.jpg'},
@@ -117,10 +117,17 @@
       ];
       const reviewCard = review => `<figure class="review-card">${review.image ? `<div class="review-photo-link"><img class="review-photo" src="${root}assets/avaliacoes/${review.image}" alt="Foto enviada por cliente" loading="lazy"></div>` : ''}<div class="review-card-body"><div class="review-stars" aria-label="5 de 5 estrelas">★★★★★</div><blockquote>“${safe(review.quote).replace(/\n/g, '<br>')}”</blockquote><figcaption><strong>${safe(review.product)}</strong><span>Avaliação de cliente · ${review.date}</span></figcaption></div></figure>`;
       const videoReviews = [
-        ...Array.from({length: 4}, (_, index) => ({file:`melatonina-triptofano-${String(index + 1).padStart(2, '0')}`, product:'Melatonina + Triptofano Lucovita'})),
-        ...Array.from({length: 5}, (_, index) => ({file:`colageno-vitamina-c-${String(index + 1).padStart(2, '0')}`, product:'Colágeno hidrolisado + Vitamina C NatuGyn'}))
+        {file:'melatonina-triptofano-01', product:'Melatonina + Triptofano Lucovita', rating:4, date:'23/09/2026', quote:'Custo-benefício: ótimo\nParecido com anúncio: idêntico\n\nMe ajuda muito com meu sono❤️'},
+        {file:'melatonina-triptofano-02', product:'Melatonina + Triptofano Lucovita', rating:5, date:'02/10/2026', quote:'Custo-benefício: muito bom\nParecido com anúncio: idêntico\n\nMinha melatonina chegou bem embalada e valeu muito o custo benefício. Podem comprar sem medo!'},
+        {file:'melatonina-triptofano-03', product:'Melatonina + Triptofano Lucovita', rating:5, date:'13/10/2026'},
+        {file:'melatonina-triptofano-04', product:'Melatonina + Triptofano Lucovita', rating:5, date:'12/10/2026', quote:'Custo-benefício: bom\nParecido com anúncio: sim\n\nChegou bem rápido e bem embalado'}
       ];
-      const videoReviewCard = review => `<figure class="review-video-card"><video controls playsinline preload="none" poster="${root}assets/avaliacoes/posters/${review.file}.jpg" aria-label="Vídeo de cliente sobre ${safe(review.product)}"><source src="${root}assets/avaliacoes/videos/${review.file}.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video><figcaption><strong>${safe(review.product)}</strong><span>Vídeo enviado por cliente</span></figcaption></figure>`;
+      const videoReviewCard = review => {
+        const stars = review.rating ? `<div class="review-stars" aria-label="${review.rating} de 5 estrelas">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>` : '';
+        const quote = review.quote ? `<blockquote>“${safe(review.quote).replace(/\n/g, '<br>')}”</blockquote>` : '';
+        const meta = review.date ? `Avaliação com vídeo · ${review.date}` : 'Vídeo enviado por cliente';
+        return `<figure class="review-video-card"><video controls playsinline preload="none" poster="${root}assets/avaliacoes/posters/${review.file}.jpg" aria-label="Vídeo de cliente sobre ${safe(review.product)}"><source src="${root}assets/avaliacoes/videos/${review.file}.mp4" type="video/mp4">Seu navegador não suporta vídeo.</video><div class="review-card-body">${stars}${quote}<figcaption><strong>${safe(review.product)}</strong><span>${meta}</span></figcaption></div></figure>`;
+      };
       document.querySelector('main').insertAdjacentHTML('beforeend', `<section id="avaliacoes" class="reviews-section" aria-labelledby="reviews-title"><div class="wrap"><div class="reviews-heading"><div><span class="eyebrow">Experiências reais</span><h2 id="reviews-title">Avaliações de clientes em nossos canais de vendas</h2><p>Vídeos, fotos e comentários compartilhados por clientes.</p></div></div><div class="reviews-stage"><div class="reviews-carousel" id="reviews-carousel" role="region" aria-roledescription="carrossel" aria-label="Avaliações de clientes" tabindex="0">${videoReviews.map(videoReviewCard).join('')}${reviews.map(reviewCard).join('')}</div><div class="reviews-buttons" role="group" aria-label="Navegar avaliações"><button type="button" id="reviews-prev" aria-label="Ver avaliações anteriores">←</button><button type="button" id="reviews-next" aria-label="Ver mais avaliações">→</button></div></div><div class="reviews-controls"><span class="reviews-count" id="reviews-count" role="status" aria-live="polite"></span></div><p class="reviews-source">Opiniões individuais; resultados de uso podem variar.</p><div class="review-submission"><div><span class="eyebrow">Sua experiência</span><h3>Avalie um produto Lucof</h3><p>Conte o que achou. Sua avaliação será publicada após análise da equipe.</p></div><div id="review-form-host"><p>Carregando formulário...</p></div></div></div></section>`);
       const reviewTrack = document.querySelector('#reviews-carousel');
       let reviewCards = [...reviewTrack.children];

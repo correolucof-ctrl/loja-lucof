@@ -16,9 +16,14 @@
 .review-card figcaption strong,.review-video-card figcaption strong{font-size:14px;color:#3b3225}
 .review-card figcaption span,.review-video-card figcaption span,.reviews-source{font-size:12px;color:#756c60;line-height:1.5}
 .review-video-card{display:flex;flex-direction:column}
-.review-video-card video{display:block;flex:1;width:100%;min-height:320px;max-height:390px;object-fit:cover;background:#f8f7f5}
-.review-video-card figcaption{display:grid;gap:5px;padding:15px 17px 18px}
+.review-video-card video,.review-media-stage video{display:block;width:100%;height:260px;object-fit:cover;background:#191612}
+.review-video-card .review-card-body{display:flex;flex:1;flex-direction:column;padding:18px 20px 20px}
+.review-video-card blockquote{flex:1;margin:12px 0 16px;font-size:15px;font-weight:700;line-height:1.45;color:#302b23}
+.review-video-card figcaption{display:grid;gap:5px;margin-top:auto;padding-top:12px;border-top:1px solid #f1e8dc}
 .review-video-card figcaption a{width:max-content;margin-top:5px;font-size:12px;font-weight:700;color:#875300;text-decoration:underline;text-underline-offset:3px}
+.review-photo-strip{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
+.review-photo-strip a{display:block;width:62px;height:62px;border-radius:8px;overflow:hidden;border:1px solid #eadac0;background:#f8f7f5}
+.review-photo-strip img{display:block;width:100%;height:100%;object-fit:cover}
 .reviews-controls{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
 .reviews-count{font-size:13px;font-weight:700;color:#675e51}
 .reviews-buttons{display:flex;gap:9px}
@@ -34,11 +39,20 @@
 .review-submission p{color:#675e51;line-height:1.5}
 #customer-review-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #customer-review-form label{display:grid;gap:6px;font-size:13px;font-weight:800}
-#customer-review-form .review-comment-field,#review-feedback{grid-column:1/-1}
+#customer-review-form .review-comment-field,.review-media-fields,#review-feedback{grid-column:1/-1}
+.review-media-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.review-file-picker{display:grid;gap:8px;padding:12px 14px;border:1px dashed #d6b67d;border-radius:11px;background:#fffaf1;font-size:13px;font-weight:800;color:#3b2d18}
+.review-file-picker small{display:block;margin-top:2px;font-weight:500;font-size:11px;color:#736656}
+.review-file-picker input[type="file"]{width:100%;font-size:12px;color:#4c4132}
+.review-media-preview{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
+.review-preview-item{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid #e2d1b2;background:#191612}
+.review-preview-item img,.review-preview-item video{display:block;width:100%;height:100%;object-fit:cover}
+.review-preview-item.is-video span{position:absolute;left:5px;bottom:5px;padding:2px 6px;border-radius:6px;background:#000b;color:#fff;font-size:10px;font-weight:800}
+.review-preview-item button{position:absolute;top:4px;right:4px;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:50%;background:#1f1912d9;color:#fff;font-size:14px;line-height:1;display:grid;place-items:center;cursor:pointer}
 #customer-review-form select,#customer-review-form textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d9cbb6;border-radius:9px;background:#fff;color:#24201a;font:inherit}
 #customer-review-form textarea{resize:vertical}
-#customer-review-form button,.review-login{width:max-content;min-height:44px;padding:11px 18px;border:0;border-radius:9px;background:#ee9200;color:#20180c;font-weight:900;text-decoration:none;cursor:pointer}
-#customer-review-form button:disabled{opacity:.5;cursor:wait}
+#customer-review-form button[type="submit"],.review-login{width:max-content;min-height:44px;padding:11px 18px;border:0;border-radius:9px;background:#ee9200;color:#20180c;font-weight:900;text-decoration:none;cursor:pointer}
+#customer-review-form button[type="submit"]:disabled{opacity:.5;cursor:wait}
 #review-feedback{margin:0;align-self:center}
 @media(max-width:750px){.review-submission{grid-template-columns:1fr;padding:20px;gap:8px}}
-@media(max-width:480px){#customer-review-form{grid-template-columns:1fr}#customer-review-form .review-comment-field,#review-feedback{grid-column:1}}
+@media(max-width:480px){#customer-review-form,.review-media-fields{grid-template-columns:1fr}#customer-review-form .review-comment-field,.review-media-fields,#review-feedback{grid-column:1}}

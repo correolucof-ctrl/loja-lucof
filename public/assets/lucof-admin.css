@@ -7,3 +7,6 @@
 .admin-review-stars{color:#ee9200;font-size:22px;letter-spacing:2px}
 .admin-review-text{white-space:pre-wrap;line-height:1.55}
 .admin-review-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-review-media{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+.admin-review-media img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #e2ddd3}
+.admin-review-media video{width:220px;max-height:180px;border-radius:10px;background:#191612}

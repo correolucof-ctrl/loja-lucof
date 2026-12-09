@@ -60,8 +60,55 @@ const reviewProducts = new Map(([...reviewCatalogData,...reviewKitsData] as Arra
 const roles = new Set(['cliente', 'revendedor_base', 'revendedor_premium', 'administrador']);
 const cookieName = 'lucof_session';
 const now = () => Math.floor(Date.now() / 1000);
-const config = () => env as unknown as Record<string, string | D1Database | undefined>;
+const config = () => env as unknown as Record<string, string | D1Database | R2Bucket | undefined>;
 const database = () => { const db = config().DB as D1Database | undefined; if (!db) throw new Error('D1 indisponível'); return db; };
+const reviewMediaBucket = () => config().REVIEW_MEDIA as R2Bucket | undefined;
+type ReviewMediaItem = { key: string; kind: 'image' | 'video'; content_type: string; size: number };
+const REVIEW_MAX_IMAGES = 3;
+const REVIEW_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const REVIEW_MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const REVIEW_IMAGE_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const REVIEW_VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+let reviewMediaColumnReady = false;
+async function ensureReviewMediaColumn(db: D1Database) {
+  if (reviewMediaColumnReady) return;
+  const info = await db.prepare('PRAGMA table_info(customer_reviews)').all<{ name: string }>();
+  if (!info.results.some(col => col.name === 'media_json')) {
+    try { await db.prepare('ALTER TABLE customer_reviews ADD COLUMN media_json TEXT').run(); } catch {}
+  }
+  reviewMediaColumnReady = true;
+}
+function parseReviewMedia(raw: unknown): ReviewMediaItem[] {
+  if (!raw || typeof raw !== 'string') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is ReviewMediaItem =>
+      Boolean(item && typeof item.key === 'string' && (item.kind === 'image' || item.kind === 'video') && typeof item.content_type === 'string')
+    );
+  } catch { return []; }
+}
+function reviewMediaView(raw: unknown) {
+  return parseReviewMedia(raw).map(item => ({
+    url: `/api/reviews/media/${encodeURIComponent(item.key)}`,
+    kind: item.kind,
+    content_type: item.content_type,
+  }));
+}
+function verifyMagicBytes(bytes: Uint8Array, contentType: string): boolean {
+  if (bytes.length < 12) return false;
+  if (contentType === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (contentType === 'image/png') return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  if (contentType === 'image/webp') {
+    return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+  }
+  if (contentType === 'video/webm') return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+  if (contentType === 'video/mp4' || contentType === 'video/quicktime') {
+    return bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70;
+  }
+  return false;
+}
 const secret = (name: string) => String(config()[name] || '');
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 const random = (length: number) => crypto.getRandomValues(new Uint8Array(length));
@@ -292,8 +339,77 @@ async function handle(req: Request, parts: string[]) {
   const db = database();
   if (method === 'GET' && path === '/me') { const u = await session(req); return json(200, { user: u ? publicUser(u) : null, csrf: u?.csrf || null }); }
   if (method === 'GET' && path === '/reviews') {
-    const rows = await db.prepare("SELECT customer_reviews.id,customer_reviews.product_slug,customer_reviews.rating,customer_reviews.comment,customer_reviews.created_at,users.name FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id WHERE customer_reviews.status='aprovado' ORDER BY customer_reviews.created_at DESC,customer_reviews.id DESC LIMIT 60").all();
-    return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof',name:String(row.name).trim().split(/\s+/)[0]})) });
+    await ensureReviewMediaColumn(db);
+    const rows = await db.prepare("SELECT customer_reviews.id,customer_reviews.product_slug,customer_reviews.rating,customer_reviews.comment,customer_reviews.media_json,customer_reviews.created_at,users.name FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id WHERE customer_reviews.status='aprovado' ORDER BY customer_reviews.created_at DESC,customer_reviews.id DESC LIMIT 60").all();
+    return json(200, {
+      media_upload_available: Boolean(reviewMediaBucket()),
+      reviews: rows.results.map(row => ({
+        id: row.id,
+        product_slug: row.product_slug,
+        rating: row.rating,
+        comment: row.comment,
+        created_at: row.created_at,
+        product_title: reviewProducts.get(String(row.product_slug)) || 'Produto Lucof',
+        name: String(row.name).trim().split(/\s+/)[0],
+        media: reviewMediaView(row.media_json),
+      })),
+    });
+  }
+  if (method === 'GET' && parts[0] === 'reviews' && parts[1] === 'media' && parts[2] && parts.length === 3) {
+    const mediaKey = decodeURIComponent(parts[2]);
+    if (!/^rev-[a-f0-9]{16,40}\.(jpg|png|webp|mp4|webm|mov)$/.test(mediaKey)) return error(404, 'Mídia não encontrada.');
+    const bucket = reviewMediaBucket();
+    if (!bucket) return error(404, 'Armazenamento de mídia ainda não configurado.');
+    await ensureReviewMediaColumn(db);
+    const row = await db.prepare('SELECT status,media_json FROM customer_reviews WHERE media_json LIKE ? LIMIT 5').bind(`%${mediaKey}%`).all<{ status: string; media_json: string | null }>();
+    const match = row.results.find(r => parseReviewMedia(r.media_json).some(m => m.key === mediaKey));
+    if (!match) return error(404, 'Mídia não encontrada.');
+    const mediaMeta = parseReviewMedia(match.media_json).find(m => m.key === mediaKey)!;
+    if (match.status !== 'aprovado') {
+      const u = await session(req);
+      if (!activeAdmin(u)) return error(404, 'Mídia não encontrada.');
+    }
+    const rangeHeader = req.headers.get('range');
+    const rangeMatch = rangeHeader?.match(/^bytes=(\d+)-(\d*)$/);
+    if (rangeMatch) {
+      const head = await bucket.head(mediaKey);
+      if (!head) return error(404, 'Arquivo não encontrado.');
+      const total = head.size;
+      const start = Number(rangeMatch[1]);
+      const requestedEnd = rangeMatch[2] ? Number(rangeMatch[2]) : total - 1;
+      if (start >= total || requestedEnd < start) {
+        return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+      }
+      const end = Math.min(requestedEnd, total - 1);
+      const length = end - start + 1;
+      const obj = await bucket.get(mediaKey, { range: { offset: start, length } });
+      if (!obj || !obj.body) return error(404, 'Arquivo não encontrado.');
+      return new Response(obj.body, {
+        status: 206,
+        headers: {
+          'Content-Type': mediaMeta.content_type,
+          'Content-Length': String(length),
+          'Content-Range': `bytes ${start}-${end}/${total}`,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': match.status === 'aprovado' ? 'public, max-age=86400' : 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Disposition': 'inline',
+        },
+      });
+    }
+    const obj = await bucket.get(mediaKey);
+    if (!obj || !obj.body) return error(404, 'Arquivo não encontrado.');
+    return new Response(obj.body, {
+      status: 200,
+      headers: {
+        'Content-Type': mediaMeta.content_type,
+        'Content-Length': String(obj.size),
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': match.status === 'aprovado' ? 'public, max-age=86400' : 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Disposition': 'inline',
+      },
+    });
   }
   if (method === 'GET' && path === '/bootstrap/identity') return json(200, { id: req.headers.get('oai-authenticated-user-id') || null });
   if (method === 'GET' && path === '/bootstrap/status') { const count = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='administrador' AND email NOT LIKE '%@lucof-test.invalid'").first<{ n: number }>(); const owner = secret('LUCOF_OWNER_SITE_USER_ID'); return json(200, { available: !!owner && req.headers.get('oai-authenticated-user-id') === owner && (count?.n || 0) === 0, owner_authenticated:!!owner && req.headers.get('oai-authenticated-user-id') === owner, requires_owner_signin: !req.headers.get('oai-authenticated-user-id') && (count?.n || 0) === 0 }); }
@@ -325,8 +441,9 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'GET' && path === '/admin/requests') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare("SELECT id,name,email,requested_role,created_at FROM users WHERE approval_status='pendente' ORDER BY created_at,id").all(); return json(200, { requests: rows.results }); }
   if (method === 'GET' && path === '/admin/reviews') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    await ensureReviewMediaColumn(db);
     const rows = await db.prepare('SELECT customer_reviews.*,users.name,users.email FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id ORDER BY CASE WHEN customer_reviews.status=\'pendente\' THEN 0 ELSE 1 END,customer_reviews.created_at DESC LIMIT 200').all();
-    return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof'})) });
+    return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof',media:reviewMediaView(row.media_json)})) });
   }
   if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email FROM orders JOIN users ON users.id=orders.user_id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
   if (method === 'GET' && path === '/admin/fulfillment') {
@@ -342,11 +459,71 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'POST' && path === '/reviews') {
     const u = await session(req); if (!u || !requireCsrf(req,u)) return error(403, 'Entre na sua conta para avaliar.');
     if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda aprovação.');
-    const data = await body(req), slug = String(data.product_slug || ''), comment = String(data.comment || '').trim(), rating = Number(data.rating);
-    if (!reviewProducts.has(slug) || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 15 || comment.length > 1200) return error(400, 'Escolha o produto, a nota e escreva de 15 a 1.200 caracteres.');
+    const contentType = req.headers.get('content-type') || '';
+    let slug = '', comment = '', rating = 0;
+    const imageFiles: File[] = [];
+    const videoFiles: File[] = [];
+    if (contentType.includes('multipart/form-data')) {
+      const form = await req.formData();
+      slug = String(form.get('product_slug') || '');
+      comment = String(form.get('comment') || '').trim();
+      rating = Number(form.get('rating'));
+      for (const entry of form.getAll('images')) {
+        if (entry instanceof File && entry.size > 0) imageFiles.push(entry);
+      }
+      for (const entry of form.getAll('video')) {
+        if (entry instanceof File && entry.size > 0) videoFiles.push(entry);
+      }
+    } else {
+      const data = await body(req);
+      slug = String(data.product_slug || '');
+      comment = String(data.comment || '').trim();
+      rating = Number(data.rating);
+    }
+    if (!reviewProducts.has(slug) || !Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 15 || comment.length > 1200) {
+      return error(400, 'Escolha o produto, a nota e escreva de 15 a 1.200 caracteres.');
+    }
+    if (imageFiles.length > REVIEW_MAX_IMAGES) return error(400, `Envie no máximo ${REVIEW_MAX_IMAGES} imagens por avaliação.`);
+    if (videoFiles.length > 1) return error(400, 'Envie no máximo 1 vídeo por avaliação.');
     const recent = await db.prepare('SELECT COUNT(*) AS total FROM customer_reviews WHERE user_id=? AND created_at>?').bind(u.id,now()-86400).first<{total:number}>();
     if ((recent?.total || 0) >= 3) return error(429, 'Você já enviou três avaliações hoje. Tente novamente amanhã.');
-    await db.prepare('INSERT INTO customer_reviews(user_id,product_slug,rating,comment,status,created_at) VALUES(?,?,?,?,?,?)').bind(u.id,slug,rating,comment,'pendente',now()).run();
+    await ensureReviewMediaColumn(db);
+    const hasMedia = imageFiles.length > 0 || videoFiles.length > 0;
+    const uploaded: ReviewMediaItem[] = [];
+    if (hasMedia) {
+      const bucket = reviewMediaBucket();
+      if (!bucket) {
+        return error(503, 'O envio de fotos e vídeos está sendo ativado na loja. Você pode enviar sua avaliação em texto agora ou tentar com mídia em breve.', { media_unavailable: true });
+      }
+      const prepared: Array<{ key: string; kind: 'image' | 'video'; contentType: string; bytes: Uint8Array }> = [];
+      for (const file of imageFiles) {
+        const ext = REVIEW_IMAGE_TYPES[file.type];
+        if (!ext) return error(400, 'Formato de imagem não suportado. Use JPG, PNG ou WebP.');
+        if (file.size > REVIEW_MAX_IMAGE_BYTES) return error(400, 'Cada imagem deve ter no máximo 5 MB.');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (!verifyMagicBytes(bytes, file.type)) return error(400, 'Arquivo de imagem inválido.');
+        prepared.push({ key: `rev-${hex(random(12))}.${ext}`, kind: 'image', contentType: file.type, bytes });
+      }
+      for (const file of videoFiles) {
+        const ext = REVIEW_VIDEO_TYPES[file.type];
+        if (!ext) return error(400, 'Formato de vídeo não suportado. Use MP4, WebM ou MOV.');
+        if (file.size > REVIEW_MAX_VIDEO_BYTES) return error(400, 'O vídeo deve ter no máximo 25 MB.');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (!verifyMagicBytes(bytes, file.type)) return error(400, 'Arquivo de vídeo inválido.');
+        prepared.push({ key: `rev-${hex(random(12))}.${ext}`, kind: 'video', contentType: file.type, bytes });
+      }
+      try {
+        for (const item of prepared) {
+          await bucket.put(item.key, item.bytes, { httpMetadata: { contentType: item.contentType } });
+          uploaded.push({ key: item.key, kind: item.kind, content_type: item.contentType, size: item.bytes.byteLength });
+        }
+      } catch {
+        for (const done of uploaded) { try { await bucket.delete(done.key); } catch {} }
+        return error(502, 'Não foi possível salvar os arquivos enviados. Tente novamente.');
+      }
+    }
+    const mediaJson = uploaded.length ? JSON.stringify(uploaded) : null;
+    await db.prepare('INSERT INTO customer_reviews(user_id,product_slug,rating,comment,media_json,status,created_at) VALUES(?,?,?,?,?,?,?)').bind(u.id,slug,rating,comment,mediaJson,'pendente',now()).run();
     return json(201, { message:'Avaliação recebida. Ela ficará visível após análise da equipe.' });
   }
   if (method === 'PATCH' && path === '/admin/reviews') {
