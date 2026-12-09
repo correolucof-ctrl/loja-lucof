@@ -2,8 +2,8 @@
   {
     "slug": "kit-3-cabelo-unha-pele",
     "title": "Kit 3× Cabelo, Unha e Pele",
-    "price_cents": 12976,
-    "original_price_cents": 17302,
+    "price_cents": 14952,
+    "original_price_cents": 24030,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -23,24 +23,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 12976,
-        "original_total_cents": 17302,
-        "unit_price_cents": 12976,
-        "original_unit_price_cents": 17302
+        "total_cents": 14952,
+        "original_total_cents": 24030,
+        "unit_price_cents": 14952,
+        "original_unit_price_cents": 24030
       },
       {
         "quantity": 2,
-        "total_cents": 23069,
-        "original_total_cents": 34603,
-        "unit_price_cents": 11535,
-        "original_unit_price_cents": 17302
+        "total_cents": 26166,
+        "original_total_cents": 48060,
+        "unit_price_cents": 13083,
+        "original_unit_price_cents": 24030
       },
       {
         "quantity": 3,
-        "total_cents": 30278,
-        "original_total_cents": 51905,
-        "unit_price_cents": 10093,
-        "original_unit_price_cents": 17302
+        "total_cents": 33642,
+        "original_total_cents": 72090,
+        "unit_price_cents": 11214,
+        "original_unit_price_cents": 24030
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-3-cabelo-unha-pele",
@@ -52,15 +52,16 @@
         "title": "Cabelo, Unha e Pele - 60 cápsulas",
         "quantity": 3,
         "image": "/assets/catalogo/cabelo-unha-pele.png",
-        "price_cents": 4806
+        "price_cents": 6230,
+        "original_price_cents": 8010
       }
     ]
   },
   {
     "slug": "kit-3-magnesio-malato",
     "title": "Kit 3× Magnésio Malato",
-    "price_cents": 10352,
-    "original_price_cents": 13802,
+    "price_cents": 11928,
+    "original_price_cents": 19170,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -80,24 +81,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 10352,
-        "original_total_cents": 13802,
-        "unit_price_cents": 10352,
-        "original_unit_price_cents": 13802
+        "total_cents": 11928,
+        "original_total_cents": 19170,
+        "unit_price_cents": 11928,
+        "original_unit_price_cents": 19170
       },
       {
         "quantity": 2,
-        "total_cents": 18403,
-        "original_total_cents": 27605,
-        "unit_price_cents": 9202,
-        "original_unit_price_cents": 13802
+        "total_cents": 20874,
+        "original_total_cents": 38340,
+        "unit_price_cents": 10437,
+        "original_unit_price_cents": 19170
       },
       {
         "quantity": 3,
-        "total_cents": 24154,
-        "original_total_cents": 41407,
-        "unit_price_cents": 8051,
-        "original_unit_price_cents": 13802
+        "total_cents": 26838,
+        "original_total_cents": 57510,
+        "unit_price_cents": 8946,
+        "original_unit_price_cents": 19170
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-3-magnesio-malato",
@@ -109,15 +110,16 @@
         "title": "Magnésio Malato - 60 cápsulas",
         "quantity": 3,
         "image": "/assets/catalogo/magnesio-malato.png",
-        "price_cents": 3834
+        "price_cents": 4970,
+        "original_price_cents": 6390
       }
     ]
   },
   {
     "slug": "kit-malato-zinco-nac",
     "title": "Kit Magnésio Malato + Zinco + NAC",
-    "price_cents": 9578,
-    "original_price_cents": 12770,
+    "price_cents": 11018,
+    "original_price_cents": 17708,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -139,24 +141,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 9578,
-        "original_total_cents": 12770,
-        "unit_price_cents": 9578,
-        "original_unit_price_cents": 12770
+        "total_cents": 11018,
+        "original_total_cents": 17708,
+        "unit_price_cents": 11018,
+        "original_unit_price_cents": 17708
       },
       {
         "quantity": 2,
-        "total_cents": 17027,
-        "original_total_cents": 25541,
-        "unit_price_cents": 8514,
-        "original_unit_price_cents": 12770
+        "total_cents": 19282,
+        "original_total_cents": 35416,
+        "unit_price_cents": 9641,
+        "original_unit_price_cents": 17708
       },
       {
         "quantity": 3,
-        "total_cents": 22348,
-        "original_total_cents": 38311,
-        "unit_price_cents": 7449,
-        "original_unit_price_cents": 12770
+        "total_cents": 24791,
+        "original_total_cents": 53124,
+        "unit_price_cents": 8264,
+        "original_unit_price_cents": 17708
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-malato-zinco-nac",
@@ -168,29 +170,32 @@
         "title": "Magnésio Malato - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/magnesio-malato.png",
-        "price_cents": 3834
+        "price_cents": 4970,
+        "original_price_cents": 6390
       },
       {
         "slug": "zinco",
         "title": "Zinco - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/zinco.png",
-        "price_cents": 2808
+        "price_cents": 3640,
+        "original_price_cents": 4680
       },
       {
         "slug": "nac",
         "title": "NAC (N-acetil L-cisteína) 600 mg - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/nac.png",
-        "price_cents": 4000
+        "price_cents": 5163,
+        "original_price_cents": 6638
       }
     ]
   },
   {
     "slug": "kit-b12-q10-biotina",
     "title": "Kit B12 + Q10 100 mg + Biotina",
-    "price_cents": 14288,
-    "original_price_cents": 19051,
+    "price_cents": 16464,
+    "original_price_cents": 26460,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -212,24 +217,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 14288,
-        "original_total_cents": 19051,
-        "unit_price_cents": 14288,
-        "original_unit_price_cents": 19051
+        "total_cents": 16464,
+        "original_total_cents": 26460,
+        "unit_price_cents": 16464,
+        "original_unit_price_cents": 26460
       },
       {
         "quantity": 2,
-        "total_cents": 25402,
-        "original_total_cents": 38102,
-        "unit_price_cents": 12701,
-        "original_unit_price_cents": 19051
+        "total_cents": 28812,
+        "original_total_cents": 52920,
+        "unit_price_cents": 14406,
+        "original_unit_price_cents": 26460
       },
       {
         "quantity": 3,
-        "total_cents": 33340,
-        "original_total_cents": 57154,
-        "unit_price_cents": 11113,
-        "original_unit_price_cents": 19051
+        "total_cents": 37044,
+        "original_total_cents": 79380,
+        "unit_price_cents": 12348,
+        "original_unit_price_cents": 26460
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-b12-q10-biotina",
@@ -241,29 +246,32 @@
         "title": "Vitamina B12 - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/vitamina-b12.png",
-        "price_cents": 2835
+        "price_cents": 3675,
+        "original_price_cents": 4725
       },
       {
         "slug": "coenzima-q10-100mg",
         "title": "Coenzima Q10 100 mg - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/coenzima-q10-100mg.png",
-        "price_cents": 8586
+        "price_cents": 11130,
+        "original_price_cents": 14310
       },
       {
         "slug": "biotina-cromo-selenio",
         "title": "Biotina + Cromo + Selênio - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/biotina-cromo-selenio.png",
-        "price_cents": 4455
+        "price_cents": 5775,
+        "original_price_cents": 7425
       }
     ]
   },
   {
     "slug": "kit-colageno-curcuma-artritol-omega",
     "title": "Kit Colágeno Tipo II com Cúrcuma + Artritol + Ômega 3",
-    "price_cents": 13438,
-    "original_price_cents": 17917,
+    "price_cents": 15484,
+    "original_price_cents": 24885,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -285,24 +293,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 13438,
-        "original_total_cents": 17917,
-        "unit_price_cents": 13438,
-        "original_unit_price_cents": 17917
+        "total_cents": 15484,
+        "original_total_cents": 24885,
+        "unit_price_cents": 15484,
+        "original_unit_price_cents": 24885
       },
       {
         "quantity": 2,
-        "total_cents": 23890,
-        "original_total_cents": 35834,
-        "unit_price_cents": 11945,
-        "original_unit_price_cents": 17917
+        "total_cents": 27097,
+        "original_total_cents": 49770,
+        "unit_price_cents": 13549,
+        "original_unit_price_cents": 24885
       },
       {
         "quantity": 3,
-        "total_cents": 31355,
-        "original_total_cents": 53752,
-        "unit_price_cents": 10452,
-        "original_unit_price_cents": 17917
+        "total_cents": 34839,
+        "original_total_cents": 74655,
+        "unit_price_cents": 11613,
+        "original_unit_price_cents": 24885
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-colageno-curcuma-artritol-omega",
@@ -314,29 +322,32 @@
         "title": "Colágeno Tipo II + Cúrcuma - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/colageno-tipo-2-curcuma.png",
-        "price_cents": 5076
+        "price_cents": 6580,
+        "original_price_cents": 8460
       },
       {
         "slug": "artritol",
         "title": "Artritol 600 mg - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/artritol.png",
-        "price_cents": 4914
+        "price_cents": 6370,
+        "original_price_cents": 8190
       },
       {
         "slug": "omega-3",
         "title": "Ômega 3 - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/omega-3.png",
-        "price_cents": 4941
+        "price_cents": 6405,
+        "original_price_cents": 8235
       }
     ]
   },
   {
     "slug": "kit-melatonina-cabelo-creatina",
     "title": "Kit Melatonina + Cabelo, Unha e Pele + Creatina 150 g",
-    "price_cents": 12952,
-    "original_price_cents": 17269,
+    "price_cents": 14924,
+    "original_price_cents": 23985,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -358,24 +369,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 12952,
-        "original_total_cents": 17269,
-        "unit_price_cents": 12952,
-        "original_unit_price_cents": 17269
+        "total_cents": 14924,
+        "original_total_cents": 23985,
+        "unit_price_cents": 14924,
+        "original_unit_price_cents": 23985
       },
       {
         "quantity": 2,
-        "total_cents": 23026,
-        "original_total_cents": 34538,
-        "unit_price_cents": 11513,
-        "original_unit_price_cents": 17269
+        "total_cents": 26117,
+        "original_total_cents": 47970,
+        "unit_price_cents": 13059,
+        "original_unit_price_cents": 23985
       },
       {
         "quantity": 3,
-        "total_cents": 30221,
-        "original_total_cents": 51808,
-        "unit_price_cents": 10074,
-        "original_unit_price_cents": 17269
+        "total_cents": 33579,
+        "original_total_cents": 71955,
+        "unit_price_cents": 11193,
+        "original_unit_price_cents": 23985
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-melatonina-cabelo-creatina",
@@ -387,29 +398,32 @@
         "title": "Melatonina + Triptofano - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/melatonina-triptofano.png",
-        "price_cents": 4482
+        "price_cents": 5810,
+        "original_price_cents": 7470
       },
       {
         "slug": "cabelo-unha-pele",
         "title": "Cabelo, Unha e Pele - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/cabelo-unha-pele.png",
-        "price_cents": 4806
+        "price_cents": 6230,
+        "original_price_cents": 8010
       },
       {
         "slug": "creatina-150g",
         "title": "Creatina Monohidratada - 150 g",
         "quantity": 1,
         "image": "/assets/catalogo/creatina-150g.png",
-        "price_cents": 5103
+        "price_cents": 6615,
+        "original_price_cents": 8505
       }
     ]
   },
   {
     "slug": "kit-5-magnesios-calcio-d3",
     "title": "Kit 5 Magnésios + Cálcio MDK + Vitamina D3",
-    "price_cents": 9647,
-    "original_price_cents": 12863,
+    "price_cents": 11116,
+    "original_price_cents": 17865,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -431,24 +445,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 9647,
-        "original_total_cents": 12863,
-        "unit_price_cents": 9647,
-        "original_unit_price_cents": 12863
+        "total_cents": 11116,
+        "original_total_cents": 17865,
+        "unit_price_cents": 11116,
+        "original_unit_price_cents": 17865
       },
       {
         "quantity": 2,
-        "total_cents": 17150,
-        "original_total_cents": 25726,
-        "unit_price_cents": 8575,
-        "original_unit_price_cents": 12863
+        "total_cents": 19453,
+        "original_total_cents": 35730,
+        "unit_price_cents": 9727,
+        "original_unit_price_cents": 17865
       },
       {
         "quantity": 3,
-        "total_cents": 22510,
-        "original_total_cents": 38588,
-        "unit_price_cents": 7503,
-        "original_unit_price_cents": 12863
+        "total_cents": 25011,
+        "original_total_cents": 53595,
+        "unit_price_cents": 8337,
+        "original_unit_price_cents": 17865
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-5-magnesios-calcio-d3",
@@ -460,29 +474,32 @@
         "title": "5 Magnésios 500 mg - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/5-magnesios.png",
-        "price_cents": 4023
+        "price_cents": 5215,
+        "original_price_cents": 6705
       },
       {
         "slug": "calcio-mdk",
         "title": "Cálcio MDK - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/calcio-mdk.png",
-        "price_cents": 4023
+        "price_cents": 5215,
+        "original_price_cents": 6705
       },
       {
         "slug": "vitamina-d3",
         "title": "Vitamina D3 2000 UI - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/vitamina-d3.png",
-        "price_cents": 2673
+        "price_cents": 3465,
+        "original_price_cents": 4455
       }
     ]
   },
   {
     "slug": "kit-cloreto-colageno-complexo-b",
     "title": "Kit Cloreto de Magnésio + Colágeno Tipo II + Complexo B",
-    "price_cents": 9161,
-    "original_price_cents": 12215,
+    "price_cents": 10556,
+    "original_price_cents": 16965,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -504,24 +521,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 9161,
-        "original_total_cents": 12215,
-        "unit_price_cents": 9161,
-        "original_unit_price_cents": 12215
+        "total_cents": 10556,
+        "original_total_cents": 16965,
+        "unit_price_cents": 10556,
+        "original_unit_price_cents": 16965
       },
       {
         "quantity": 2,
-        "total_cents": 16286,
-        "original_total_cents": 24430,
-        "unit_price_cents": 8143,
-        "original_unit_price_cents": 12215
+        "total_cents": 18473,
+        "original_total_cents": 33930,
+        "unit_price_cents": 9237,
+        "original_unit_price_cents": 16965
       },
       {
         "quantity": 3,
-        "total_cents": 21376,
-        "original_total_cents": 36644,
-        "unit_price_cents": 7125,
-        "original_unit_price_cents": 12215
+        "total_cents": 23751,
+        "original_total_cents": 50895,
+        "unit_price_cents": 7917,
+        "original_unit_price_cents": 16965
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-cloreto-colageno-complexo-b",
@@ -533,29 +550,32 @@
         "title": "Cloreto de Magnésio P.A. - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/cloreto-magnesio-pa.png",
-        "price_cents": 2781
+        "price_cents": 3605,
+        "original_price_cents": 4635
       },
       {
         "slug": "colageno-tipo-2",
         "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/colageno-tipo-2.png",
-        "price_cents": 4752
+        "price_cents": 6160,
+        "original_price_cents": 7920
       },
       {
         "slug": "complexo-b",
         "title": "Complexo B - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/complexo-b.png",
-        "price_cents": 2646
+        "price_cents": 3430,
+        "original_price_cents": 4410
       }
     ]
   },
   {
     "slug": "kit-curcuma-colageno-artritol",
     "title": "Kit Cúrcuma + Colágeno Tipo II + Artritol",
-    "price_cents": 13268,
-    "original_price_cents": 17690,
+    "price_cents": 15288,
+    "original_price_cents": 24570,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -577,24 +597,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 13268,
-        "original_total_cents": 17690,
-        "unit_price_cents": 13268,
-        "original_unit_price_cents": 17690
+        "total_cents": 15288,
+        "original_total_cents": 24570,
+        "unit_price_cents": 15288,
+        "original_unit_price_cents": 24570
       },
       {
         "quantity": 2,
-        "total_cents": 23587,
-        "original_total_cents": 35381,
-        "unit_price_cents": 11794,
-        "original_unit_price_cents": 17690
+        "total_cents": 26754,
+        "original_total_cents": 49140,
+        "unit_price_cents": 13377,
+        "original_unit_price_cents": 24570
       },
       {
         "quantity": 3,
-        "total_cents": 30958,
-        "original_total_cents": 53071,
-        "unit_price_cents": 10319,
-        "original_unit_price_cents": 17690
+        "total_cents": 34398,
+        "original_total_cents": 73710,
+        "unit_price_cents": 11466,
+        "original_unit_price_cents": 24570
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-curcuma-colageno-artritol",
@@ -606,29 +626,32 @@
         "title": "Cúrcuma - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/curcuma.png",
-        "price_cents": 5076
+        "price_cents": 6580,
+        "original_price_cents": 8460
       },
       {
         "slug": "colageno-tipo-2",
         "title": "Colágeno Tipo II + Vitaminas C e D3 - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/colageno-tipo-2.png",
-        "price_cents": 4752
+        "price_cents": 6160,
+        "original_price_cents": 7920
       },
       {
         "slug": "artritol",
         "title": "Artritol 600 mg - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/artritol.png",
-        "price_cents": 4914
+        "price_cents": 6370,
+        "original_price_cents": 8190
       }
     ]
   },
   {
     "slug": "kit-feno-guarana-malato-zinco",
     "title": "Kit Feno Grego + Guaraná + Magnésio Malato e Zinco",
-    "price_cents": 10964,
-    "original_price_cents": 14618,
+    "price_cents": 12634,
+    "original_price_cents": 20304,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -650,24 +673,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 10964,
-        "original_total_cents": 14618,
-        "unit_price_cents": 10964,
-        "original_unit_price_cents": 14618
+        "total_cents": 12634,
+        "original_total_cents": 20304,
+        "unit_price_cents": 12634,
+        "original_unit_price_cents": 20304
       },
       {
         "quantity": 2,
-        "total_cents": 19491,
-        "original_total_cents": 29237,
-        "unit_price_cents": 9746,
-        "original_unit_price_cents": 14618
+        "total_cents": 22109,
+        "original_total_cents": 40608,
+        "unit_price_cents": 11055,
+        "original_unit_price_cents": 20304
       },
       {
         "quantity": 3,
-        "total_cents": 25582,
-        "original_total_cents": 43855,
-        "unit_price_cents": 8527,
-        "original_unit_price_cents": 14618
+        "total_cents": 28426,
+        "original_total_cents": 60912,
+        "unit_price_cents": 9475,
+        "original_unit_price_cents": 20304
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-feno-guarana-malato-zinco",
@@ -679,29 +702,32 @@
         "title": "Feno Grego + Taurina - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/feno-grego-taurina.png",
-        "price_cents": 4320
+        "price_cents": 5600,
+        "original_price_cents": 7200
       },
       {
         "slug": "guarana",
         "title": "Guaraná - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/guarana.png",
-        "price_cents": 3780
+        "price_cents": 4900,
+        "original_price_cents": 6300
       },
       {
         "slug": "magnesio-malato-zinco",
         "title": "Magnésio Malato + Zinco - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/magnesio-malato-zinco.png",
-        "price_cents": 4082
+        "price_cents": 5292,
+        "original_price_cents": 6804
       }
     ]
   },
   {
     "slug": "kit-taurato-melatonina-treonat",
     "title": "Kit Taurato + Melatonina + L-Treonat",
-    "price_cents": 10838,
-    "original_price_cents": 14450,
+    "price_cents": 12488,
+    "original_price_cents": 20070,
     "pack_units": 0,
     "category": "Kits",
     "brand": "Lucof",
@@ -723,24 +749,24 @@
     "tiers": [
       {
         "quantity": 1,
-        "total_cents": 10838,
-        "original_total_cents": 14450,
-        "unit_price_cents": 10838,
-        "original_unit_price_cents": 14450
+        "total_cents": 12488,
+        "original_total_cents": 20070,
+        "unit_price_cents": 12488,
+        "original_unit_price_cents": 20070
       },
       {
         "quantity": 2,
-        "total_cents": 19267,
-        "original_total_cents": 28901,
-        "unit_price_cents": 9634,
-        "original_unit_price_cents": 14450
+        "total_cents": 21854,
+        "original_total_cents": 40140,
+        "unit_price_cents": 10927,
+        "original_unit_price_cents": 20070
       },
       {
         "quantity": 3,
-        "total_cents": 25288,
-        "original_total_cents": 43351,
-        "unit_price_cents": 8429,
-        "original_unit_price_cents": 14450
+        "total_cents": 28098,
+        "original_total_cents": 60210,
+        "unit_price_cents": 9366,
+        "original_unit_price_cents": 20070
       }
     ],
     "url": "/catalogo/produto.html?slug=kit-taurato-melatonina-treonat",
@@ -752,21 +778,24 @@
         "title": "Taurato de Magnésio - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/taurato-magnesio.png",
-        "price_cents": 3564
+        "price_cents": 4620,
+        "original_price_cents": 5940
       },
       {
         "slug": "melatonina-triptofano",
         "title": "Melatonina + Triptofano - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/melatonina-triptofano.png",
-        "price_cents": 4482
+        "price_cents": 5810,
+        "original_price_cents": 7470
       },
       {
         "slug": "l-treonat-magnesio",
         "title": "L-Treonat + Treonina + Magnésio - 60 cápsulas",
         "quantity": 1,
         "image": "/assets/catalogo/l-treonat-magnesio.png",
-        "price_cents": 3996
+        "price_cents": 5180,
+        "original_price_cents": 6660
       }
     ]
   }

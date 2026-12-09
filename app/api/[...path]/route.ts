@@ -9,7 +9,53 @@ export const dynamic = 'force-dynamic';
 type Dict = Record<string, unknown>;
 type User = { id: number; name: string; email: string; whatsapp: string | null; role: string; csrf: string; requested_role: string | null; approval_status: string };
 type Order = { id: string; user_id: number; address_json: string; subtotal_cents: number; shipping_cents: number; total_cents: number; status: string; mp_preference_id: string | null; mp_order_id: string | null; mp_payment_id: string | null; payment_method: string | null; created_at: number; updated_at: number };
-const products = new Map((catalogData as Array<{ slug: string; title: string; price_cents: number; approved_for_sale?: boolean; items?: Array<{title:string;quantity:number}> }>).map(p => [p.slug, p]));
+type CatalogItem = { slug: string; title: string; price_cents: number; pack_units?: number; approved_for_sale?: boolean; items?: Array<{title:string;quantity:number}> };
+const products = new Map((catalogData as CatalogItem[]).map(p => [p.slug, p]));
+type CheckoutItem = { sku: string; title: string; order_title: string; quantity: number; unit_price_cents: number };
+function applyProgressivePricing(rawItems: Array<CheckoutItem & { loose_eligible: boolean }>) {
+  const closed: CheckoutItem[] = [];
+  const looseUnits: Array<{ sku: string; title: string; order_title: string; unit_price_cents: number; net_price_cents: number }> = [];
+  for (const item of rawItems) {
+    if (!item.loose_eligible) {
+      closed.push({ sku: item.sku, title: item.title, order_title: item.order_title, quantity: item.quantity, unit_price_cents: item.unit_price_cents });
+    } else {
+      for (let i = 0; i < item.quantity; i++) {
+        looseUnits.push({ sku: item.sku, title: item.title, order_title: item.order_title, unit_price_cents: item.unit_price_cents, net_price_cents: item.unit_price_cents });
+      }
+    }
+  }
+  looseUnits.sort((a, b) => a.unit_price_cents - b.unit_price_cents);
+  const applyGroupDiscount = (group: typeof looseUnits, factor: number) => {
+    const groupSum = group.reduce((s, u) => s + u.unit_price_cents, 0);
+    const groupFinal = Math.round(groupSum * factor);
+    const groupDiscount = groupSum - groupFinal;
+    if (groupSum <= 0 || groupDiscount <= 0) return;
+    const shares = group.map((u, idx) => {
+      const exact = (u.unit_price_cents * groupDiscount) / groupSum;
+      const floored = Math.floor(exact);
+      return { idx, floored, rem: exact - floored };
+    });
+    const remaining = groupDiscount - shares.reduce((s, x) => s + x.floored, 0);
+    shares.sort((a, b) => b.rem - a.rem || a.idx - b.idx);
+    for (let i = 0; i < remaining; i++) shares[i].floored += 1;
+    for (const share of shares) {
+      group[share.idx].net_price_cents = group[share.idx].unit_price_cents - share.floored;
+    }
+  };
+  const trioCount = Math.floor(looseUnits.length / 3);
+  for (let t = 0; t < trioCount; t++) applyGroupDiscount(looseUnits.slice(t * 3, t * 3 + 3), 0.8);
+  if (looseUnits.length % 3 === 2) applyGroupDiscount(looseUnits.slice(trioCount * 3, trioCount * 3 + 2), 0.9);
+  const groupedLoose = new Map<string, CheckoutItem>();
+  for (const u of looseUnits) {
+    const k = `${u.sku}::${u.net_price_cents}`;
+    const existing = groupedLoose.get(k);
+    if (existing) existing.quantity += 1;
+    else groupedLoose.set(k, { sku: u.sku, title: u.title, order_title: u.order_title, quantity: 1, unit_price_cents: u.net_price_cents });
+  }
+  const items = [...closed, ...groupedLoose.values()];
+  const subtotal = items.reduce((sum, item) => sum + item.unit_price_cents * item.quantity, 0);
+  return { items, subtotal };
+}
 const reviewProducts = new Map(([...reviewCatalogData,...reviewKitsData] as Array<{slug:string;title:string}>).map(p => [p.slug,p.title]));
 const roles = new Set(['cliente', 'revendedor_base', 'revendedor_premium', 'administrador']);
 const cookieName = 'lucof_session';
@@ -526,9 +572,10 @@ async function handle(req: Request, parts: string[]) {
     const address = await db.prepare('SELECT * FROM addresses WHERE id=? AND user_id=?').bind(addressId, u.id).first<Dict>(); if (!address) return error(400, 'Selecione um endereço cadastrado.');
     const cart = b.cart; if (!cart || typeof cart !== 'object' || Array.isArray(cart)) return error(400, 'Carrinho inválido.');
     const entries = Object.entries(cart as Record<string, unknown>); if (entries.length < 1 || entries.length > 50) return error(400, 'Carrinho inválido.');
-    const items = [] as Array<{ sku:string; title:string; order_title:string; quantity:number; unit_price_cents:number }>;
-    for (const [sku, qty] of entries) { const p = products.get(sku); if (!p || !Number.isInteger(qty) || Number(qty) < 1 || Number(qty) > 99) return error(400, 'Quantidade inválida.'); const orderTitle=p.items?.length?`${p.title} (${p.items.map(item=>`${item.quantity}× ${item.title}`).join('; ')})`:p.title; items.push({ sku, title:p.title, order_title:orderTitle, quantity:Number(qty), unit_price_cents:p.price_cents }); }
-    const subtotal = items.reduce((sum, item) => sum + item.unit_price_cents * item.quantity, 0), id = crypto.randomUUID().replace(/-/g, ''), timestamp = now();
+    const rawItems = [] as Array<CheckoutItem & { loose_eligible: boolean }>;
+    for (const [sku, qty] of entries) { const p = products.get(sku); if (!p || !Number.isInteger(qty) || Number(qty) < 1 || Number(qty) > 99) return error(400, 'Quantidade inválida.'); const orderTitle=p.items?.length?`${p.title} (${p.items.map(item=>`${item.quantity}× ${item.title}`).join('; ')})`:p.title; const looseEligible = p.pack_units === 1 && !p.slug.startsWith('kit-'); rawItems.push({ sku, title:p.title, order_title:orderTitle, quantity:Number(qty), unit_price_cents:p.price_cents, loose_eligible: looseEligible }); }
+    const { items, subtotal } = applyProgressivePricing(rawItems);
+    const id = crypto.randomUUID().replace(/-/g, ''), timestamp = now();
     const snapshot = { ...Object.fromEntries(['recipient','cep','street','number','complement','neighborhood','city','state'].map(k => [k,address[k]])), tax_number:taxNumber };
     const paymentReady = Object.values(paymentConfig()).every(Boolean) && items.every(i => products.get(i.sku)?.approved_for_sale === true);
     if (!paymentReady) { await recordCheckoutAlert(u.id, id, 'Pagamento indisponível na loja', subtotal, items); await recordTelegramNotification(u.id,id,'pagamento_indisponivel',subtotal,items); return error(503, 'Pagamento temporariamente indisponível. Tente novamente em breve.'); }

@@ -1,7 +1,66 @@
 (() => {
 const root='../', key='lucof-preview-cart-v1';
 const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100);
-const discountLabel=(original,current)=>original>current?`<span class="black-card-price-label">Promoção de fim de ano · ${Math.round((original-current)/original*100)}% off</span>`:'';
+const savingsLabel=(original,current)=>original>current?`<span class="savings-badge">Economize ${money(original-current)}</span>`:'';
+const isLooseEligible=p=>Boolean(p&&p.pack_units===1&&!String(p.slug||'').startsWith('kit-'));
+function calculateCartPricing(items){
+  let rawSubtotalCents=0, originalSubtotalCents=0;
+  const loosePrices=[];
+  for(const {p,qty} of items){
+    rawSubtotalCents+=p.price_cents*qty;
+    const orig=Math.max(p.original_price_cents||p.price_cents,p.price_cents);
+    originalSubtotalCents+=orig*qty;
+    if(isLooseEligible(p)){for(let i=0;i<qty;i++)loosePrices.push(p.price_cents);}
+  }
+  loosePrices.sort((a,b)=>a-b);
+  const looseCount=loosePrices.length;
+  const trioCount=Math.floor(looseCount/3);
+  const remainder=looseCount%3;
+  const pairCount=remainder===2?1:0;
+  let progressiveDiscountCents=0;
+  for(let t=0;t<trioCount;t++){
+    const sum=loosePrices[t*3]+loosePrices[t*3+1]+loosePrices[t*3+2];
+    progressiveDiscountCents+=sum-Math.round(sum*0.8);
+  }
+  if(pairCount===1){
+    const start=trioCount*3;
+    const sum=loosePrices[start]+loosePrices[start+1];
+    progressiveDiscountCents+=sum-Math.round(sum*0.9);
+  }
+  const totalCents=rawSubtotalCents-progressiveDiscountCents;
+  const totalSavingsCents=Math.max(0,originalSubtotalCents-totalCents);
+  return {rawSubtotalCents,originalSubtotalCents,progressiveDiscountCents,totalCents,totalSavingsCents,looseCount,trioCount,pairCount,remainder};
+}
+function promoBannerHtml(pricing){
+  const {looseCount,remainder}=pricing;
+  let title='', text='', active=false;
+  if(looseCount===0){
+    title='Desconto exclusivo nos seus kits';
+    text='Seus kits já estão com desconto aplicado. Você também pode adicionar produtos avulsos e ganhar 10% OFF em 2 ou 20% OFF em 3 unidades (pode misturar!).';
+    active=true;
+  }else if(looseCount===1){
+    title='Ganhe até 20% OFF misturando produtos';
+    text='Falta 1 item para ganhar 10% OFF ou 2 itens para ganhar 20% OFF no pedido.';
+  }else if(looseCount===2){
+    title='Você ganhou 10% OFF!';
+    text='Adicione mais 1 item (igual ou diferente) e suba seu desconto para 20% OFF.';
+    active=true;
+  }else if(remainder===0){
+    title='Você ganhou 20% OFF no pedido!';
+    text='Desconto máximo de 20% aplicado nos seus produtos avulsos.';
+    active=true;
+  }else if(remainder===1){
+    title='Você já garantiu 20% OFF!';
+    text='Adicione mais 1 item para ganhar +10% OFF (ou 2 itens para +20% OFF) nos itens adicionais.';
+    active=true;
+  }else{
+    title='Você já garantiu 20% OFF + 10% OFF!';
+    text='Adicione mais 1 item para completar mais um trio com 20% OFF.';
+    active=true;
+  }
+  const showAddLink=looseCount===0||remainder!==0;
+  return `<div class="cart-promo-banner${active?' is-active':''}" role="status"><div><strong>${title}</strong><p>${text}</p></div>${showAddLink?'<a class="cart-promo-link" href="../catalogo/index.html">Adicionar produtos →</a>':''}</div>`;
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getCart=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
 const saveCart=c=>{localStorage.setItem(key,JSON.stringify(c));render()};
@@ -17,11 +76,11 @@ function render(){
     document.querySelector('#query').value=q;
     document.querySelector('#title').textContent=q?`Busca por “${q}”`:'Buscar produtos';
     const terms=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const singleProducts=catalog.filter(p=>p.pack_units===1);
+    const singleProducts=catalog.filter(p=>p.pack_units===1&&!p.slug.startsWith('kit-'));
     const results=q?singleProducts.filter(p=>p.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(terms)):singleProducts;
-    list.innerHTML=results.length?`<p class="muted">${results.length} produtos encontrados</p><div class="grid">${results.map(p=>`<article class="card"><a href="${esc(root+p.url.slice(1))}"><span class="search-photo"><img class="photo-front" src="${esc(root+p.image.slice(1))}" alt="${esc(p.title)}"></span><h2>${esc(p.title)}</h2></a><p class="price">${discountLabel(p.original_price_cents,p.price_cents)}<span class="old-price">${money(p.original_price_cents)}</span><strong class="black-current-price">${money(p.price_cents)}</strong></p><a class="primary" href="${esc(root+p.url.slice(1))}">Ver produto</a></article>`).join('')}</div>`:'<div class="empty">Nenhum produto encontrado.</div>';
+    list.innerHTML=results.length?`<p class="muted">${results.length} produtos encontrados</p><div class="grid">${results.map(p=>`<article class="card"><a href="${esc(root+p.url.slice(1))}"><span class="search-photo"><img class="photo-front" src="${esc(root+p.image.slice(1))}" alt="${esc(p.title)}"></span><h2>${esc(p.title)}</h2></a><p class="price"><span class="old-price">${money(p.original_price_cents)}</span><strong class="black-current-price">${money(p.price_cents)}</strong>${savingsLabel(p.original_price_cents,p.price_cents)}</p><a class="primary" href="${esc(root+p.url.slice(1))}">Ver produto</a></article>`).join('')}</div>`:'<div class="empty">Nenhum produto encontrado.</div>';
     list.querySelectorAll('.card .search-photo').forEach((photo,index)=>{
-      if(results[index].original_price_cents <= results[index].price_cents) {photo.closest('.card').querySelector('.old-price')?.remove();photo.closest('.card').querySelector('.black-card-price-label')?.remove();}
+      if(results[index].original_price_cents <= results[index].price_cents) {photo.closest('.card').querySelector('.old-price')?.remove();photo.closest('.card').querySelector('.savings-badge')?.remove();}
       const alternate=results[index].alternate_image;
       if(!alternate)return;
       if(/^linear-gradient\(90deg,#[0-9a-f]{6},#[0-9a-f]{6}\)$/i.test(results[index].angle_background))photo.style.background=results[index].angle_background;
@@ -34,8 +93,8 @@ function render(){
   }
   const items=Object.entries(cart).map(([slug,qty])=>({p:catalog.find(p=>p.slug===slug),qty})).filter(x=>x.p);
   if(!items.length){list.innerHTML='<div class="empty"><h2>Seu carrinho está vazio</h2><a href="../catalogo/index.html">Explorar produtos</a></div>';return}
-  const subtotal=items.reduce((sum,{p,qty})=>sum+p.price_cents*qty,0);
-  list.innerHTML=items.map(({p,qty})=>`<div class="cart-line"><a href="${esc(root+p.url.slice(1))}"><img src="${esc(root+p.image.slice(1))}" alt=""></a><a href="${esc(root+p.url.slice(1))}">${esc(p.title)}</a><label>Qtd. <input type="number" min="1" max="99" value="${qty}" data-qty="${esc(p.slug)}"></label><strong class="price"><span class="old-price">${money(p.original_price_cents*qty)}</span>${money(p.price_cents*qty)}</strong><button class="remove" data-remove="${esc(p.slug)}">Remover</button></div>`).join('')+`<div class="summary"><span class="black-price-label">Promoção de fim de ano</span><p><span>Subtotal</span><strong>${money(subtotal)}</strong></p><p><span>Frete</span><strong>Grátis</strong></p><p><span>Total</span><strong>${money(subtotal)}</strong></p></div><section class="checkout-box"><h2>Endereço de entrega</h2>${!session?.user?'<p><a class="primary" href="../conta/index.html?next=cart">Entre na sua conta para confirmar o pedido</a></p>':session.user.approval_status!=='aprovado'?'<p>Seu cadastro aguarda análise do administrador. A conclusão de pedidos será liberada após a aprovação.</p>':`<label>Endereços cadastrados<select id="address-select"><option value="">Selecione um endereço</option>${addresses.map(a=>`<option value="${a.id}">${esc(a.street)}, ${esc(a.number)} — ${esc(a.city)}/${esc(a.state)}</option>`).join('')}</select></label><details><summary>Cadastrar novo endereço</summary><form id="address-form" class="address-grid"><label>Destinatário<input name="recipient" required maxlength="100" autocomplete="name"></label><label>CEP<input name="cep" required inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" autocomplete="postal-code"></label><label>Rua<input name="street" required maxlength="100" autocomplete="address-line1"></label><label>Número<input name="number" required maxlength="20"></label><label>Complemento<input name="complement" maxlength="100" autocomplete="address-line2"></label><label>Bairro<input name="neighborhood" required maxlength="100"></label><label>Cidade<input name="city" required maxlength="100" autocomplete="address-level2"></label><label>UF<input name="state" required maxlength="2" minlength="2" autocomplete="address-level1"></label><button class="primary" type="submit">Salvar endereço</button></form></details><p>Pagamento: cartão, Pix (QR Code ou copia e cola) e boleto na página segura do Mercado Pago, conforme as opções disponíveis na sua conta.</p>${paymentAvailable?'<button class="primary" id="checkout">Confirmar pedido</button>':'<p role="status">Pagamentos temporariamente indisponíveis. Você pode explorar os produtos e voltar em breve.</p>'}`}<p id="checkout-message" role="status"></p></section>`;
+  const pricing=calculateCartPricing(items);
+  list.innerHTML=promoBannerHtml(pricing)+items.map(({p,qty})=>`<div class="cart-line"><a href="${esc(root+p.url.slice(1))}"><img src="${esc(root+p.image.slice(1))}" alt=""></a><a href="${esc(root+p.url.slice(1))}">${esc(p.title)}</a><label>Qtd. <input type="number" min="1" max="99" value="${qty}" data-qty="${esc(p.slug)}"></label><strong class="price"><span class="old-price">${money(p.original_price_cents*qty)}</span>${money(p.price_cents*qty)}${savingsLabel(p.original_price_cents*qty,p.price_cents*qty)}</strong><button class="remove" data-remove="${esc(p.slug)}">Remover</button></div>`).join('')+`<div class="summary"><span class="black-price-label">Resumo do pedido</span>${pricing.originalSubtotalCents>pricing.totalCents?`<p class="summary-original"><span>Valor sem promoção</span><span class="old-price">${money(pricing.originalSubtotalCents)}</span></p>`:''}<p><span>Subtotal</span><strong>${money(pricing.rawSubtotalCents)}</strong></p>${pricing.progressiveDiscountCents>0?`<p class="summary-discount"><span>Desconto progressivo</span><strong>−${money(pricing.progressiveDiscountCents)}</strong></p>`:''}<p><span>Frete</span><strong>Grátis</strong></p><p class="summary-total"><span>Total</span><strong>${money(pricing.totalCents)}</strong></p>${pricing.totalSavingsCents>0?`<div class="summary-savings">Você economiza <strong>${money(pricing.totalSavingsCents)}</strong></div>`:''}</div><section class="checkout-box"><h2>Endereço de entrega</h2>${!session?.user?'<p><a class="primary" href="../conta/index.html?next=cart">Entre na sua conta para confirmar o pedido</a></p>':session.user.approval_status!=='aprovado'?'<p>Seu cadastro aguarda análise do administrador. A conclusão de pedidos será liberada após a aprovação.</p>':`<label>Endereços cadastrados<select id="address-select"><option value="">Selecione um endereço</option>${addresses.map(a=>`<option value="${a.id}">${esc(a.street)}, ${esc(a.number)} — ${esc(a.city)}/${esc(a.state)}</option>`).join('')}</select></label><details><summary>Cadastrar novo endereço</summary><form id="address-form" class="address-grid"><label>Destinatário<input name="recipient" required maxlength="100" autocomplete="name"></label><label>CEP<input name="cep" required inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" autocomplete="postal-code"></label><label>Rua<input name="street" required maxlength="100" autocomplete="address-line1"></label><label>Número<input name="number" required maxlength="20"></label><label>Complemento<input name="complement" maxlength="100" autocomplete="address-line2"></label><label>Bairro<input name="neighborhood" required maxlength="100"></label><label>Cidade<input name="city" required maxlength="100" autocomplete="address-level2"></label><label>UF<input name="state" required maxlength="2" minlength="2" autocomplete="address-level1"></label><button class="primary" type="submit">Salvar endereço</button></form></details><p>Pagamento: cartão, Pix (QR Code ou copia e cola) e boleto na página segura do Mercado Pago, conforme as opções disponíveis na sua conta.</p>${paymentAvailable?'<button class="primary" id="checkout">Confirmar pedido</button>':'<p role="status">Pagamentos temporariamente indisponíveis. Você pode explorar os produtos e voltar em breve.</p>'}`}<p id="checkout-message" role="status"></p></section>`;
   list.querySelectorAll('.cart-line').forEach((line,index)=>{const product=items[index].p;if(product.original_price_cents <= product.price_cents)line.querySelector('.old-price')?.remove();if(product.items?.length)line.querySelector('a:nth-of-type(2)').textContent += ` · ${product.items.map(item=>`${item.quantity}× ${item.title}`).join(' + ')}`;});
   const addressSelect=list.querySelector('#address-select');
   if(addressSelect){

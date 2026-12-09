@@ -8,7 +8,7 @@ const catalog = read('../public/catalog.json').filter(item => item.slug !== 'nac
 const byProduct = new Map(products.map(product => [product.slug, product]));
 const byVariant = new Map(catalog.map(item => [item.slug, item]));
 const nac = byProduct.get('nac');
-if (!nac || nac.tiers[0].total_cents !== 4000) throw Error('NAC deve estar cadastrado por R$ 40,00.');
+if (!nac || !nac.tiers?.[0]?.total_cents) throw Error('NAC deve estar cadastrado no catálogo.');
 
 for (const tier of nac.tiers) {
   catalog.push({
@@ -32,18 +32,29 @@ const kits = definitions.map(definition => {
     const product = byProduct.get(item.slug);
     const variant = byVariant.get(`${item.slug}--1`);
     if (!product || !variant?.approved_for_sale || !Number.isInteger(item.quantity) || item.quantity < 1) throw Error(`Produto indisponível no kit ${definition.slug}: ${item.slug}`);
-    return {slug:item.slug, title:product.title, quantity:item.quantity, image:product.image, price_cents:variant.price_cents};
+    return {
+      slug: item.slug,
+      title: product.title,
+      quantity: item.quantity,
+      image: product.image,
+      price_cents: variant.price_cents,
+      original_price_cents: variant.original_price_cents ?? variant.price_cents
+    };
   });
   const base_price_cents = components.reduce((sum, item) => sum + item.price_cents * item.quantity, 0);
-  const original_price_cents = Math.round(base_price_cents * 1.2);
+  const original_price_cents = components.reduce((sum, item) => sum + item.original_price_cents * item.quantity, 0);
   const tiers = [1, 2, 3].map(quantity => {
     const base_total_cents = base_price_cents * quantity;
-    const original_total_cents = Math.round(base_total_cents * 1.2);
-    const discountTenths = quantity === 1 ? 9 : quantity === 2 ? 8 : 7;
-    const total_cents = Math.floor((base_total_cents * discountTenths + 5) / 10);
-    return {quantity, total_cents, original_total_cents,
+    const original_total_cents = original_price_cents * quantity;
+    const discountTenths = quantity === 1 ? 8 : quantity === 2 ? 7 : 6;
+    const total_cents = Math.round((base_total_cents * discountTenths) / 10);
+    return {
+      quantity,
+      total_cents,
+      original_total_cents,
       unit_price_cents: Math.round(total_cents / quantity),
-      original_unit_price_cents: original_price_cents};
+      original_unit_price_cents: original_price_cents
+    };
   });
   const price_cents = tiers[0].total_cents;
   const cover = `/assets/kits/${definition.slug}${definition.slug === 'kit-melatonina-cabelo-creatina' ? '.webp' : '.png'}`;
