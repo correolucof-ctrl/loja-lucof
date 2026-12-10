@@ -244,8 +244,12 @@ async function addressData(value: Dict) {
 }
 async function orderView(row: Order) {
   const { address_json, ...rest } = row;
-  const items = (await database().prepare('SELECT sku,title,quantity,unit_price_cents FROM order_items WHERE order_id=?').bind(row.id).all()).results;
-  return { ...rest, address: JSON.parse(address_json), items };
+  const db = database();
+  const [itemsRes, fulRes] = await Promise.all([
+    db.prepare('SELECT sku,title,quantity,unit_price_cents FROM order_items WHERE order_id=?').bind(row.id).all(),
+    db.prepare('SELECT invoice_number,carrier,tracking_number,updated_at FROM fulfillment WHERE order_id=?').bind(row.id).first<{ invoice_number: string | null; carrier: string | null; tracking_number: string | null; updated_at: number | null }>(),
+  ]);
+  return { ...rest, address: JSON.parse(address_json), items: itemsRes.results, fulfillment: fulRes || null };
 }
 function whatsappAlertConfigured() {
   return !!secret('LUCOF_WHATSAPP_TOKEN') && /^\d+$/.test(secret('LUCOF_WHATSAPP_PHONE_ID')) && !!validWhatsapp(secret('LUCOF_ALERT_WHATSAPP')) && /^[a-z0-9_]+$/.test(secret('LUCOF_WHATSAPP_TEMPLATE')) && /^v\d+\.\d+$/.test(secret('LUCOF_WHATSAPP_API_VERSION'));
@@ -451,6 +455,11 @@ async function handle(req: Request, parts: string[]) {
     const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status='pago' ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
     return json(200, { orders:await Promise.all(rows.results.map(orderView)) });
   }
+  if (method === 'GET' && path === '/orders') {
+    const u = await session(req); if (!u) return error(401, 'Entre na sua conta.');
+    const rows = await db.prepare('SELECT * FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(u.id).all<Order>();
+    return json(200, { orders: await Promise.all(rows.results.map(orderView)) });
+  }
   if (method === 'GET' && path.startsWith('/orders/')) { const u = await session(req); if (!u) return error(401, 'Entre na sua conta.'); let row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(parts[1]).first<Order>(); if (!row || (row.user_id !== u.id && u.role !== 'administrador')) return error(404, 'Pedido não encontrado.'); if (row.mp_order_id && row.status !== 'pago') { try { await syncOrder(row.mp_order_id, row.id); row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(row.id).first<Order>(); } catch {} } return json(200, { order: await orderView(row!) }); }
   if (method === 'GET' && path === '/revendedor/area') { const u = await session(req); return u?.approval_status === 'aprovado' && ['revendedor','revendedor_base','revendedor_premium','administrador'].includes(u.role) ? json(200, { message: 'Área de revendedores da Lucof.', category:u.role }) : error(403, 'Acesso restrito a revendedores.'); }
   if (method === 'POST' && path === '/webhooks/mercadopago') return paymentWebhook(req);
@@ -624,13 +633,40 @@ async function handle(req: Request, parts: string[]) {
     await db.prepare('UPDATE users SET whatsapp=? WHERE id=?').bind(whatsapp,u!.id).run();
     return json(200,{whatsapp});
   }
+  if (method === 'PATCH' && path === '/me/password') {
+    const u = await session(req); if (!requireCsrf(req,u)) return error(403,'Sessão inválida.');
+    const b = await body(req), currentPassword = b.current_password, newPassword = b.new_password;
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+      return error(400, 'A nova senha deve ter de 8 a 128 caracteres.');
+    }
+    const row = await db.prepare('SELECT password_hash FROM users WHERE id=?').bind(u!.id).first<{ password_hash: string }>();
+    if (!row || !(await verifyPassword(currentPassword, row.password_hash))) return error(401, 'Senha atual incorreta.');
+    await db.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(await passwordHash(newPassword), u!.id).run();
+    const currentHash = await sha256(getCookie(req));
+    await db.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash!=?').bind(u!.id, currentHash).run();
+    return json(200, { ok: true, message: 'Senha atualizada com sucesso.' });
+  }
+  if (method === 'POST' && path === '/admin/users/reset-password') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const b = await body(req), userId = Number(b.user_id);
+    if (!Number.isSafeInteger(userId) || userId < 1) return error(400, 'Usuário inválido.');
+    if (userId === u!.id) return error(409, 'Use "Alterar minha senha" na sua conta para trocar sua própria senha.');
+    const target = await db.prepare('SELECT id,name,email FROM users WHERE id=?').bind(userId).first<{ id: number; name: string; email: string }>();
+    if (!target) return error(404, 'Usuário não encontrado.');
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const bytes = random(10);
+    const temporaryPassword = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join('');
+    await db.prepare('UPDATE users SET password_hash=? WHERE id=?').bind(await passwordHash(temporaryPassword), userId).run();
+    await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(userId).run();
+    return json(200, { ok: true, temporary_password: temporaryPassword, email: target.email });
+  }
   if (method === 'POST' && path === '/register') {
     const b = await body(req), name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), password = b.password, whatsapp = validWhatsapp(b.whatsapp);
     const accountType = String(b.account_type || 'cliente');
-    if (!['cliente','revendedor','administrador'].includes(accountType)) return error(400, 'Tipo de cadastro inválido.');
+    if (!['cliente','revendedor'].includes(accountType)) return error(400, 'Tipo de cadastro inválido.');
     if (name.length < 2 || name.length > 100 || !validEmail(email)) return error(400, 'Nome ou e-mail inválido.');
     if (!whatsapp) return error(400, 'Informe um WhatsApp brasileiro válido com DDD.');
-    if (typeof password !== 'string' || password.length < 12 || password.length > 128) return error(400, 'A senha deve ter de 12 a 128 caracteres.');
+    if (typeof password !== 'string' || password.length < 8 || password.length > 128) return error(400, 'A senha deve ter de 8 a 128 caracteres.');
     const requestedRole = accountType === 'cliente' ? null : accountType;
     const approvalStatus = requestedRole ? 'pendente' : 'aprovado';
     try { const result = await db.prepare('INSERT INTO users(name,email,whatsapp,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(name, email, whatsapp, await passwordHash(password), 'cliente', requestedRole, approvalStatus, now()).run(); return createSession({ id: Number(result.meta.last_row_id), name, email, whatsapp, role: 'cliente', requested_role:requestedRole, approval_status:approvalStatus, csrf: '' }, req, 201); }

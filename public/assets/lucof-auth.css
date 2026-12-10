@@ -2,3 +2,21 @@
 .auth-field[hidden],#password-hint[hidden]{display:none!important}
 .auth-field select{display:block;width:100%;border:1px solid #cfcfcf;border-radius:5px;padding:12px;margin-top:7px;background:#fff;color:#1f1f1f}.account-pending{padding:14px 16px;border-radius:8px;background:#fff5de;border:1px solid #f2d89b;line-height:1.5}
 .lucof-role-panel{max-width:1200px;margin:20px auto;padding:15px 22px;border-left:4px solid #e52308;background:#fff4f0;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600}.lucof-role-panel a{color:#a3200c;text-decoration:underline;white-space:nowrap}@media(max-width:600px){.lucof-role-panel{display:block}.lucof-role-panel a{display:block;margin-top:8px}}
+.forgot-box,.password-box{margin-top:16px;padding:12px 14px;border:1px solid #eadac0;border-radius:8px;background:#fffaf2}
+.forgot-box summary,.password-box summary{cursor:pointer;font-weight:700;color:#8a5400}
+.forgot-box p{margin:10px 0 8px;font-size:13px;line-height:1.45;color:#4f4539}
+.forgot-wa{display:inline-block;font-weight:800;color:#0a6d38;text-decoration:underline}
+.my-orders-list{display:grid;gap:14px}
+.my-order-card{padding:16px 18px;border:1px solid #e9e0d2;border-radius:12px;background:#fffdf9}
+.my-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.my-order-head small{display:block;color:#736a5e;font-size:12px;margin-top:2px}
+.order-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff2d6;color:#8c5400}
+.order-pill.is-pago{background:#e7f7ee;color:#0a6d38}
+.order-pill.is-recusado,.order-pill.is-cancelado,.order-pill.is-erro_pagamento{background:#fdecec;color:#9d2424}
+.my-order-items{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.5;color:#3d352b}
+.my-order-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #f0e8db}
+.my-order-foot a,.inline-link{color:#9a5800;font-weight:800;text-decoration:underline}
+.order-tracking{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:8px;background:#eefaf2;border:1px solid #b8e6ca;font-size:13px;color:#0f502b}
+.order-tracking code{font-weight:800;font-size:13px}
+.copy-tracking{padding:6px 10px;border:1px solid #0a6d38;border-radius:6px;background:#fff;color:#0a6d38;font-size:12px;font-weight:800;cursor:pointer}
+.order-tracking-pending{margin:10px 0 0;font-size:12px;color:#6f6558}

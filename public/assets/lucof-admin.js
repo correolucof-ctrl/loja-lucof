@@ -44,7 +44,7 @@
     const rows = items.map(item => {
       const active = item.approval_status === 'aprovado';
       const role = active ? `<select data-role="${item.id}" aria-label="Categoria de ${esc(item.name)}">${Object.entries(labels).filter(([key])=>key!=='revendedor').map(([key,label])=>`<option value="${key}" ${item.role===key||item.role==='revendedor'&&key==='revendedor_base'?'selected':''}>${label}</option>`).join('')}</select>` : item.approval_status==='pendente' ? esc(types[item.requested_role]||'Solicitação') : esc(labels[item.role]||item.role);
-      const actions = active ? `<button data-save="${item.id}">Salvar categoria</button><button class="admin-remove" data-remove="${item.id}" ${item.id===currentId?'disabled title="Você não pode remover sua própria conta"':''}>Remover usuário</button>` : item.approval_status==='removido' ? `<button class="admin-restore" data-restore="${item.id}">Restaurar</button>` : item.approval_status==='pendente' ? '<button data-open="requests">Analisar</button>' : item.approval_status==='recusado' ? `<button class="admin-remove" data-remove="${item.id}">Remover usuário</button>` : '—';
+      const actions = active ? `<button data-save="${item.id}">Salvar categoria</button><button data-reset-pw="${item.id}" ${item.id===currentId?'disabled title="Use Alterar minha senha na sua conta"':''}>Nova senha</button><button class="admin-remove" data-remove="${item.id}" ${item.id===currentId?'disabled title="Você não pode remover sua própria conta"':''}>Remover usuário</button>` : item.approval_status==='removido' ? `<button class="admin-restore" data-restore="${item.id}">Restaurar</button>` : item.approval_status==='pendente' ? '<button data-open="requests">Analisar</button>' : item.approval_status==='recusado' ? `<button class="admin-remove" data-remove="${item.id}">Remover usuário</button>` : '—';
       return `<tr><td><strong>${esc(item.name)}</strong><small>${esc(item.email)}</small></td><td><span class="admin-status ${esc(item.approval_status)}">${status[item.approval_status]||esc(item.approval_status)}</span></td><td>${role}</td><td class="admin-user-actions">${actions}</td></tr>`;
     }).join('');
     box.innerHTML = section('Usuários e categorias',`${items.filter(item=>item.approval_status!=='removido').length} cadastros · ${items.filter(item=>item.approval_status==='removido').length} removidos`) + `<div class="table-wrap"><table class="users-table admin-users-table"><thead><tr><th>Usuário</th><th>Situação</th><th>Categoria</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div><p class="admin-feedback" id="admin-feedback" role="status"></p>`;
@@ -53,6 +53,16 @@
       button.disabled=true;const id=Number(button.dataset.save),role=box.querySelector(`select[data-role="${id}"]`).value;
       try {await api('/api/admin/users/role','PATCH',{user_id:id,role});box.querySelector('#admin-feedback').textContent='Categoria atualizada. A sessão anterior do usuário foi encerrada.';button.disabled=false;}
       catch(error) {box.querySelector('#admin-feedback').textContent=error.message;button.disabled=false;}
+    });
+    box.querySelectorAll('[data-reset-pw]').forEach(button=>button.onclick=async()=>{
+      const id=Number(button.dataset.resetPw),item=items.find(user=>user.id===id);
+      if(!confirm(`Gerar uma nova senha temporária para ${item.name} (${item.email})? A sessão atual do usuário será encerrada.`))return;
+      button.disabled=true;
+      try {
+        const result=await api('/api/admin/users/reset-password','POST',{user_id:id});
+        box.querySelector('#admin-feedback').textContent=`Nova senha temporária para ${result.email}: ${result.temporary_password} (copie e envie com segurança ao cliente; peça para trocar em Minha conta).`;
+      }catch(error){box.querySelector('#admin-feedback').textContent=error.message;}
+      finally{button.disabled=false;}
     });
     box.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{
       const id=Number(button.dataset.remove),item=items.find(user=>user.id===id);

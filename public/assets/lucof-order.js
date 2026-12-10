@@ -23,13 +23,36 @@
       const result = await response.json();
       if (!response.ok) throw Error(result.error || 'Não foi possível consultar o pedido.');
       const order = result.order;
+      if (order.status === 'pago') {
+        try { localStorage.removeItem('lucof-preview-cart-v1'); } catch {}
+      }
       box.replaceChildren();
-      const title = document.createElement('p'); title.textContent = `Pedido ${order.id}`;
+      const title = document.createElement('p'); title.innerHTML = `<strong>Pedido #${order.id.slice(0, 10)}</strong>`;
       const status = document.createElement('p'); status.textContent = labels[order.status] || 'Aguardando atualização do pedido.';
       status.setAttribute('role', 'status');
-      const total = document.createElement('p'); total.textContent = `Valor: ${money(order.total_cents)}`;
+      const total = document.createElement('p'); total.textContent = `Valor total: ${money(order.total_cents)} (Frete grátis)`;
+      box.append(title, status, total);
+      if (Array.isArray(order.items) && order.items.length) {
+        const list = document.createElement('ul');
+        list.className = 'order-items';
+        for (const item of order.items) {
+          const li = document.createElement('li');
+          li.textContent = `${item.quantity} × ${item.title} — ${money(item.unit_price_cents * item.quantity)}`;
+          list.append(li);
+        }
+        box.append(list);
+      }
+      if (order.fulfillment?.tracking_number) {
+        const track = document.createElement('p');
+        track.innerHTML = `<strong>Rastreio:</strong> ${order.fulfillment.carrier ? `${order.fulfillment.carrier} · ` : ''}${order.fulfillment.tracking_number}`;
+        box.append(track);
+      }
+      const actions = document.createElement('p');
+      const accountLink = document.createElement('a'); accountLink.href = '../conta/index.html'; accountLink.textContent = 'Ver meus pedidos';
+      const sep = document.createTextNode(' · ');
       const link = document.createElement('a'); link.href = '../catalogo/index.html'; link.textContent = 'Voltar ao catálogo';
-      box.append(title, status, total, link);
+      actions.append(accountLink, sep, link);
+      box.append(actions);
       if (['recusado', 'cancelado', 'erro_pagamento'].includes(order.status)) {
         const retry = document.createElement('p');
         const cart = document.createElement('a'); cart.href = '../cart/index.html'; cart.textContent = 'Voltar ao carrinho para tentar novamente';

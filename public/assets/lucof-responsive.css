@@ -5,17 +5,15 @@ img,video{max-width:100%}
 .kit-card-content .kit-price{width:100%;min-width:0}
 
 /* Keep enough room for prices, labels and product names at each width. */
-@media(max-width:1050px){
+@media(max-width:900px){
   .home-featured #featured .product-card,
-  #kits .kit-card{flex-basis:calc((100% - 32px)/3)}
+  #kits .kit-card{flex-basis:calc((100% - 18px)/2)}
 }
-@media(max-width:780px){
+@media(max-width:600px){
   .home-featured #featured .product-card,
-  #kits .kit-card{flex-basis:calc((100% - 16px)/2)}
+  #kits .kit-card{flex-basis:84%}
 }
 @media(max-width:399px){
-  .home-featured #featured .product-card,
-  #kits .kit-card{flex-basis:100%}
   .product-grid,.grid{grid-template-columns:minmax(0,1fr)}
 }
 .product-copy .black-card-price-label,

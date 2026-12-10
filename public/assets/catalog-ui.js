@@ -72,6 +72,24 @@
     const products = [...regularProducts, ...kits];
     const view = document.body.dataset.view;
     if (view === 'home') {
+      const bySlug = new Map(products.map(p => [p.slug, p]));
+      const lookupTier = spec => {
+        const [slug, qtyStr] = String(spec || '').split(':');
+        const prod = bySlug.get(slug);
+        return prod?.tiers?.find(t => t.quantity === Number(qtyStr || 1));
+      };
+      document.querySelectorAll('[data-live-tier]').forEach(el => {
+        const t = lookupTier(el.dataset.liveTier);
+        if (t) el.textContent = money(t.total_cents);
+      });
+      document.querySelectorAll('[data-live-orig]').forEach(el => {
+        const t = lookupTier(el.dataset.liveOrig);
+        if (t) el.textContent = money(t.original_total_cents);
+      });
+      document.querySelectorAll('[data-live-save]').forEach(el => {
+        const t = lookupTier(el.dataset.liveSave);
+        if (t && t.original_total_cents > t.total_cents) el.textContent = `Economize ${money(t.original_total_cents - t.total_cents)}`;
+      });
       const featuredSlugs = ['creatina-300g', '5-magnesios', 'melatonina-triptofano', 'omega-3', 'cabelo-unha-pele', 'thermo-power', 'colageno-tipo-2', 'vitamina-d3'];
       const featured = featuredSlugs.map(slug => products.find(p => p.slug === slug)).filter(Boolean);
       document.querySelector('#featured').innerHTML = featured.map(p => card(p, true)).join('');

@@ -45,3 +45,105 @@
 .line-carousel .home-discovery .eyebrow{color:#a66509}
 .line-carousel .home-discovery p{color:#675e51}
 .line-carousel .line-navigation>button{background:#fffaf2;color:#66400d}
+
+/* Banners dinâmicos sincronizados com o catálogo */
+.hero-carousel-dynamic{background:#faf4ea;border-bottom:4px solid #ee9200}
+.hero-carousel-dynamic .hero-slides{position:relative}
+.hero-carousel-dynamic .hero-slide{height:450px;min-height:450px;padding:28px 0 24px;overflow:hidden}
+.hero-carousel-dynamic .hero-slide::after{content:none}
+.hero-dyn-cream{background:radial-gradient(circle at 74% 50%,#fff9ee 0%,#f7eedf 56%,#f4e8d5 100%);color:#211b14}
+.hero-dyn-dark{background:radial-gradient(circle at 75% 48%,#4a3216 0%,#261e16 48%,#181410 100%);color:#fffaf1}
+.hero-dyn-inner{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:32px;height:100%;min-height:0;padding-inline:76px}
+.hero-dyn-tiers-layout{grid-template-columns:minmax(0,1fr) minmax(220px,.68fr) minmax(250px,.78fr);gap:24px}
+.hero-dyn-copy{display:grid;gap:14px;align-content:center;max-width:560px}
+.hero-dyn-pill{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:7px 14px;border-radius:999px;background:#ee9200;color:#1d160d;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.hero-dyn-copy h1,.hero-dyn-copy h2{margin:0;font-size:clamp(32px,4.1vw,52px);line-height:1.05;letter-spacing:-.03em}
+.hero-dyn-copy p{margin:0;font-size:16px;line-height:1.55;opacity:.88;max-width:46ch}
+.hero-dyn-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.hero-dyn-btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:10px;background:#ee9200;color:#1d160d;font-size:14px;font-weight:900;text-decoration:none;box-shadow:0 6px 18px #c474002b;transition:transform .16s ease,background .16s ease}
+.hero-dyn-btn:hover{background:#f7a11a;transform:translateY(-1px)}
+.hero-dyn-ghost{display:inline-flex;align-items:center;padding:12px 18px;border:1px solid #ee920080;border-radius:10px;color:#ffca73;font-size:13px;font-weight:800;text-decoration:none}
+.hero-dyn-ghost:hover{background:#ee92001f}
+.hero-dyn-perk{font-size:13px;font-weight:700;color:#755221}
+.hero-dyn-dark .hero-dyn-perk{color:#f5d5a0}
+.hero-dyn-visual{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px}
+.hero-dyn-ring{position:absolute;width:min(320px,82%);aspect-ratio:1;border-radius:50%;border:1.5px solid #ee920055;background:radial-gradient(circle,#ee92001c 0%,transparent 70%);pointer-events:none}
+.hero-dyn-trio{gap:0}
+.hero-dyn-trio img{position:relative;z-index:1;object-fit:contain;filter:drop-shadow(0 18px 20px #1e14062e)}
+.hero-dyn-trio .hero-bottle-center{height:270px;z-index:2;margin-inline:-18px}
+.hero-dyn-trio .hero-bottle-side{height:220px}
+.hero-dyn-chips{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:8px;white-space:nowrap}
+.hero-dyn-chips span{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7cfa3;color:#3d2b12;font-size:12px;font-weight:900;box-shadow:0 6px 16px #2a1d0818}
+.hero-dyn-chips span.is-hot{background:#0b7a3e;border-color:#0b7a3e;color:#fff}
+.hero-dyn-solo img{position:relative;z-index:1;height:285px;max-width:100%;object-fit:contain;filter:drop-shadow(0 20px 22px #1e140633)}
+.hero-dyn-offers{display:grid;gap:10px}
+.hero-offers-title{grid-column:1/-1;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#a56200}
+.hero-offer-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-radius:12px;background:#fff;border:1px solid #ebdbc0;color:#221b13;text-decoration:none;box-shadow:0 6px 16px #3523080d;transition:transform .16s ease,border-color .16s ease}
+.hero-offer-card:hover{transform:translateY(-2px);border-color:#ee9200}
+.hero-offer-card span{display:block;font-size:13px;font-weight:800}
+.hero-offer-card strong{font-size:21px;font-weight:900;color:#0a6d38;white-space:nowrap}
+.hero-offer-old{display:block;font-size:12px;color:#847a6c;text-decoration:line-through}
+.hero-offer-save{display:block;font-size:11px;font-weight:800;color:#0a6d38}
+.hero-offer-card.is-best{background:#ee9200;border-color:#ee9200;color:#1d150b}
+.hero-offer-card.is-best strong,.hero-offer-card.is-best .hero-offer-save{color:#1d150b}
+.hero-dyn-kit{flex-direction:column;gap:12px}
+.hero-kit-bottles{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;max-width:100%}
+.hero-kit-bottles img{position:relative;object-fit:contain;filter:drop-shadow(0 18px 24px #00000080)}
+.hero-kit-bottles .hero-kit-center{height:215px;z-index:2;margin-inline:-58px}
+.hero-kit-bottles .hero-kit-side{height:185px;z-index:1}
+.hero-kit-callout{position:relative;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;padding:12px 18px;border-radius:14px;background:#2b2116e6;border:1px solid #ee920080;box-shadow:0 10px 24px #0000004d}
+.hero-kit-callout span{font-size:12px;font-weight:800;color:#ffca73}
+.hero-kit-callout small{font-size:13px;color:#d8c8b0;text-decoration:line-through}
+.hero-kit-callout strong{font-size:24px;line-height:1.1;color:#fff}
+.hero-kit-callout em{font-style:normal;font-size:12px;font-weight:800;color:#7df0ae}
+.hero-carousel-dynamic .hero-arrows{position:absolute;top:50%;left:14px;right:14px;transform:translateY(-50%);justify-content:space-between;pointer-events:none;z-index:4}
+.hero-carousel-dynamic .hero-arrows button{pointer-events:auto;cursor:pointer}
+.hero-carousel-dynamic .hero-navigation{position:relative;bottom:auto;justify-content:center;padding:6px 16px 14px;background:transparent}
+.hero-carousel-dynamic .hero-dots button{background:#d7b47c;opacity:.65;cursor:pointer}
+.hero-carousel-dynamic .hero-dots button[aria-current="true"]{background:#ee9200;opacity:1}
+@media(max-width:1080px){
+  .hero-dyn-inner{padding-inline:64px;gap:22px}
+  .hero-dyn-tiers-layout{grid-template-columns:1fr 1fr}
+  .hero-dyn-tiers-layout .hero-dyn-offers{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  .hero-carousel-dynamic .hero-slide{height:630px;min-height:630px;padding:24px 0 56px}
+  .hero-dyn-inner,.hero-dyn-tiers-layout{grid-template-columns:1fr;align-content:center;height:100%;min-height:0;padding-inline:24px;gap:16px;text-align:left}
+  .hero-dyn-copy{max-width:100%;gap:10px}
+  .hero-dyn-copy h1,.hero-dyn-copy h2{font-size:clamp(28px,4.6vw,40px)}
+  .hero-dyn-visual{min-height:190px}
+  .hero-dyn-trio{padding-bottom:42px}
+  .hero-dyn-trio .hero-bottle-center{height:195px;margin-inline:-24px}
+  .hero-dyn-trio .hero-bottle-side{height:160px}
+  .hero-dyn-solo img{height:190px}
+  .hero-kit-bottles .hero-kit-center{height:175px;margin-inline:-44px}
+  .hero-kit-bottles .hero-kit-side{height:148px}
+  .hero-dyn-tiers-layout .hero-dyn-offers{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero-carousel-dynamic .hero-arrows{top:auto;bottom:10px;transform:none;left:24px;right:24px}
+  .hero-carousel-dynamic .hero-arrows button{width:36px;height:36px;font-size:18px}
+}
+@media(max-width:600px){
+  .hero-carousel-dynamic .hero-slide{height:660px;min-height:660px;padding:18px 0 52px}
+  .hero-dyn-inner,.hero-dyn-tiers-layout{padding-inline:16px;gap:12px}
+  .hero-dyn-copy{gap:8px}
+  .hero-dyn-copy h1,.hero-dyn-copy h2{font-size:26px}
+  .hero-dyn-copy p{font-size:13px;line-height:1.45}
+  .hero-dyn-btn{padding:10px 16px;font-size:13px}
+  .hero-dyn-visual{min-height:155px}
+  .hero-dyn-trio{padding-bottom:40px}
+  .hero-dyn-trio .hero-bottle-center{height:155px;margin-inline:-26px}
+  .hero-dyn-trio .hero-bottle-side{height:128px}
+  .hero-dyn-solo{min-height:145px}
+  .hero-dyn-solo img{height:145px}
+  .hero-kit-bottles .hero-kit-center{height:148px;margin-inline:-38px}
+  .hero-kit-bottles .hero-kit-side{height:125px}
+  .hero-kit-callout{padding:10px 14px;gap:8px}
+  .hero-kit-callout strong{font-size:20px}
+  .hero-dyn-offers{gap:7px}
+  .hero-offer-card{padding:9px 12px}
+  .hero-offer-card strong{font-size:18px}
+  .hero-dyn-tiers-layout .hero-dyn-offers{grid-template-columns:1fr}
+  .hero-carousel-dynamic .hero-arrows{left:16px;right:16px;bottom:8px}
+  .hero-carousel-dynamic .hero-arrows button{width:34px;height:34px;font-size:16px}
+  .lucof-footer-bottom{padding-bottom:76px}
+}
