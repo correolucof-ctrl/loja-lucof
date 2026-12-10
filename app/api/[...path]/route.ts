@@ -291,17 +291,28 @@ async function deliverTelegramNotification(id: number) {
   if (!claimed.meta.changes) return;
   const row = await db.prepare('SELECT * FROM telegram_notifications WHERE id=?').bind(id).first<TelegramNotification>();
   if (!row) return;
-  const details = JSON.parse(row.details_json) as {customer_name:string;customer_whatsapp:string;items:Array<{title:string;quantity:number}>;total_cents:number;payment_method?:string};
-  const label = ({pedido_iniciado:'Pedido iniciado — pagamento pendente',pagamento_aprovado:'Pagamento aprovado',pagamento_recusado:'Pagamento recusado',pedido_cancelado:'Pedido cancelado',pagamento_reembolsado:'Pagamento reembolsado',falha_checkout:'Falha ao iniciar o pagamento',pagamento_indisponivel:'Pagamento indisponível'} as Record<string,string>)[row.event] || row.event;
-  const amount = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(details.total_cents/100);
-  const lines = details.items.map(item => `${item.quantity} × ${item.title}`).join('\n');
-  const message = [`Lucof | ${label}`,`Pedido: ${row.order_id}`,`Cliente: ${details.customer_name}`,`WhatsApp: ${details.customer_whatsapp || 'não cadastrado'}`,`Produtos:\n${lines}`,`Total: ${amount}`,details.payment_method ? `Pagamento: ${details.payment_method}` : ''].filter(Boolean).join('\n').slice(0,3500);
+  const details = JSON.parse(row.details_json) as {customer_name:string;customer_whatsapp:string;items:Array<{title:string;quantity:number}>;total_cents:number;payment_method?:string;custom_message?:string};
+  const label = ({pedido_iniciado:'Pedido iniciado — pagamento pendente',pagamento_aprovado:'Pagamento aprovado',pagamento_recusado:'Pagamento recusado',pedido_cancelado:'Pedido cancelado',pagamento_reembolsado:'Pagamento reembolsado',falha_checkout:'Falha ao iniciar o pagamento',pagamento_indisponivel:'Pagamento indisponível',novo_usuario:'Novo cadastro na loja',nova_avaliacao:'Nova avaliação aguardando aprovação'} as Record<string,string>)[row.event] || row.event;
+  const amount = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format((details.total_cents||0)/100);
+  const lines = (details.items||[]).map(item => `${item.quantity} × ${item.title}`).join('\n');
+  const message = details.custom_message
+    ? String(details.custom_message).slice(0,3500)
+    : [`Lucof | ${label}`,`Pedido: ${row.order_id}`,`Cliente: ${details.customer_name}`,`WhatsApp: ${details.customer_whatsapp || 'não cadastrado'}`,`Produtos:\n${lines}`,`Total: ${amount}`,details.payment_method ? `Pagamento: ${details.payment_method}` : ''].filter(Boolean).join('\n').slice(0,3500);
   let accepted = false;
   try {
     const response = await fetch(`https://api.telegram.org/bot${credentials.botToken}/sendMessage`, {method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:credentials.chatId,text:message})});
     if (response.ok) accepted = (await response.json() as {ok?:boolean}).ok === true;
   } catch { /* A notificação não pode interromper o checkout. */ }
   await db.prepare('UPDATE telegram_notifications SET delivery_status=?,sent_at=? WHERE id=?').bind(accepted?'accepted':'failed',accepted?now():null,id).run();
+}
+async function recordTelegramEvent(refId:string, event:string, customerName:string, customerWhatsapp:string, customMessage:string) {
+  try {
+    const db = database();
+    const details = { customer_name: customerName, customer_whatsapp: customerWhatsapp || '', items: [], total_cents: 0, custom_message: customMessage };
+    await db.prepare('INSERT OR IGNORE INTO telegram_notifications(order_id,event,details_json,created_at) VALUES(?,?,?,?)').bind(refId, event, JSON.stringify(details), now()).run();
+    const row = await db.prepare('SELECT id FROM telegram_notifications WHERE order_id=? AND event=?').bind(refId, event).first<{id:number}>();
+    if (row) await deliverTelegramNotification(row.id);
+  } catch { /* Notificação não pode interromper a ação do usuário. */ }
 }
 async function recordTelegramNotification(userId:number, orderId:string, event:string, totalCents:number, fallbackItems?:Array<{title:string;quantity:number}>, paymentMethod?:string) {
   try {
@@ -532,7 +543,16 @@ async function handle(req: Request, parts: string[]) {
       }
     }
     const mediaJson = uploaded.length ? JSON.stringify(uploaded) : null;
-    await db.prepare('INSERT INTO customer_reviews(user_id,product_slug,rating,comment,media_json,status,created_at) VALUES(?,?,?,?,?,?,?)').bind(u.id,slug,rating,comment,mediaJson,'pendente',now()).run();
+    const revInserted = await db.prepare('INSERT INTO customer_reviews(user_id,product_slug,rating,comment,media_json,status,created_at) VALUES(?,?,?,?,?,?,?)').bind(u.id,slug,rating,comment,mediaJson,'pendente',now()).run();
+    const prodTitle = reviewProducts.get(slug) || slug;
+    const mediaNote = uploaded.length ? `\nMídias anexadas: ${uploaded.length}` : '';
+    await recordTelegramEvent(
+      `review-${revInserted.meta.last_row_id}`,
+      'nova_avaliacao',
+      u.name,
+      u.whatsapp || '',
+      `Lucof | Nova avaliação aguardando aprovação\nProduto: ${prodTitle}\nNota: ${'★'.repeat(rating)} (${rating}/5)\nCliente: ${u.name} (${u.email})\nComentário: "${comment.slice(0, 400)}"${mediaNote}`
+    );
     return json(201, { message:'Avaliação recebida. Ela ficará visível após análise da equipe.' });
   }
   if (method === 'PATCH' && path === '/admin/reviews') {
@@ -669,7 +689,19 @@ async function handle(req: Request, parts: string[]) {
     if (typeof password !== 'string' || password.length < 8 || password.length > 128) return error(400, 'A senha deve ter de 8 a 128 caracteres.');
     const requestedRole = accountType === 'cliente' ? null : accountType;
     const approvalStatus = requestedRole ? 'pendente' : 'aprovado';
-    try { const result = await db.prepare('INSERT INTO users(name,email,whatsapp,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(name, email, whatsapp, await passwordHash(password), 'cliente', requestedRole, approvalStatus, now()).run(); return createSession({ id: Number(result.meta.last_row_id), name, email, whatsapp, role: 'cliente', requested_role:requestedRole, approval_status:approvalStatus, csrf: '' }, req, 201); }
+    try {
+      const result = await db.prepare('INSERT INTO users(name,email,whatsapp,password_hash,role,requested_role,approval_status,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(name, email, whatsapp, await passwordHash(password), 'cliente', requestedRole, approvalStatus, now()).run();
+      const newId = Number(result.meta.last_row_id);
+      const tipoLabel = requestedRole === 'revendedor' ? 'Revendedor (aguardando aprovação)' : 'Cliente';
+      await recordTelegramEvent(
+        `user-${newId}`,
+        'novo_usuario',
+        name,
+        whatsapp,
+        `Lucof | Novo cadastro na loja\nNome: ${name}\nE-mail: ${email}\nWhatsApp: ${whatsapp}\nTipo: ${tipoLabel}`
+      );
+      return createSession({ id: newId, name, email, whatsapp, role: 'cliente', requested_role:requestedRole, approval_status:approvalStatus, csrf: '' }, req, 201);
+    }
     catch { return error(409, 'Este e-mail já possui cadastro.'); }
   }
   if (method === 'POST' && path === '/login') {
