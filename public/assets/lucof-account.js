@@ -51,6 +51,41 @@
       host.innerHTML = '<p class="muted">Não foi possível carregar seus pedidos agora.</p>';
     }
   }
+  async function loadMyAddresses() {
+    const host = app.querySelector('#my-addresses');
+    if (!host) return;
+    if (current.approval_status !== 'aprovado') {
+      host.innerHTML = '<p class="muted">O cadastro de endereços será liberado após a aprovação da conta.</p>';
+      return;
+    }
+    try {
+      const { addresses } = await request('/api/addresses');
+      const listHtml = addresses?.length
+        ? `<div class="my-addresses-list">${addresses.map(a => `<article class="my-address-card"><div><strong>${esc(a.recipient)}</strong><p>${esc(a.street)}, ${esc(a.number)}${a.complement ? `, ${esc(a.complement)}` : ''}</p><p>${esc(a.neighborhood)} — ${esc(a.city)}/${esc(a.state)} · CEP ${esc(a.cep)}</p></div><button type="button" class="remove-address" data-del-address="${Number(a.id)}">Remover</button></article>`).join('')}</div>`
+        : '<p class="muted">Nenhum endereço cadastrado ainda.</p>';
+      host.innerHTML = `${listHtml}<details class="address-box"><summary>Cadastrar novo endereço</summary><form id="account-address-form" class="account-address-grid"><label class="auth-field">Destinatário<input name="recipient" required maxlength="100" autocomplete="name"></label><label class="auth-field">CEP<input name="cep" required inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" placeholder="74000000" autocomplete="postal-code"></label><label class="auth-field">Rua<input name="street" required maxlength="100" autocomplete="address-line1"></label><label class="auth-field">Número<input name="number" required maxlength="20"></label><label class="auth-field">Complemento<input name="complement" maxlength="100" autocomplete="address-line2"></label><label class="auth-field">Bairro<input name="neighborhood" required maxlength="100"></label><label class="auth-field">Cidade<input name="city" required maxlength="100" autocomplete="address-level2"></label><label class="auth-field">UF<input name="state" required maxlength="2" minlength="2" placeholder="GO" autocomplete="address-level1"></label><button class="primary" type="submit">Salvar endereço</button><p id="account-address-message" role="status"></p></form></details>`;
+      host.querySelectorAll('[data-del-address]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!confirm('Remover este endereço cadastrado?')) return;
+        btn.disabled = true;
+        try { await request(`/api/addresses/${Number(btn.dataset.delAddress)}`, 'DELETE'); await loadMyAddresses(); }
+        catch (err) { alert(err.message); btn.disabled = false; }
+      }));
+      host.querySelector('#account-address-form')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget, btn = form.querySelector('button'), msg = form.querySelector('#account-address-message');
+        btn.disabled = true; msg.textContent = 'Salvando...';
+        try {
+          await request('/api/addresses', 'POST', Object.fromEntries(new FormData(form)));
+          await loadMyAddresses();
+        } catch (err) {
+          msg.textContent = err.message;
+          btn.disabled = false;
+        }
+      });
+    } catch {
+      host.innerHTML = '<p class="muted">Não foi possível carregar seus endereços agora.</p>';
+    }
+  }
   function render() {
     if (!current) return renderAuth();
     document.documentElement.dataset.lucofRole = current.role;
@@ -61,11 +96,12 @@
     else if (current.role === 'revendedor' || current.role === 'revendedor_base') feature = '<p>Seu acesso de Revendedor Base está ativo.</p>';
     else if (current.role === 'revendedor_premium') feature = '<p>Seu acesso de Revendedor Premium está ativo.</p>';
     else if (current.role === 'administrador') feature = '<p>Gerencie solicitações, categorias, pedidos, avaliações e expedição.</p><p><a class="primary" href="../admin/index.html">Abrir painel do administrador</a></p>';
-    app.innerHTML = `<span class="role-badge">${current.approval_status === 'pendente' ? 'Aguardando aprovação' : current.approval_status === 'recusado' ? 'Solicitação recusada' : label}</span><section class="account-panel"><h2>Olá, ${esc(current.name)}</h2><p>E-mail: ${esc(current.email)}</p><form id="whatsapp-form"><label class="auth-field">WhatsApp (DDD + número)<input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="20" placeholder="11999999999" value="${esc(current.whatsapp || '')}"></label><button class="primary" type="submit">Salvar WhatsApp</button><p id="whatsapp-message" role="status"></p></form>${feature}<details class="password-box"><summary>Alterar minha senha</summary><form id="password-form"><label class="auth-field">Senha atual<input name="current_password" type="password" autocomplete="current-password" required maxlength="128"></label><label class="auth-field">Nova senha (mínimo 8 caracteres)<input name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><button class="primary" type="submit">Atualizar senha</button><p id="password-message" role="status"></p></form></details><div class="account-actions"><a href="../catalogo/index.html">Ver produtos</a><a href="../cart/index.html">Meu carrinho</a><button id="logout">Sair da conta</button></div></section><section class="account-panel"><h2>Meus pedidos</h2><div id="my-orders"><p class="muted">Carregando seus pedidos...</p></div></section>`;
+    app.innerHTML = `<span class="role-badge">${current.approval_status === 'pendente' ? 'Aguardando aprovação' : current.approval_status === 'recusado' ? 'Solicitação recusada' : label}</span><section class="account-panel"><h2>Olá, ${esc(current.name)}</h2><p>E-mail: ${esc(current.email)}</p><form id="whatsapp-form"><label class="auth-field">WhatsApp (DDD + número)<input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="20" placeholder="11999999999" value="${esc(current.whatsapp || '')}"></label><button class="primary" type="submit">Salvar WhatsApp</button><p id="whatsapp-message" role="status"></p></form>${feature}<details class="password-box"><summary>Alterar minha senha</summary><form id="password-form"><label class="auth-field">Senha atual<input name="current_password" type="password" autocomplete="current-password" required maxlength="128"></label><label class="auth-field">Nova senha (mínimo 8 caracteres)<input name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label><button class="primary" type="submit">Atualizar senha</button><p id="password-message" role="status"></p></form></details><div class="account-actions"><a href="../catalogo/index.html">Ver produtos</a><a href="../cart/index.html">Meu carrinho</a><button id="logout">Sair da conta</button></div></section><section class="account-panel"><h2>Meus pedidos</h2><div id="my-orders"><p class="muted">Carregando seus pedidos...</p></div></section><section class="account-panel"><h2>Meus endereços</h2><div id="my-addresses"><p class="muted">Carregando seus endereços...</p></div></section>`;
     app.querySelector('#whatsapp-form').onsubmit = async event => {event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;try{const result=await request('/api/me/whatsapp','PATCH',{whatsapp:form.elements.namedItem('whatsapp').value});current.whatsapp=result.whatsapp;form.querySelector('#whatsapp-message').textContent='WhatsApp salvo.';}catch(error){form.querySelector('#whatsapp-message').textContent=error.message;}finally{button.disabled=false;}};
     app.querySelector('#password-form').onsubmit = async event => {event.preventDefault();const form=event.currentTarget,button=form.querySelector('button'),msg=form.querySelector('#password-message');button.disabled=true;msg.textContent='Atualizando...';try{const result=await request('/api/me/password','PATCH',Object.fromEntries(new FormData(form)));form.reset();msg.textContent=result.message||'Senha atualizada.';}catch(error){msg.textContent=error.message;}finally{button.disabled=false;}};
     app.querySelector('#logout').onclick = async () => {try {await request('/api/logout','POST');current=null;csrf=null;render();}catch(e){alert(e.message)}};
     loadMyOrders();
+    loadMyAddresses();
   }
   function renderAuth() {
     const forgotUrl = 'https://wa.me/5511976273100?text=' + encodeURIComponent('Olá! Esqueci minha senha na loja Lucof e preciso redefinir o acesso da minha conta.');

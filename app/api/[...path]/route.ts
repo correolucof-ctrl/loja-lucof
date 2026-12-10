@@ -774,6 +774,14 @@ async function handle(req: Request, parts: string[]) {
     const result = await db.prepare('INSERT INTO addresses(user_id,recipient,cep,street,number,complement,neighborhood,city,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(u.id, a.recipient, a.cep, a.street, a.number, a.complement, a.neighborhood, a.city, a.state, now()).run();
     return json(201, { id: result.meta.last_row_id, address: a });
   }
+  if (method === 'DELETE' && parts[0] === 'addresses' && parts[1] && parts.length === 2) {
+    const u = await session(req); if (!u) return error(401, 'Entre na sua conta.', { login_required: true }); if (!requireCsrf(req, u)) return error(403, 'Sessão inválida.');
+    const addressId = Number(parts[1]);
+    if (!Number.isSafeInteger(addressId) || addressId < 1) return error(400, 'Endereço inválido.');
+    const result = await db.prepare('DELETE FROM addresses WHERE id=? AND user_id=?').bind(addressId, u.id).run();
+    if (!result.meta.changes) return error(404, 'Endereço não encontrado.');
+    return json(200, { ok: true });
+  }
   if (method === 'POST' && path === '/checkout') {
     const u = await session(req); if (!u) return error(401, 'Entre na sua conta para finalizar a compra.', { login_required: true }); if (!requireCsrf(req, u)) return error(403, 'Sessão inválida.');
     if (u.approval_status !== 'aprovado') return error(403, 'Seu cadastro aguarda análise do administrador.');
@@ -819,4 +827,4 @@ async function route(req: Request, context: Context) {
   try { return await handle(req, (await context.params).path); }
   catch (err) { if (err instanceof SyntaxError) return error(400, 'Dados inválidos.'); if (err instanceof Error && /Dados|endereço|JSON|extensos/.test(err.message)) return error(400, err.message); return error(500, 'Não foi possível concluir a solicitação.'); }
 }
-export { route as GET, route as POST, route as PATCH };
+export { route as GET, route as POST, route as PATCH, route as DELETE };

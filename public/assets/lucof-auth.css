@@ -20,3 +20,13 @@
 .order-tracking code{font-weight:800;font-size:13px}
 .copy-tracking{padding:6px 10px;border:1px solid #0a6d38;border-radius:6px;background:#fff;color:#0a6d38;font-size:12px;font-weight:800;cursor:pointer}
 .order-tracking-pending{margin:10px 0 0;font-size:12px;color:#6f6558}
+.my-addresses-list{display:grid;gap:12px;margin-bottom:14px}
+.my-address-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #e9e0d2;border-radius:10px;background:#fffdf9}
+.my-address-card p{margin:4px 0 0;font-size:13px;color:#4f463b;line-height:1.45}
+.remove-address{flex:none;padding:7px 11px;border:1px solid #d49a9a;border-radius:6px;background:#fff;color:#9d2424;font-size:12px;font-weight:700;cursor:pointer}
+.address-box{margin-top:12px;padding:12px 14px;border:1px solid #eadac0;border-radius:8px;background:#fffaf2}
+.address-box summary{cursor:pointer;font-weight:700;color:#8a5400}
+.account-address-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px}
+.account-address-grid .auth-field{margin:6px 0}
+.account-address-grid button,.account-address-grid #account-address-message{grid-column:1/-1;justify-self:start}
+@media(max-width:600px){.my-address-card{flex-direction:column}.account-address-grid{grid-template-columns:1fr}}
