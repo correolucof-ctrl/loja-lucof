@@ -27,44 +27,48 @@
   .hero-carousel-art .hero-arrows button{width:32px;height:32px}
 }
 
-.line-carousel{background:#f8f6f1;border-block:1px solid #e9e0d3;touch-action:pan-y}
-.line-carousel .hero-slide{height:410px;min-height:410px;display:flex;flex-direction:column;justify-content:center;background:#f8f6f1;overflow:hidden}
+/* Segundo banner editorial unificado (Explore as linhas Lucof) */
+.line-carousel{background:#fff;padding:34px 0 22px;touch-action:pan-y}
+.line-carousel-shell{max-width:1400px}
+.line-slides{border-radius:24px;overflow:hidden;box-shadow:0 16px 36px #2a1c0814;border:1px solid #eadcc6}
+.line-carousel .hero-slide{height:380px;min-height:380px;display:flex;align-items:center;overflow:hidden}
 .line-carousel .hero-slide::after{content:none}
-.line-carousel .home-discovery{color:#24201a;background:#f8f6f1}
-.line-carousel .home-discovery-inner{min-height:0;height:100%;padding-top:26px;padding-bottom:26px;align-content:center}
-.line-carousel .home-discovery .eyebrow{color:#a66509}
-.line-carousel .home-discovery p{color:#675e51}
-.line-carousel .discovery-visual{min-height:240px;gap:16px}
-.line-carousel .discovery-visual img{width:auto;height:235px}
-.line-carousel .discovery-visual img:last-child{transform:none}
-.line-carousel .line-banner-link{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%;max-width:1400px;margin:0 auto;padding:18px 24px 0}
-.line-carousel .line-banner-image{display:block;max-height:300px;width:auto;max-width:100%;height:auto;object-fit:contain;border-radius:14px}
-.line-carousel .line-banner-caption{display:flex;justify-content:center;flex:none;padding:12px 16px 14px}
-.line-carousel .line-banner-caption .btn{min-height:44px}
-.line-carousel .line-navigation{display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 12px 14px}
-.line-carousel .line-navigation>button{width:44px;height:44px;border:1px solid #f5a21a;border-radius:50%;background:#fffaf2;color:#66400d;font-size:26px;cursor:pointer}
-.line-carousel .hero-dots{display:flex;gap:0}
-.line-carousel .hero-dots button{width:44px;height:44px;padding:0;border:0;background:radial-gradient(circle,#b29b77 5px,transparent 6px);cursor:pointer}
-.line-carousel .hero-dots button[aria-current="true"]{background:radial-gradient(circle,#f5a21a 5px,transparent 6px)}
+.line-slide-dark{background:radial-gradient(circle at 76% 50%,#4f3517 0%,#261e16 50%,#171310 100%);color:#fffaf1}
+.line-slide-cream{background:radial-gradient(circle at 76% 50%,#fffbf2 0%,#f7eedf 56%,#f2e4cc 100%);color:#211b14}
+.line-slide-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:28px;width:100%;height:100%;padding:32px 48px}
+.line-slide-copy{display:grid;gap:14px;align-content:center;max-width:520px}
+.line-slide-pill{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:6px 13px;border-radius:999px;background:#ee9200;color:#1d150b;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.line-slide-copy h2{margin:0;font-size:clamp(28px,3.2vw,42px);line-height:1.08;letter-spacing:-.03em}
+.line-slide-copy p{margin:0;font-size:15px;line-height:1.55;opacity:.88;max-width:44ch}
+.line-slide-copy .hero-dyn-btn{width:max-content;margin-top:4px}
+.line-slide-visual{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:0;min-height:240px}
+.line-slide-visual img{position:relative;z-index:1;height:220px;width:auto;object-fit:contain;filter:drop-shadow(0 18px 22px #00000045)}
+.line-slide-visual img+img{margin-left:-34px}
+.line-carousel .line-navigation{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 12px 4px}
+.line-carousel .line-navigation>button{width:40px;height:40px;border:1px solid #e2c593;border-radius:50%;background:#fffaf2;color:#66400d;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.line-carousel .line-navigation>button:hover{background:#ee9200;border-color:#ee9200;color:#1d150b}
+.line-carousel .hero-dots{display:flex;gap:6px}
+.line-carousel .hero-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#d7b47c;opacity:.65;cursor:pointer}
+.line-carousel .hero-dots button[aria-current="true"]{width:26px;border-radius:9px;background:#ee9200;opacity:1}
 @media(max-width:960px){
-  .line-carousel .hero-slide{height:390px;min-height:390px}
-  .line-carousel .home-discovery h2{font-size:clamp(24px,4vw,34px);margin:10px 0}
-  .line-carousel .home-discovery p{font-size:14px;line-height:1.5}
-  .line-carousel .discovery-visual{min-height:190px}
-  .line-carousel .discovery-visual img{height:190px}
-  .line-carousel .line-banner-link{padding:14px 18px 0}
-  .line-carousel .line-banner-image{max-height:260px}
+  .line-carousel .hero-slide{height:510px;min-height:510px}
+  .line-slide-inner{grid-template-columns:1fr;align-content:center;gap:18px;padding:28px 24px}
+  .line-slide-copy{max-width:100%;gap:10px}
+  .line-slide-copy h2{font-size:clamp(26px,4.5vw,34px)}
+  .line-slide-visual{min-height:185px}
+  .line-slide-visual img{height:175px}
+  .line-slide-visual img+img{margin-left:-28px}
 }
 @media(max-width:600px){
-  .line-carousel .hero-slide{height:470px;min-height:470px}
-  .line-carousel .home-discovery-inner{grid-template-columns:1fr;gap:14px;padding-top:18px;padding-bottom:14px}
-  .line-carousel .home-discovery h2{font-size:23px;margin:8px 0}
-  .line-carousel .home-discovery p{font-size:13px;line-height:1.45}
-  .line-carousel .home-discovery .btn{margin-top:8px;padding:10px 16px;font-size:13px}
-  .line-carousel .discovery-visual{min-height:140px}
-  .line-carousel .discovery-visual img{height:135px}
-  .line-carousel .line-banner-link{padding:16px 14px 0}
-  .line-carousel .line-banner-image{max-height:280px}
+  .line-carousel{padding:24px 0 16px}
+  .line-slides{border-radius:18px}
+  .line-carousel .hero-slide{height:480px;min-height:480px}
+  .line-slide-inner{gap:14px;padding:22px 18px}
+  .line-slide-copy h2{font-size:24px}
+  .line-slide-copy p{font-size:13px;line-height:1.45}
+  .line-slide-visual{min-height:150px}
+  .line-slide-visual img{height:142px}
+  .line-slide-visual img+img{margin-left:-28px}
 }
 
 /* Banners dinâmicos sincronizados com o catálogo */
