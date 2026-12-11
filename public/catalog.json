@@ -2648,5 +2648,17 @@
         "original_price_cents": 6660
       }
     ]
+  },
+  {
+    "slug": "teste-pagamento--1",
+    "title": "Teste de Pagamento Lucof (Uso Interno)",
+    "price_cents": 100,
+    "unit_price_cents": 100,
+    "pack_units": 0,
+    "url": "/cart/index.html",
+    "image": "/assets/lucof-logo-anexo.png",
+    "approved_for_sale": true,
+    "original_price_cents": 100,
+    "original_unit_price_cents": 100
   }
 ]

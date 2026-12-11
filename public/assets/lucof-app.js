@@ -131,5 +131,5 @@ function render(){
     }catch(error){list.querySelector('#checkout-message').textContent=error.message||'Pagamento indisponível.';button.disabled=false;button.textContent='Confirmar pedido';}
   });
 }
-fetch(root+'catalog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{catalog=data;render();loadAccount()}).catch(()=>{list.textContent='Não foi possível carregar o catálogo.'});
+fetch(root+'catalog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{catalog=data;if(isCart&&new URLSearchParams(location.search).get('add_test')==='1'&&catalog.some(p=>p.slug==='teste-pagamento--1')){localStorage.setItem(key,JSON.stringify({'teste-pagamento--1':1}));history.replaceState(null,'',location.pathname);}render();loadAccount()}).catch(()=>{list.textContent='Não foi possível carregar o catálogo.'});
 })();
