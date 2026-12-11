@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /primeiro-admin/
+Disallow: /api/
+
+Sitemap: https://lucof.com.br/sitemap.xml
