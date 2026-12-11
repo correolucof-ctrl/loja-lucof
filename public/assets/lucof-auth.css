@@ -1,32 +1,86 @@
-.lucof-account-link{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:13px;font-weight:700;color:#a3200c;text-decoration:none;white-space:nowrap}.lucof-account-link:hover{text-decoration:underline}.lucof-account{max-width:850px}.auth-card{max-width:460px;border:1px solid #e7e7e7;border-radius:8px;padding:27px;box-shadow:0 4px 18px #0000000b}.auth-tabs{display:flex;gap:12px;margin-bottom:23px}.auth-tabs button{background:#f4f4f4;border:0;padding:11px 15px;border-radius:4px}.auth-tabs button.active{background:#e52308;color:#fff}.auth-field{display:block;margin:15px 0;font-weight:600}.auth-field input{display:block;width:100%;border:1px solid #cfcfcf;border-radius:5px;padding:12px;margin-top:7px}.auth-card .primary{width:100%;margin-top:7px}.auth-message{color:#ae210e;min-height:24px}.role-badge{display:inline-block;background:#fff0eb;color:#a31c0b;border-radius:100px;padding:6px 13px;font-size:13px;font-weight:700}.account-panel{border:1px solid #e8e8e8;border-radius:8px;padding:24px;margin:24px 0}.account-panel h2{margin-top:0}.account-actions{display:flex;gap:12px;flex-wrap:wrap}.account-actions a,.account-actions button{border:1px solid #e52308;color:#b4230e;background:#fff;border-radius:5px;padding:10px 15px}.users-table{width:100%;border-collapse:collapse}.users-table th,.users-table td{text-align:left;border-bottom:1px solid #eee;padding:11px 8px}.users-table select{padding:8px;border:1px solid #ccc;border-radius:4px}.users-table button{background:#e52308;color:white;border:0;border-radius:4px;padding:9px 12px}.table-wrap{overflow-x:auto}@media(max-width:650px){.auth-card,.account-panel{padding:18px}.lucof-account-link{font-size:11px;margin-left:5px}}
+.lucof-account-link{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:13px;font-weight:800;color:#8a5400;text-decoration:none;white-space:nowrap}
+.lucof-account-link:hover{text-decoration:underline}
+.lucof-account{max-width:980px}
+.lucof-account>h1{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.025em;color:#211b14;margin-bottom:20px}
+
+/* Auth card (Entrar / Criar conta) */
+.auth-card{max-width:480px;margin:0 auto;border:1px solid #eadcc6;border-radius:18px;padding:28px;background:#fff;box-shadow:0 12px 32px #3c270010}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;margin-bottom:22px;border-radius:12px;background:#f7f1e6}
+.auth-tabs button{border:0;padding:11px 14px;border-radius:9px;background:transparent;color:#5a4d3c;font-weight:800;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.auth-tabs button.active{background:#ee9200;color:#1d150b;box-shadow:0 3px 10px #c474002b}
+.auth-field{display:block;margin:13px 0;font-size:13px;font-weight:800;color:#332a1e}
+.auth-field input,.auth-field select{display:block;width:100%;border:1px solid #d9cbb6;border-radius:9px;padding:11px 13px;margin-top:6px;background:#fff;color:#1f1a14;font-size:14px;font-weight:500}
+.auth-field input:focus,.auth-field select:focus{outline:2px solid #ee920055;border-color:#ee9200}
 .auth-field[hidden],#password-hint[hidden]{display:none!important}
-.auth-field select{display:block;width:100%;border:1px solid #cfcfcf;border-radius:5px;padding:12px;margin-top:7px;background:#fff;color:#1f1f1f}.account-pending{padding:14px 16px;border-radius:8px;background:#fff5de;border:1px solid #f2d89b;line-height:1.5}
-.lucof-role-panel{max-width:1200px;margin:20px auto;padding:15px 22px;border-left:4px solid #e52308;background:#fff4f0;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600}.lucof-role-panel a{color:#a3200c;text-decoration:underline;white-space:nowrap}@media(max-width:600px){.lucof-role-panel{display:block}.lucof-role-panel a{display:block;margin-top:8px}}
-.forgot-box,.password-box{margin-top:16px;padding:12px 14px;border:1px solid #eadac0;border-radius:8px;background:#fffaf2}
-.forgot-box summary,.password-box summary{cursor:pointer;font-weight:700;color:#8a5400}
+.auth-card .primary,.account-panel .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 20px;background:#ee9200;color:#1d150b;font-weight:900;font-size:14px;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.auth-card .primary:hover,.account-panel .primary:hover{background:#f7a11a;transform:translateY(-1px)}
+.auth-card .primary{width:100%;margin-top:8px}
+.auth-message{color:#b02318;font-size:13px;font-weight:700;min-height:20px;margin:8px 0}
+
+/* Account Dashboard */
+.account-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 26px;margin-bottom:22px;border:1px solid #eadcc6;border-radius:20px;background:linear-gradient(135deg,#fffbf3 0%,#f8efe0 100%);box-shadow:0 10px 28px #3c27000d}
+.account-hero-id{display:flex;align-items:center;gap:16px}
+.account-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#262019;color:#ffca73;font-size:21px;font-weight:900;flex:none}
+.account-hero h2{margin:0 0 4px;font-size:clamp(20px,2.4vw,26px);color:#211b14}
+.account-hero p{margin:0;color:#62574a;font-size:14px}
+.role-badge{display:inline-flex;align-items:center;padding:4px 11px;margin-bottom:6px;border-radius:999px;background:#fff0ce;border:1px solid #e6b86a;color:#834e00;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.account-actions a,.account-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9c5a3;color:#3d2d17;background:#fff;border-radius:10px;padding:10px 15px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+.account-actions a:hover,.account-actions button:hover{border-color:#ee9200;background:#fff9ed}
+.account-actions .btn-admin{background:#262019;border-color:#262019;color:#ffca73}
+.account-actions .btn-admin:hover{background:#3a3024}
+.account-actions .btn-logout{color:#9d2424;border-color:#e4c0c0}
+.account-actions .btn-logout:hover{background:#fff5f5;border-color:#c96868}
+
+.account-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:start}
+.account-col{display:grid;gap:20px;min-width:0}
+.account-panel{border:1px solid #eadcc6;border-radius:18px;padding:24px;background:#fff;box-shadow:0 8px 24px #3c270008;min-width:0}
+.account-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f2eadc}
+.account-panel-head h3{margin:0;font-size:18px;color:#211b14}
+.account-panel-head span{font-size:12px;font-weight:700;color:#8a6530}
+.account-pending{padding:14px 16px;border-radius:12px;background:#fff5de;border:1px solid #f2d89b;line-height:1.5;margin-bottom:18px;color:#4a3513}
+
+.forgot-box,.password-box,.address-box{margin-top:14px;padding:14px 16px;border:1px solid #eadac0;border-radius:12px;background:#fffaf2}
+.forgot-box summary,.password-box summary,.address-box summary{cursor:pointer;font-weight:800;font-size:14px;color:#8a5400}
 .forgot-box p{margin:10px 0 8px;font-size:13px;line-height:1.45;color:#4f4539}
 .forgot-wa{display:inline-block;font-weight:800;color:#0a6d38;text-decoration:underline}
+
 .my-orders-list{display:grid;gap:14px}
-.my-order-card{padding:16px 18px;border:1px solid #e9e0d2;border-radius:12px;background:#fffdf9}
+.my-order-card{padding:16px 18px;border:1px solid #ece2d2;border-radius:14px;background:#fffdf9}
 .my-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 .my-order-head small{display:block;color:#736a5e;font-size:12px;margin-top:2px}
-.order-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff2d6;color:#8c5400}
+.order-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff2d6;color:#8c5400;white-space:nowrap}
 .order-pill.is-pago{background:#e7f7ee;color:#0a6d38}
 .order-pill.is-recusado,.order-pill.is-cancelado,.order-pill.is-erro_pagamento{background:#fdecec;color:#9d2424}
-.my-order-items{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.5;color:#3d352b}
+.my-order-items{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.55;color:#3d352b}
 .my-order-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #f0e8db}
 .my-order-foot a,.inline-link{color:#9a5800;font-weight:800;text-decoration:underline}
-.order-tracking{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:8px;background:#eefaf2;border:1px solid #b8e6ca;font-size:13px;color:#0f502b}
+.order-tracking{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#eefaf2;border:1px solid #b8e6ca;font-size:13px;color:#0f502b}
 .order-tracking code{font-weight:800;font-size:13px}
 .copy-tracking{padding:6px 10px;border:1px solid #0a6d38;border-radius:6px;background:#fff;color:#0a6d38;font-size:12px;font-weight:800;cursor:pointer}
 .order-tracking-pending{margin:10px 0 0;font-size:12px;color:#6f6558}
+
 .my-addresses-list{display:grid;gap:12px;margin-bottom:14px}
-.my-address-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #e9e0d2;border-radius:10px;background:#fffdf9}
-.my-address-card p{margin:4px 0 0;font-size:13px;color:#4f463b;line-height:1.45}
-.remove-address{flex:none;padding:7px 11px;border:1px solid #d49a9a;border-radius:6px;background:#fff;color:#9d2424;font-size:12px;font-weight:700;cursor:pointer}
-.address-box{margin-top:12px;padding:12px 14px;border:1px solid #eadac0;border-radius:8px;background:#fffaf2}
-.address-box summary{cursor:pointer;font-weight:700;color:#8a5400}
-.account-address-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px}
+.my-address-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #ece2d2;border-radius:12px;background:#fffdf9}
+.my-address-card strong{color:#211b14;font-size:14px}
+.my-address-card p{margin:4px 0 0;font-size:13px;color:#52483c;line-height:1.45}
+.remove-address{flex:none;padding:7px 11px;border:1px solid #dfbbbb;border-radius:8px;background:#fff;color:#9d2424;font-size:12px;font-weight:800;cursor:pointer}
+.remove-address:hover{background:#fff4f4}
+.account-address-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:12px}
 .account-address-grid .auth-field{margin:6px 0}
 .account-address-grid button,.account-address-grid #account-address-message{grid-column:1/-1;justify-self:start}
-@media(max-width:600px){.my-address-card{flex-direction:column}.account-address-grid{grid-template-columns:1fr}}
+.cep-hint{font-size:11px;font-weight:600;color:#8a6530;margin-left:6px}
+.empty-panel-state{padding:18px;border-radius:12px;background:#faf6ee;color:#5e5346;font-size:14px;text-align:center}
+.empty-panel-state a{display:inline-block;margin-top:8px}
+
+.lucof-role-panel{max-width:1200px;margin:20px auto;padding:15px 22px;border-left:4px solid #ee9200;background:#fff8eb;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:700;color:#2b2114}
+.lucof-role-panel a{color:#8a5400;text-decoration:underline;white-space:nowrap}
+
+@media(max-width:860px){.account-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+  .auth-card,.account-panel,.account-hero{padding:18px;border-radius:14px}
+  .account-address-grid{grid-template-columns:1fr}
+  .my-address-card{flex-direction:column}
+  .lucof-account-link{font-size:11px;margin-left:5px}
+  .lucof-role-panel{display:block}.lucof-role-panel a{display:block;margin-top:8px}
+}
