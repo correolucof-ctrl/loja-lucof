@@ -292,14 +292,65 @@
       dialog.addEventListener('click', event => {if (event.target === dialog) dialog.close()});
       document.querySelector('#add-cart').addEventListener('click', () => {
         const quantity = Number(document.querySelector('input[name="tier"]:checked').value);
+        const sku = `${p.slug}--${quantity}`;
+        if (window.LucofApp?.addToCart) {
+          window.LucofApp.addToCart(sku, 1, p.title);
+          return;
+        }
         const key = 'lucof-preview-cart-v1';
         let cart = {};
         try { cart = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
-        const sku = `${p.slug}--${quantity}`;
         cart[sku] = (Number(cart[sku]) || 0) + 1;
         localStorage.setItem(key, JSON.stringify(cart));
         location.href = root + 'cart/index.html';
       });
+      document.body.classList.add('has-sticky-buy');
+      document.querySelector('#sticky-buy-bar')?.remove();
+      const stickyBar = document.createElement('div');
+      stickyBar.id = 'sticky-buy-bar';
+      stickyBar.className = 'sticky-buy-bar';
+      stickyBar.innerHTML = `<div class="sticky-buy-info"><small id="sticky-buy-label"></small><strong id="sticky-buy-price"></strong></div><button type="button" class="sticky-buy-btn" id="sticky-buy-cta">Adicionar ao carrinho</button>`;
+      document.body.append(stickyBar);
+      const syncStickyBuy = () => {
+        const qty = Number(document.querySelector('input[name="tier"]:checked')?.value || 1);
+        const activeTier = p.tiers.find(t => t.quantity === qty) || p.tiers[0];
+        const off = tierBadge(activeTier.quantity);
+        const unitLabel = isKit ? (activeTier.quantity === 1 ? 'kit' : 'kits') : (activeTier.quantity === 1 ? 'unidade' : 'unidades');
+        stickyBar.querySelector('#sticky-buy-label').textContent = `${activeTier.quantity} ${unitLabel}${off ? ` · ${off}` : ''}`;
+        stickyBar.querySelector('#sticky-buy-price').textContent = money(activeTier.total_cents);
+      };
+      document.querySelectorAll('input[name="tier"]').forEach(radio => radio.addEventListener('change', syncStickyBuy));
+      stickyBar.querySelector('#sticky-buy-cta').addEventListener('click', () => document.querySelector('#add-cart').click());
+      syncStickyBuy();
+
+      const prioritySlugs = ['creatina-300g', '5-magnesios', 'melatonina-triptofano', 'omega-3', 'cabelo-unha-pele', 'vitamina-d3', 'colageno-tipo-2', 'thermo-power'];
+      const sameCategory = regularProducts.filter(item => item.slug !== p.slug && item.category === p.category);
+      const bestsellers = prioritySlugs.map(s => regularProducts.find(item => item.slug === s && item.slug !== p.slug)).filter(Boolean);
+      const relatedList = [...new Map([...sameCategory, ...bestsellers, ...regularProducts.filter(item => item.slug !== p.slug)].map(item => [item.slug, item])).values()].slice(0, 4);
+      if (relatedList.length) {
+        document.querySelector('#related-products')?.remove();
+        host.insertAdjacentHTML('afterend', `<section id="related-products" class="related-section" aria-labelledby="related-title"><div class="related-head"><div><span class="eyebrow">Desconto progressivo</span><h2 id="related-title">Combine e ganhe até 20% OFF</h2><p>Adicione 2 unidades (iguais ou diferentes) para ganhar 10% OFF ou 3 unidades para 20% OFF no pedido.</p></div><a class="related-all" href="${root}catalogo/index.html">Ver catálogo completo →</a></div><div class="related-grid">${relatedList.map(item => {
+          const t1 = item.tiers[0];
+          const hasOld = t1.original_total_cents > t1.total_cents;
+          return `<article class="related-card"><a class="related-photo" href="${link(item)}"><img src="${safe(item.image)}" alt="${safe(item.title)}" loading="lazy"></a><div class="related-body"><small>${safe(item.category)}</small><a href="${link(item)}"><h3>${safe(item.title)}</h3></a><div class="related-price">${hasOld ? `<span class="old-price">${money(t1.original_total_cents)}</span>` : ''}<strong>${money(t1.total_cents)}</strong>${savingsLabel(t1.original_total_cents, t1.total_cents)}</div><button type="button" class="quick-add-btn" data-quick-sku="${safe(item.slug)}--1" data-quick-title="${safe(item.title)}">+ Adicionar (1 unid)</button></div></article>`;
+        }).join('')}</div></section>`);
+        document.querySelectorAll('#related-products .quick-add-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sku = btn.dataset.quickSku;
+            const title = btn.dataset.quickTitle;
+            if (window.LucofApp?.addToCart) {
+              window.LucofApp.addToCart(sku, 1, title);
+              return;
+            }
+            const key = 'lucof-preview-cart-v1';
+            let cart = {};
+            try { cart = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+            cart[sku] = (Number(cart[sku]) || 0) + 1;
+            localStorage.setItem(key, JSON.stringify(cart));
+            location.href = root + 'cart/index.html';
+          });
+        });
+      }
       fetch(root + 'api/me', {credentials:'same-origin',cache:'no-store'}).then(r => r.json()).then(({user}) => {
         if (user?.role === 'revendedor') document.querySelector('#reseller-note').hidden = false;
       }).catch(() => {});

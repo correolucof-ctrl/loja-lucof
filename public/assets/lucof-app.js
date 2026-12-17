@@ -63,7 +63,7 @@ function promoBannerHtml(pricing){
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getCart=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
-const saveCart=c=>{localStorage.setItem(key,JSON.stringify(c));render()};
+const saveCart=c=>{localStorage.setItem(key,JSON.stringify(c));window.dispatchEvent(new Event('lucof-cart-updated'));render()};
 let catalog=[];
 let addresses=[], session=null, lastOrder='', paymentAvailable=false;
 const list=document.querySelector('#content');

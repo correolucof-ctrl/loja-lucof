@@ -1,0 +1,26 @@
+{
+  "name": "Lucof Suplementos",
+  "short_name": "Lucof",
+  "description": "Loja oficial Lucof e Lucovita. Frete grátis, até 20% OFF misturando produtos e kits com até 40% OFF.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf4ea",
+  "theme_color": "#ee9200",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
