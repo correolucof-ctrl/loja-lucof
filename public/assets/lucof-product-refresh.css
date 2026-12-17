@@ -282,7 +282,8 @@
   cursor:pointer;
   transition:background .15s ease;
 }
-.quick-add-btn:hover{background:#ee9200;color:#1f1911}
+@media(hover:hover){.quick-add-btn:hover{background:#ee9200;color:#1f1911}}
+.quick-add-btn:active{background:#ee9200;color:#1f1911}
 @media(max-width:960px){.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){
   .related-section{margin-top:32px;padding-top:26px}

@@ -315,7 +315,7 @@
         const qty = Number(document.querySelector('input[name="tier"]:checked')?.value || 1);
         const activeTier = p.tiers.find(t => t.quantity === qty) || p.tiers[0];
         const off = tierBadge(activeTier.quantity);
-        const unitLabel = isKit ? (activeTier.quantity === 1 ? 'kit' : 'kits') : (activeTier.quantity === 1 ? 'unidade' : 'unidades');
+        const unitLabel = isKit ? (activeTier.quantity === 1 ? 'kit' : 'kits') : 'unid';
         stickyBar.querySelector('#sticky-buy-label').textContent = `${activeTier.quantity} ${unitLabel}${off ? ` · ${off}` : ''}`;
         stickyBar.querySelector('#sticky-buy-price').textContent = money(activeTier.total_cents);
       };

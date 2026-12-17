@@ -78,11 +78,22 @@
 
   // 4. Shared progressive pricing math (mirrors lucof-app.js & backend)
   let catalogCache = null;
+  let catalogSlugs = null;
   async function loadCatalog() {
     if (catalogCache) return catalogCache;
     const res = await fetch(root + 'catalog.json', { cache: 'no-store' });
     if (!res.ok) throw Error('Catálogo indisponível');
     catalogCache = await res.json();
+    catalogSlugs = new Set(catalogCache.map(x => x.slug));
+    const cart = readCart();
+    let changed = false;
+    for (const slug of Object.keys(cart)) {
+      if (!catalogSlugs.has(slug) || !(Number(cart[slug]) > 0)) {
+        delete cart[slug];
+        changed = true;
+      }
+    }
+    if (changed) writeCart(cart);
     return catalogCache;
   }
   const isLooseEligible = p => Boolean(p && p.pack_units === 1 && !String(p.slug || '').startsWith('kit-'));
@@ -151,6 +162,7 @@
         const cart = readCart();
         const items = Object.entries(cart).map(([slug, qty]) => ({ p: cat.find(x => x.slug === slug), qty: Number(qty) || 0 })).filter(x => x.p && x.qty > 0);
         if (!items.length) {
+          drawerEl.querySelector('#lucof-drawer-toast').hidden = true;
           body.innerHTML = `<div class="lucof-drawer-empty"><p>Seu carrinho está vazio.</p><p class="muted">Misture 2 produtos para ganhar <strong>10% OFF</strong> ou 3 para <strong>20% OFF</strong>!</p></div>`;
           foot.innerHTML = `<button type="button" class="lucof-drawer-secondary" data-drawer-continue>Explorar produtos</button>`;
           foot.querySelector('[data-drawer-continue]').addEventListener('click', closeDrawer);
@@ -172,6 +184,7 @@
           writeCart(c); renderDrawer();
         }));
         body.querySelectorAll('[data-d-rm]').forEach(b => b.addEventListener('click', () => {
+          drawerEl.querySelector('#lucof-drawer-toast').hidden = true;
           const c = readCart(); delete c[b.dataset.dRm];
           writeCart(c); renderDrawer();
         }));
@@ -218,6 +231,7 @@
     for (const [slug, qty] of Object.entries(cart)) {
       const n = Number(qty) || 0;
       if (n <= 0) continue;
+      if (catalogSlugs && !catalogSlugs.has(slug)) continue;
       totalItems += n;
       if (slug.endsWith('--1') && !slug.startsWith('kit-')) looseCount += n;
     }
@@ -240,6 +254,7 @@
   }
   window.addEventListener('lucof-cart-updated', refreshCartChrome);
   window.addEventListener('storage', e => { if (e.key === cartKey) refreshCartChrome(); });
+  if (!isAdmin && Object.keys(readCart()).length > 0) loadCatalog().then(refreshCartChrome).catch(() => {});
 
   // 7. Mobile App Bottom Tab Bar + Quick Search Sheet (<= 768px)
   if (!isAdmin) {
