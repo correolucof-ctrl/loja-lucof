@@ -29,11 +29,83 @@
     aguardando_pagamento: 'Aguardando pagamento',
     pago: 'Pago',
     em_separacao: 'Em separação',
+    saiu_para_entrega: 'Saiu para entrega',
     enviado: 'Enviado',
     entregue: 'Entregue',
     cancelado: 'Cancelado',
     erro_pagamento: 'Erro no pagamento',
   };
+  const LOCAL_CITIES = new Set(['goiania', 'aparecida de goiania', 'senador canedo', 'trindade', 'goianira', 'hidrolandia']);
+  const normText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const isLocalDelivery = addr => {
+    if (!addr) return false;
+    const uf = normText(addr.state);
+    const city = normText(addr.city);
+    return (uf === 'go' || uf === 'goias') && LOCAL_CITIES.has(city);
+  };
+  const formatAddressLine = addr => `${addr.street || ''}, ${addr.number || ''}${addr.complement ? ' (' + addr.complement + ')' : ''} - ${addr.neighborhood || ''}, ${addr.city || ''}/${addr.state || ''} - CEP ${addr.cep || ''}`;
+  const buildDriverWhatsAppUrl = o => {
+    const a = o.address || {};
+    const addrText = formatAddressLine(a);
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addrText)}`;
+    const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
+    const itemsText = (o.items || []).map(i => `• ${i.quantity}x ${i.title}`).join('\n');
+    const msg = `🛵 *ENTREGA PRÓPRIA LUCOF*\nPedido: #${o.id.slice(0, 10)}\nCliente: ${a.recipient || o.customer_name}\nWhatsApp: ${phone || 'não informado'}\n\n📍 *Endereço:*\n${addrText}\n\n🗺 *Google Maps:*\n${mapsUrl}\n\n📦 *Itens:*\n${itemsText}`;
+    return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  };
+  function printOrderDocument(o, mode) {
+    const a = o.address || {};
+    const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
+    const isLocal = mode === 'local';
+    const itemsRows = (o.items || []).map(it => `<tr><td>${esc(it.title)}</td><td style="text-align:center">${Number(it.quantity)}</td><td style="text-align:right">${money(it.unit_price_cents * it.quantity)}</td></tr>`).join('');
+    const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${isLocal ? 'Romaneio de Entrega Própria' : 'Etiqueta e Declaração de Conteúdo'} #${esc(o.id.slice(0, 10))}</title><style>
+      *{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#1d1914;margin:20px;font-size:13px}
+      .sheet{max-width:740px;margin:0 auto;border:2px solid #221c15;border-radius:10px;padding:20px}
+      .head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #221c15;padding-bottom:12px;margin-bottom:14px}
+      .head h1{margin:0;font-size:18px}.badge{background:${isLocal ? '#fff3dc' : '#eaf2ff'};color:${isLocal ? '#8a5200' : '#175cd3'};padding:5px 10px;border-radius:999px;font-weight:800;font-size:11px;text-transform:uppercase}
+      .box{border:1px solid #d7cfc2;border-radius:8px;padding:12px;margin-bottom:12px;background:#faf8f4}
+      .box h2{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b6257}
+      .dest{font-size:15px;line-height:1.5}
+      table{width:100%;border-collapse:collapse;margin:10px 0 14px}th,td{border:1px solid #d7cfc2;padding:7px 9px;text-align:left}th{background:#f3efe7;font-size:11px;text-transform:uppercase}
+      .sign{margin-top:20px;padding-top:14px;border-top:1px dashed #8e8375;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+      .line{border-bottom:1px solid #221c15;height:26px;margin-bottom:4px}
+      .noprint{margin:16px auto;max-width:740px;text-align:right}
+      .noprint button{padding:10px 18px;background:#ee9200;color:#1d1914;border:0;border-radius:8px;font-weight:800;cursor:pointer;font-size:14px}
+      @media print{.noprint{display:none}body{margin:0}.sheet{border:1px solid #000}}
+    </style></head><body>
+      <div class="noprint"><button onclick="window.print()">🖨 Imprimir agora</button></div>
+      <div class="sheet">
+        <div class="head">
+          <div><h1>LUCOF SUPLEMENTOS</h1><small>CNPJ 63.160.079/0001-38 · Goiânia - GO</small></div>
+          <div style="text-align:right"><span class="badge">${isLocal ? '🛵 Entrega Própria · Região Metropolitana' : '📦 Envio Nacional · Declaração de Conteúdo'}</span><div style="margin-top:6px"><strong>Pedido #${esc(o.id.slice(0, 10))}</strong> · ${dateFmt(o.created_at)}</div></div>
+        </div>
+        <div class="box">
+          <h2>Destinatário</h2>
+          <div class="dest">
+            <strong>${esc(a.recipient || o.customer_name)}</strong>${a.tax_number ? ` · CPF/CNPJ: ${esc(a.tax_number)}` : ''}<br>
+            ${esc(a.street || '')}, ${esc(a.number || '')}${a.complement ? ' — ' + esc(a.complement) : ''}<br>
+            ${esc(a.neighborhood || '')} · <strong>${esc(a.city || '')}/${esc(a.state || '')}</strong> · CEP: <strong>${esc(a.cep || '')}</strong><br>
+            WhatsApp: <strong>${esc(phone || 'não informado')}</strong> · E-mail: ${esc(o.customer_email || '')}
+          </div>
+        </div>
+        <table><thead><tr><th>Produto</th><th style="width:70px;text-align:center">Qtd</th><th style="width:110px;text-align:right">Valor</th></tr></thead><tbody>${itemsRows}<tr><td colspan="2" style="text-align:right"><strong>Total pago (Frete grátis)</strong></td><td style="text-align:right"><strong>${money(o.total_cents)}</strong></td></tr></tbody></table>
+        ${isLocal
+          ? `<div class="sign"><div><div class="line"></div><small>Nome completo de quem recebeu</small></div><div><div class="line"></div><small>Documento (RG/CPF) e Data/Hora</small></div><div style="grid-column:1/-1"><div class="line"></div><small>Assinatura do recebedor (Entrega própria Lucof)</small></div></div>`
+          : `<p style="font-size:11px;color:#554c40;line-height:1.45"><strong>Declaração:</strong> Declaro que não me enquadro no conceito de contribuinte previsto no art. 4º da Lei Complementar nº 87/1996 ou que a mercadoria segue acompanhada de documento fiscal conforme legislação vigente, responsabilizando-me pelo conteúdo descrito acima. ${o.invoice_number ? `NF-e nº ${esc(o.invoice_number)}.` : ''}</p><div class="sign"><div><div class="line"></div><small>Goiânia - GO, ____/____/______</small></div><div><div class="line"></div><small>Assinatura do Remetente (Lucof Suplementos)</small></div></div>`}
+      </div>
+    </body></html>`;
+    const w = window.open('', '_blank', 'width=840,height=740');
+    if (!w) { alert('Libere pop-ups para imprimir a etiqueta/romaneio.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+  async function copyQuick(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    } catch {}
+  }
   const tabTitles = {
     overview: 'Dashboard',
     orders: 'Pedidos',
@@ -287,9 +359,9 @@
     const renderOrders = () => {
       const q = query.trim().toLowerCase();
       const filtered = ordersCache.filter(o => {
-        if (statusFilter === 'pagos' && !['pago', 'em_separacao', 'enviado', 'entregue'].includes(o.status)) return false;
+        if (statusFilter === 'pagos' && !['pago', 'em_separacao', 'saiu_para_entrega', 'enviado', 'entregue'].includes(o.status)) return false;
         if (statusFilter === 'pendentes' && o.status !== 'aguardando_pagamento') return false;
-        if (statusFilter === 'enviados' && !['enviado', 'entregue'].includes(o.status)) return false;
+        if (statusFilter === 'enviados' && !['saiu_para_entrega', 'enviado', 'entregue'].includes(o.status)) return false;
         if (statusFilter === 'cancelados' && !['cancelado', 'erro_pagamento'].includes(o.status)) return false;
         if (q && !`${o.id} ${o.customer_name} ${o.customer_email}`.toLowerCase().includes(q)) return false;
         return true;
@@ -302,10 +374,12 @@
       listEl.innerHTML = `<div class="adm-stack">${filtered.map(o => {
         const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
         const addr = o.address || {};
+        const local = isLocalDelivery(addr);
         return `<article class="adm-order-card" data-oid="${esc(o.id)}">
           <div class="adm-order-head">
             <h3>Pedido #${esc(o.id.slice(0, 10))}</h3>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="adm-ship-pill ${local ? 'is-local' : 'is-carrier'}">${local ? '🛵 Entrega própria (Região)' : '📦 Transportadora / Melhor Envio'}</span>
               ${phone ? `<a class="adm-wa-link" href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
               <span class="adm-status ${esc(o.status)}">${esc(statusLabels[o.status] || o.status)}</span>
             </div>
@@ -320,17 +394,29 @@
           <div class="adm-order-addr">
             <strong>Entrega:</strong> ${esc(addr.recipient || '')} · ${esc(addr.street || '')}, ${esc(addr.number || '')}${addr.complement ? ', ' + esc(addr.complement) : ''} — ${esc(addr.neighborhood || '')}, ${esc(addr.city || '')}/${esc(addr.state || '')} · CEP ${esc(addr.cep || '')}${addr.tax_number ? ` · CPF/CNPJ: ${esc(addr.tax_number)}` : ''}
           </div>
+          <div class="adm-quick-tools">
+            <button type="button" class="adm-btn ghost sm" data-oprint="${esc(o.id)}" data-mode="${local ? 'local' : 'carrier'}">🖨 ${local ? 'Imprimir romaneio local' : 'Imprimir etiqueta / declaração'}</button>
+            <a class="adm-btn ghost sm" href="${buildDriverWhatsAppUrl(o)}" target="_blank" rel="noopener">🛵 Rota no WhatsApp</a>
+            ${addr.tax_number ? `<button type="button" class="adm-btn ghost sm" data-ocopy="${esc(addr.tax_number)}">📋 Copiar CPF/CNPJ</button>` : ''}
+            <button type="button" class="adm-btn ghost sm" data-ocopy="${esc(formatAddressLine(addr))}">📋 Copiar endereço</button>
+          </div>
           <div class="adm-order-controls">
             <select data-ostatus="${esc(o.id)}" aria-label="Status do pedido">
-              ${['aguardando_pagamento', 'pago', 'em_separacao', 'enviado', 'entregue', 'cancelado'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${statusLabels[st]}</option>`).join('')}
+              ${['aguardando_pagamento', 'pago', 'em_separacao', 'saiu_para_entrega', 'enviado', 'entregue', 'cancelado'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${statusLabels[st]}</option>`).join('')}
             </select>
-            <input data-ocarrier="${esc(o.id)}" value="${esc(o.carrier || '')}" placeholder="Transportadora (ex.: Correios)">
-            <input data-otrack="${esc(o.id)}" value="${esc(o.tracking_number || '')}" placeholder="Código de rastreio">
+            <input data-ocarrier="${esc(o.id)}" value="${esc(o.carrier || (local ? 'Entrega própria Lucof' : ''))}" placeholder="Transportadora / Entregador">
+            <input data-otrack="${esc(o.id)}" value="${esc(o.tracking_number || '')}" placeholder="${local ? 'Obs. entrega (opcional)' : 'Código de rastreio'}">
             <button type="button" class="adm-btn primary sm" data-osave="${esc(o.id)}">Atualizar</button>
             <button type="button" class="adm-btn danger sm" data-odel="${esc(o.id)}">Excluir</button>
           </div>
         </article>`;
       }).join('')}</div>`;
+
+      listEl.querySelectorAll('[data-oprint]').forEach(btn => btn.onclick = () => {
+        const target = ordersCache.find(x => x.id === btn.dataset.oprint);
+        if (target) printOrderDocument(target, btn.dataset.mode);
+      });
+      listEl.querySelectorAll('[data-ocopy]').forEach(btn => btn.onclick = () => copyQuick(btn.dataset.ocopy, btn));
 
       listEl.querySelectorAll('[data-osave]').forEach(btn => btn.onclick = async () => {
         const id = btn.dataset.osave;
@@ -527,18 +613,22 @@
   async function fulfillment() {
     const { orders: items } = await api('/api/admin/fulfillment');
     box.innerHTML = `
-      <div class="adm-sec-head"><div><h2>Expedição e NF-e</h2><p>${items.length} pedido(s) com pagamento confirmado</p></div></div>
+      <div class="adm-sec-head"><div><h2>Expedição e NF-e</h2><p>${items.length} pedido(s) pagos prontos para separação, entrega local ou envio nacional</p></div></div>
       <div class="adm-tip">
-        <strong>Fluxo fiscal e envio da Lucof</strong>
-        Confira o pedido pago, emita a NF-e pelo MarketUP (CNPJ 63.160.079/0001-38) e compre a etiqueta no Melhor Envio. Depois registre abaixo a chave da nota e o rastreio.<br>
-        <a href="https://marketup.com" target="_blank" rel="noopener">Abrir MarketUP ↗</a> · <a href="https://melhorenvio.com.br" target="_blank" rel="noopener">Abrir Melhor Envio ↗</a>
+        <strong>Fluxo de entrega da Lucof (Região Metropolitana + Nacional)</strong>
+        • <strong>🛵 Entrega própria Lucof:</strong> Goiânia, Aparecida de Goiânia, Senador Canedo, Trindade, Goianira e Hidrolândia — imprima o romaneio e envie a rota ao entregador pelo WhatsApp.<br>
+        • <strong>📦 Envio nacional:</strong> emita a NF-e no <a href="https://marketup.com" target="_blank" rel="noopener">MarketUP ↗</a> (CNPJ 63.160.079/0001-38) e gere a etiqueta no <a href="https://melhorenvio.com.br" target="_blank" rel="noopener">Melhor Envio ↗</a>.
       </div>
       ${items.length ? `<div class="adm-stack">${items.map(o => {
         const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
+        const local = isLocalDelivery(o.address);
         return `<article class="adm-order-card">
           <div class="adm-order-head">
             <h3>Pedido #${esc(o.id.slice(0, 10))}</h3>
-            <span class="adm-status ${o.invoice_key ? 'pago' : 'pendente'}">${o.invoice_key ? 'NF-e registrada' : 'NF-e pendente'}</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="adm-ship-pill ${local ? 'is-local' : 'is-carrier'}">${local ? '🛵 Entrega própria (Região)' : '📦 Melhor Envio / Transportadora'}</span>
+              <span class="adm-status ${o.invoice_key ? 'pago' : 'pendente'}">${o.invoice_key ? 'NF-e registrada' : 'NF-e pendente'}</span>
+            </div>
           </div>
           <div class="adm-order-meta">
             <span><strong>${esc(o.customer_name)}</strong> (${esc(o.customer_email)})</span>
@@ -547,23 +637,48 @@
           </div>
           <ul class="adm-order-items">${(o.items || []).map(p => `<li>${esc(p.quantity)} × ${esc(p.title)} — ${money(p.unit_price_cents * p.quantity)}</li>`).join('')}</ul>
           <div class="adm-order-addr">${esc(o.address.recipient)} · ${esc(o.address.street)}, ${esc(o.address.number)}${o.address.complement ? ', ' + esc(o.address.complement) : ''} · ${esc(o.address.neighborhood)} · ${esc(o.address.city)}/${esc(o.address.state)} · CEP ${esc(o.address.cep)}</div>
+          <div class="adm-quick-tools">
+            <button type="button" class="adm-btn dark sm" data-fprint="${esc(o.id)}" data-mode="local">🖨 Romaneio entrega local</button>
+            <button type="button" class="adm-btn ghost sm" data-fprint="${esc(o.id)}" data-mode="carrier">🖨 Declaração / Etiqueta</button>
+            <a class="adm-btn ghost sm" href="${buildDriverWhatsAppUrl(o)}" target="_blank" rel="noopener">🛵 Enviar rota no WhatsApp</a>
+            ${o.address.tax_number ? `<button type="button" class="adm-btn ghost sm" data-fcopy="${esc(o.address.tax_number)}">📋 Copiar CPF/CNPJ</button>` : ''}
+            <button type="button" class="adm-btn ghost sm" data-fcopy="${esc(formatAddressLine(o.address))}">📋 Copiar endereço</button>
+          </div>
           <form class="adm-form-stack" data-fid="${esc(o.id)}">
+            <label>Tipo de envio
+              <select name="delivery_mode" data-fmode="${esc(o.id)}">
+                <option value="local" ${local || o.carrier === 'Entrega própria Lucof' ? 'selected' : ''}>Entrega própria Lucof (Região)</option>
+                <option value="carrier" ${!local && o.carrier !== 'Entrega própria Lucof' ? 'selected' : ''}>Melhor Envio / Transportadora</option>
+              </select>
+            </label>
             <label>CPF/CNPJ do destinatário<input name="tax_number" inputmode="numeric" maxlength="18" value="${esc(o.address.tax_number || '')}" required></label>
             <label>Número da NF-e<input name="invoice_number" inputmode="numeric" maxlength="9" value="${esc(o.invoice_number || '')}" placeholder="Ex.: 1234"></label>
             <label>Chave de acesso NF-e (44 dígitos)<input name="invoice_key" inputmode="numeric" maxlength="44" value="${esc(o.invoice_key || '')}"></label>
-            <label>Transportadora<input name="carrier" maxlength="80" value="${esc(o.carrier || '')}" placeholder="Ex.: Correios"></label>
-            <label>Código de rastreio<input name="tracking_number" maxlength="80" value="${esc(o.tracking_number || '')}" placeholder="Ex.: AA123456789BR"></label>
+            <label>Transportadora / Entregador<input name="carrier" maxlength="80" value="${esc(o.carrier || (local ? 'Entrega própria Lucof' : ''))}" placeholder="Ex.: Correios ou Entrega própria"></label>
+            <label>Código de rastreio (opcional na entrega própria)<input name="tracking_number" maxlength="80" value="${esc(o.tracking_number || '')}" placeholder="${local ? 'Opcional' : 'Ex.: AA123456789BR'}"></label>
             <div style="display:flex;align-items:flex-end"><button type="submit" class="adm-btn primary" style="width:100%">Salvar expedição</button></div>
             <p class="adm-feedback" style="grid-column:1/-1;margin:0" role="status"></p>
           </form>
         </article>`;
       }).join('')}</div>` : '<div class="adm-empty">Ainda não há pedidos pagos aguardando expedição.</div>'}`;
+    box.querySelectorAll('[data-fprint]').forEach(btn => btn.onclick = () => {
+      const target = items.find(x => x.id === btn.dataset.fprint);
+      if (target) printOrderDocument(target, btn.dataset.mode);
+    });
+    box.querySelectorAll('[data-fcopy]').forEach(btn => btn.onclick = () => copyQuick(btn.dataset.fcopy, btn));
+    box.querySelectorAll('[data-fmode]').forEach(sel => sel.onchange = () => {
+      const form = sel.closest('form');
+      if (sel.value === 'local' && form.carrier) form.carrier.value = 'Entrega própria Lucof';
+      else if (sel.value === 'carrier' && form.carrier?.value === 'Entrega própria Lucof') form.carrier.value = '';
+    });
     box.querySelectorAll('[data-fid]').forEach(form => form.onsubmit = async e => {
       e.preventDefault();
       const btn = form.querySelector('button'), fb = form.querySelector('.adm-feedback');
       btn.disabled = true; fb.textContent = 'Salvando...';
       try {
-        await api('/api/admin/fulfillment', 'PATCH', { order_id: form.dataset.fid, ...Object.fromEntries(new FormData(form)) });
+        const fd = Object.fromEntries(new FormData(form));
+        delete fd.delivery_mode;
+        await api('/api/admin/fulfillment', 'PATCH', { order_id: form.dataset.fid, ...fd });
         fb.className = 'adm-feedback'; fb.textContent = 'Dados da expedição salvos!';
       } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
       finally { btn.disabled = false; }

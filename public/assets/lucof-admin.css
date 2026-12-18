@@ -133,8 +133,13 @@ button,input,select,textarea{font:inherit}
 .adm-status{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#eee8dc;color:#4a4033}
 .adm-status.pago,.adm-status.entregue,.adm-status.aprovado,.adm-status.ativo{background:var(--adm-green-bg);color:var(--adm-green)}
 .adm-status.aguardando_pagamento,.adm-status.pendente,.adm-status.em_separacao,.adm-status.pausado{background:var(--adm-amber-bg);color:var(--adm-amber)}
-.adm-status.enviado{background:var(--adm-blue-bg);color:var(--adm-blue)}
+.adm-status.enviado,.adm-status.saiu_para_entrega{background:var(--adm-blue-bg);color:var(--adm-blue)}
 .adm-status.cancelado,.adm-status.recusado,.adm-status.removido,.adm-status.erro_pagamento,.adm-status.excluido{background:var(--adm-red-bg);color:var(--adm-red)}
+.adm-ship-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.adm-ship-pill.is-local{background:#fff3dc;color:#8a5200;border:1px solid #f0d7a3}
+.adm-ship-pill.is-carrier{background:#eaf2ff;color:#175cd3;border:1px solid #c6dcff}
+.adm-quick-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.adm-form-stack select{padding:9px 10px;border:1px solid var(--adm-line);border-radius:8px;font-size:13px;background:#fff}
 
 /* Products Grid */
 .adm-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}

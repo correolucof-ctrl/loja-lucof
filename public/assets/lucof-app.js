@@ -99,10 +99,26 @@ function render(){
   list.querySelectorAll('.cart-line').forEach((line,index)=>{const product=items[index].p;if(product.original_price_cents <= product.price_cents)line.querySelector('.old-price')?.remove();if(product.items?.length)line.querySelector('a:nth-of-type(2)').textContent += ` · ${product.items.map(item=>`${item.quantity}× ${item.title}`).join(' + ')}`;});
   const addressSelect=list.querySelector('#address-select');
   if(addressSelect){
+    const localCities=new Set(['goiania','aparecida de goiania','senador canedo','trindade','goianira','hidrolandia']);
+    const normCity=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const deliveryNote=document.createElement('p');
+    deliveryNote.className='cart-delivery-note';
+    deliveryNote.style.cssText='margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#e7f7ee;color:#13723a;font-size:13px;font-weight:700';
+    const syncDeliveryNote=()=>{
+      const a=addresses.find(x=>String(x.id)===String(addressSelect.value));
+      if(!a){deliveryNote.hidden=true;return;}
+      const isLocal=(normCity(a.state)==='go'||normCity(a.state)==='goias')&&localCities.has(normCity(a.city));
+      deliveryNote.hidden=false;
+      deliveryNote.textContent=isLocal
+        ?'🛵 Entrega própria Lucof na Região Metropolitana de Goiânia · Frete Grátis'
+        :'📦 Envio nacional com código de rastreio · Frete Grátis';
+    };
+    addressSelect.addEventListener('change',syncDeliveryNote);
     const fiscalField=document.createElement('label');
     fiscalField.innerHTML='CPF ou CNPJ para a nota fiscal<input id="tax-number" name="tax_number" required inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Somente números">';
     const anchor=addressSelect.parentElement.tagName==='LABEL'?addressSelect.parentElement:addressSelect;
-    anchor.after(fiscalField);
+    anchor.after(deliveryNote,fiscalField);
+    syncDeliveryNote();
   }
   const cartAddrForm=list.querySelector('#address-form');
   const cartCep=cartAddrForm?.querySelector('input[name="cep"]');

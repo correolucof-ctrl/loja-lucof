@@ -637,7 +637,7 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
   if (method === 'GET' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
-    const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status='pago' ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
+    const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status IN ('pago','em_separacao','saiu_para_entrega','enviado','entregue') ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
     return json(200, { orders:await Promise.all(rows.results.map(orderView)) });
   }
   if (method === 'GET' && path === '/orders') {
@@ -740,7 +740,7 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'PATCH' && path === '/admin/orders/status') {
     const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
     const data = await body(req), orderId = String(data.order_id || ''), nextStatus = String(data.status || '');
-    const allowedStatuses = new Set(['aguardando_pagamento', 'pago', 'em_separacao', 'enviado', 'entregue', 'cancelado']);
+    const allowedStatuses = new Set(['aguardando_pagamento', 'pago', 'em_separacao', 'saiu_para_entrega', 'enviado', 'entregue', 'cancelado']);
     if (!/^[0-9a-f]{32}$/.test(orderId) || !allowedStatuses.has(nextStatus)) return error(400, 'Pedido ou status inválido.');
     const row = await db.prepare('SELECT id FROM orders WHERE id=?').bind(orderId).first<{ id: string }>();
     if (!row) return error(404, 'Pedido não encontrado.');
@@ -917,7 +917,8 @@ async function handle(req: Request, parts: string[]) {
     if (!/^[0-9a-f]{32}$/.test(orderId)) return error(400,'Pedido inválido.');
     const row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(orderId).first<Order>();
     if (!row) return error(404,'Pedido não encontrado.');
-    if (row.status !== 'pago') return error(409,'Somente pedidos com pagamento confirmado podem entrar na expedição.');
+    const allowedFulfillStatuses = new Set(['pago', 'em_separacao', 'saiu_para_entrega', 'enviado', 'entregue']);
+    if (!allowedFulfillStatuses.has(row.status)) return error(409,'Somente pedidos com pagamento confirmado podem entrar na expedição.');
     const invoiceNumber = String(data.invoice_number||'').trim(), invoiceKey = String(data.invoice_key||'').replace(/\s/g,''), carrier = String(data.carrier||'').trim(), trackingNumber = String(data.tracking_number||'').trim();
     if ((invoiceNumber || invoiceKey) && (!/^\d{1,9}$/.test(invoiceNumber) || !/^\d{44}$/.test(invoiceKey))) return error(400,'Informe número da NF-e e chave de acesso de 44 dígitos, ou deixe ambos vazios.');
     if (invoiceKey && (invoiceKey.slice(6,20)!=='63160079000138' || invoiceKey.slice(20,22)!=='55' || Number(invoiceKey.slice(25,34))!==Number(invoiceNumber))) return error(400,'A chave deve ser de uma NF-e modelo 55, do CNPJ 63.160.079/0001-38, e corresponder ao número informado.');

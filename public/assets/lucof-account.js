@@ -8,6 +8,10 @@
     aguardando_configuracao: 'Aguardando pagamento',
     aguardando_pagamento: 'Aguardando pagamento',
     pago: 'Pagamento aprovado',
+    em_separacao: 'Em separação',
+    saiu_para_entrega: 'Saiu para entrega (Lucof)',
+    enviado: 'Enviado',
+    entregue: 'Entregue',
     recusado: 'Pagamento recusado',
     cancelado: 'Cancelado',
     reembolsado: 'Reembolsado',
@@ -62,9 +66,13 @@
         const ful = order.fulfillment;
         const tracking = ful?.tracking_number
           ? `<div class="order-tracking"><span><strong>Rastreio:</strong> ${esc(ful.carrier ? `${ful.carrier} · ` : '')}<code>${esc(ful.tracking_number)}</code></span><button type="button" class="copy-tracking" data-copy="${esc(ful.tracking_number)}">Copiar</button></div>`
-          : order.status === 'pago'
-            ? '<p class="order-tracking-pending">Pedido confirmado — preparando envio e código de rastreio.</p>'
-            : '';
+          : order.status === 'saiu_para_entrega'
+            ? '<p class="order-tracking-pending">🛵 Seu pedido saiu para entrega pela equipe própria da Lucof!</p>'
+            : order.status === 'em_separacao'
+              ? '<p class="order-tracking-pending">📦 Pedido confirmado — estamos separando seus produtos.</p>'
+              : order.status === 'pago'
+                ? '<p class="order-tracking-pending">Pedido confirmado — preparando envio.</p>'
+                : '';
         return `<article class="my-order-card"><div class="my-order-head"><div><strong>Pedido #${esc(order.id.slice(0, 10))}</strong><small>${dateFmt(order.created_at)}</small></div><span class="order-pill is-${esc(order.status)}">${esc(statusLabels[order.status] || order.status)}</span></div><ul class="my-order-items">${(order.items || []).map(item => `<li>${Number(item.quantity)}× ${esc(item.title)} — ${money(item.unit_price_cents * item.quantity)}</li>`).join('')}</ul><div class="my-order-foot"><strong>Total: ${money(order.total_cents)}</strong><a href="../pedido/index.html?id=${encodeURIComponent(order.id)}">Ver detalhes →</a></div>${tracking}</article>`;
       }).join('')}</div>`;
       host.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
