@@ -9,8 +9,142 @@ export const dynamic = 'force-dynamic';
 type Dict = Record<string, unknown>;
 type User = { id: number; name: string; email: string; whatsapp: string | null; role: string; csrf: string; requested_role: string | null; approval_status: string };
 type Order = { id: string; user_id: number; address_json: string; subtotal_cents: number; shipping_cents: number; total_cents: number; status: string; mp_preference_id: string | null; mp_order_id: string | null; mp_payment_id: string | null; payment_method: string | null; created_at: number; updated_at: number };
-type CatalogItem = { slug: string; title: string; price_cents: number; pack_units?: number; approved_for_sale?: boolean; items?: Array<{title:string;quantity:number}> };
-const products = new Map((catalogData as CatalogItem[]).map(p => [p.slug, p]));
+type CatalogItem = { slug: string; title: string; price_cents: number; original_price_cents?: number; pack_units?: number; approved_for_sale?: boolean; image?: string; alternate_image?: string; angle_background?: string; url?: string; items?: Array<{title:string;quantity:number;slug?:string}> };
+type FullProduct = {
+  slug: string;
+  title: string;
+  category: string;
+  brand?: string;
+  image: string;
+  description?: string;
+  benefits?: string[];
+  specifications?: Record<string, unknown>;
+  tiers: Array<{ quantity: number; unit_price_cents: number; total_cents: number; original_unit_price_cents: number; original_total_cents: number }>;
+  gallery?: string[];
+  angle_background?: string;
+  card_media?: string;
+  nutrition_image?: string;
+  price_cents?: number;
+  original_price_cents?: number;
+  items?: Array<{ slug?: string; title: string; quantity: number }>;
+};
+const baseRegularProducts = reviewCatalogData as unknown as FullProduct[];
+const baseKits = reviewKitsData as unknown as FullProduct[];
+const baseFlatMap = new Map((catalogData as CatalogItem[]).map(p => [p.slug, p]));
+const baseSlugSet = new Set([...baseRegularProducts.map(p => p.slug), ...baseKits.map(k => k.slug)]);
+
+let storeTablesReady = false;
+async function ensureStoreTables(db: D1Database) {
+  if (storeTablesReady) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS store_products (slug TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'product', active INTEGER NOT NULL DEFAULT 1, deleted INTEGER NOT NULL DEFAULT 0, data_json TEXT NOT NULL, updated_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS store_media (id TEXT PRIMARY KEY, content_type TEXT NOT NULL, data_base64 TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+  ]);
+  storeTablesReady = true;
+}
+
+function buildTiersForPrice(unitPriceCents: number, originalUnitPriceCents: number, isKit: boolean) {
+  const orig = Math.max(originalUnitPriceCents || unitPriceCents, unitPriceCents);
+  if (isKit) {
+    const t1 = unitPriceCents;
+    const t2 = Math.round(unitPriceCents * 2 * 0.875);
+    const t3 = Math.round(unitPriceCents * 3 * 0.75);
+    return [
+      { quantity: 1, unit_price_cents: t1, total_cents: t1, original_unit_price_cents: orig, original_total_cents: orig },
+      { quantity: 2, unit_price_cents: Math.round(t2 / 2), total_cents: t2, original_unit_price_cents: orig, original_total_cents: orig * 2 },
+      { quantity: 3, unit_price_cents: Math.round(t3 / 3), total_cents: t3, original_unit_price_cents: orig, original_total_cents: orig * 3 },
+    ];
+  }
+  const t1 = unitPriceCents;
+  const t2 = Math.round(unitPriceCents * 2 * 0.9);
+  const t3 = Math.round(unitPriceCents * 3 * 0.8);
+  return [
+    { quantity: 1, unit_price_cents: t1, total_cents: t1, original_unit_price_cents: orig, original_total_cents: orig },
+    { quantity: 2, unit_price_cents: Math.round(t2 / 2), total_cents: t2, original_unit_price_cents: orig, original_total_cents: orig * 2 },
+    { quantity: 3, unit_price_cents: Math.round(t3 / 3), total_cents: t3, original_unit_price_cents: orig, original_total_cents: orig * 3 },
+  ];
+}
+
+function productToFlatEntries(p: FullProduct, isKit: boolean): CatalogItem[] {
+  const tiers = Array.isArray(p.tiers) && p.tiers.length ? p.tiers : buildTiersForPrice(p.price_cents || 0, p.original_price_cents || 0, isKit);
+  return tiers.map(tier => {
+    const sku = `${p.slug}--${tier.quantity}`;
+    const existingFlat = baseFlatMap.get(sku);
+    const suffix = isKit ? (tier.quantity === 1 ? '1 kit' : `${tier.quantity} kits`) : (tier.quantity === 1 ? '1 unidade' : `${tier.quantity} unidades`);
+    return {
+      slug: sku,
+      title: `${p.title} — ${suffix}`,
+      price_cents: tier.total_cents,
+      original_price_cents: tier.original_total_cents,
+      pack_units: tier.quantity,
+      approved_for_sale: true,
+      image: p.image,
+      alternate_image: p.gallery?.[1] || existingFlat?.alternate_image,
+      angle_background: p.angle_background || existingFlat?.angle_background,
+      url: `/catalogo/produto.html?slug=${encodeURIComponent(p.slug)}`,
+      ...(p.items?.length ? { items: p.items } : {}),
+    };
+  });
+}
+
+async function getDynamicCatalog(db: D1Database, includeInactive = false) {
+  await ensureStoreTables(db);
+  const rows = await db.prepare('SELECT slug,kind,active,deleted,data_json,updated_at FROM store_products ORDER BY updated_at DESC').all<{ slug: string; kind: string; active: number; deleted: number; data_json: string; updated_at: number }>();
+  const overrides = new Map(rows.results.map(r => [r.slug, r]));
+  const regular: Array<FullProduct & { _meta?: { active: boolean; deleted: boolean; is_base: boolean; is_edited: boolean; updated_at?: number } }> = [];
+  const kits: Array<FullProduct & { _meta?: { active: boolean; deleted: boolean; is_base: boolean; is_edited: boolean; updated_at?: number } }> = [];
+
+  for (const base of baseRegularProducts) {
+    const ov = overrides.get(base.slug);
+    if (ov) {
+      if (!includeInactive && (ov.deleted || !ov.active)) continue;
+      try {
+        const parsed = JSON.parse(ov.data_json) as FullProduct;
+        regular.push({ ...base, ...parsed, slug: base.slug, ...(includeInactive ? { _meta: { active: !!ov.active, deleted: !!ov.deleted, is_base: true, is_edited: true, updated_at: ov.updated_at } } : {}) });
+      } catch {
+        regular.push({ ...base, ...(includeInactive ? { _meta: { active: true, deleted: false, is_base: true, is_edited: false } } : {}) });
+      }
+    } else {
+      regular.push({ ...base, ...(includeInactive ? { _meta: { active: true, deleted: false, is_base: true, is_edited: false } } : {}) });
+    }
+  }
+  for (const base of baseKits) {
+    const ov = overrides.get(base.slug);
+    if (ov) {
+      if (!includeInactive && (ov.deleted || !ov.active)) continue;
+      try {
+        const parsed = JSON.parse(ov.data_json) as FullProduct;
+        kits.push({ ...base, ...parsed, slug: base.slug, category: 'Kits', ...(includeInactive ? { _meta: { active: !!ov.active, deleted: !!ov.deleted, is_base: true, is_edited: true, updated_at: ov.updated_at } } : {}) });
+      } catch {
+        kits.push({ ...base, ...(includeInactive ? { _meta: { active: true, deleted: false, is_base: true, is_edited: false } } : {}) });
+      }
+    } else {
+      kits.push({ ...base, ...(includeInactive ? { _meta: { active: true, deleted: false, is_base: true, is_edited: false } } : {}) });
+    }
+  }
+  for (const row of rows.results) {
+    if (baseSlugSet.has(row.slug)) continue;
+    if (!includeInactive && (row.deleted || !row.active)) continue;
+    try {
+      const parsed = JSON.parse(row.data_json) as FullProduct;
+      const entry = { ...parsed, slug: row.slug, ...(includeInactive ? { _meta: { active: !!row.active, deleted: !!row.deleted, is_base: false, is_edited: false, updated_at: row.updated_at } } : {}) };
+      if (row.kind === 'kit') kits.unshift(entry);
+      else regular.unshift(entry);
+    } catch {}
+  }
+
+  const flat: CatalogItem[] = [];
+  for (const p of regular) flat.push(...productToFlatEntries(p, false));
+  for (const k of kits) flat.push(...productToFlatEntries(k, true));
+  const flatMap = new Map(flat.map(item => [item.slug, item]));
+  return { products: regular, kits, flat, flatMap };
+}
+
+function slugifyProduct(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'produto-lucof';
+}
+
+const products = baseFlatMap;
 type CheckoutItem = { sku: string; title: string; order_title: string; quantity: number; unit_price_cents: number };
 function applyProgressivePricing(rawItems: Array<CheckoutItem & { loose_eligible: boolean }>) {
   const closed: CheckoutItem[] = [];
@@ -353,6 +487,28 @@ async function handle(req: Request, parts: string[]) {
   const method = req.method;
   const db = database();
   if (method === 'GET' && path === '/me') { const u = await session(req); return json(200, { user: u ? publicUser(u) : null, csrf: u?.csrf || null }); }
+  if (method === 'GET' && path === '/catalog') {
+    const { products: liveProducts, kits: liveKits, flat } = await getDynamicCatalog(db, false);
+    return json(200, { products: liveProducts, kits: liveKits, flat });
+  }
+  if (method === 'GET' && parts[0] === 'media' && parts[1] && parts.length === 2) {
+    const mediaId = decodeURIComponent(parts[1]);
+    if (!/^img-[a-f0-9]{16,40}\.(jpg|png|webp)$/.test(mediaId)) return error(404, 'Imagem não encontrada.');
+    await ensureStoreTables(db);
+    const row = await db.prepare('SELECT content_type,data_base64 FROM store_media WHERE id=?').bind(mediaId).first<{ content_type: string; data_base64: string }>();
+    if (!row) return error(404, 'Imagem não encontrada.');
+    const bin = atob(row.data_base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': row.content_type,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
   if (method === 'GET' && path === '/reviews') {
     await ensureReviewMediaColumn(db);
     const rows = await db.prepare("SELECT customer_reviews.id,customer_reviews.product_slug,customer_reviews.rating,customer_reviews.comment,customer_reviews.media_json,customer_reviews.created_at,users.name FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id WHERE customer_reviews.status='aprovado' ORDER BY customer_reviews.created_at DESC,customer_reviews.id DESC LIMIT 60").all();
@@ -449,8 +605,26 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'GET' && path === '/admin/summary') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
     const counts = await db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN approval_status='pendente' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN (role='revendedor_base' OR role='revendedor') AND approval_status='aprovado' THEN 1 ELSE 0 END) AS base, SUM(CASE WHEN role='revendedor_premium' AND approval_status='aprovado' THEN 1 ELSE 0 END) AS premium, SUM(CASE WHEN role='administrador' AND approval_status='aprovado' THEN 1 ELSE 0 END) AS admins FROM users WHERE approval_status!='removido'").first<Dict>();
-    const orders = await db.prepare('SELECT COUNT(*) AS total FROM orders').first<{total:number}>();
-    return json(200, { users:counts || {}, orders:orders?.total || 0 });
+    const orderStats = await db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status IN ('pago','em_separacao','enviado','entregue') THEN 1 ELSE 0 END) AS paid, SUM(CASE WHEN status='aguardando_pagamento' THEN 1 ELSE 0 END) AS pending, COALESCE(SUM(CASE WHEN status IN ('pago','em_separacao','enviado','entregue') THEN total_cents ELSE 0 END),0) AS revenue_cents FROM orders").first<Dict>();
+    const reviewStats = await db.prepare("SELECT COUNT(*) AS pending FROM customer_reviews WHERE status='pendente'").first<{ pending: number }>();
+    const recentRows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.carrier,fulfillment.tracking_number FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id ORDER BY orders.created_at DESC LIMIT 6').all<Order>();
+    const dyn = await getDynamicCatalog(db, false);
+    return json(200, {
+      users: counts || {},
+      orders: Number(orderStats?.total || 0),
+      orders_paid: Number(orderStats?.paid || 0),
+      orders_pending: Number(orderStats?.pending || 0),
+      revenue_cents: Number(orderStats?.revenue_cents || 0),
+      pending_reviews: Number(reviewStats?.pending || 0),
+      active_products: dyn.products.length,
+      active_kits: dyn.kits.length,
+      recent_orders: await Promise.all(recentRows.results.map(orderView)),
+    });
+  }
+  if (method === 'GET' && path === '/admin/products') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const dyn = await getDynamicCatalog(db, true);
+    return json(200, { products: dyn.products, kits: dyn.kits });
   }
   if (method === 'GET' && path === '/admin/users') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT id,name,email,role,requested_role,approval_status,created_at,reviewed_at,removed_at FROM users ORDER BY CASE WHEN approval_status=\'removido\' THEN 1 ELSE 0 END,created_at DESC,id DESC LIMIT 500').all(); return json(200, { users: rows.results, current_user_id:u!.id }); }
   if (method === 'GET' && path === '/admin/requests') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare("SELECT id,name,email,requested_role,created_at FROM users WHERE approval_status='pendente' ORDER BY created_at,id").all(); return json(200, { requests: rows.results }); }
@@ -460,7 +634,7 @@ async function handle(req: Request, parts: string[]) {
     const rows = await db.prepare('SELECT customer_reviews.*,users.name,users.email FROM customer_reviews JOIN users ON users.id=customer_reviews.user_id ORDER BY CASE WHEN customer_reviews.status=\'pendente\' THEN 0 ELSE 1 END,customer_reviews.created_at DESC LIMIT 200').all();
     return json(200, { reviews:rows.results.map(row => ({...row,product_title:reviewProducts.get(String(row.product_slug)) || 'Produto Lucof',media:reviewMediaView(row.media_json)})) });
   }
-  if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email FROM orders JOIN users ON users.id=orders.user_id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
+  if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
   if (method === 'GET' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
     const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status='pago' ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
@@ -562,6 +736,180 @@ async function handle(req: Request, parts: string[]) {
     const result = await db.prepare("UPDATE customer_reviews SET status=?,reviewed_at=?,reviewed_by=? WHERE id=? AND status='pendente'").bind(decision,now(),u!.id,id).run();
     if (!result.meta.changes) return error(404,'Avaliação pendente não encontrada.');
     return json(200,{ status:decision });
+  }
+  if (method === 'PATCH' && path === '/admin/orders/status') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const data = await body(req), orderId = String(data.order_id || ''), nextStatus = String(data.status || '');
+    const allowedStatuses = new Set(['aguardando_pagamento', 'pago', 'em_separacao', 'enviado', 'entregue', 'cancelado']);
+    if (!/^[0-9a-f]{32}$/.test(orderId) || !allowedStatuses.has(nextStatus)) return error(400, 'Pedido ou status inválido.');
+    const row = await db.prepare('SELECT id FROM orders WHERE id=?').bind(orderId).first<{ id: string }>();
+    if (!row) return error(404, 'Pedido não encontrado.');
+    const stmts = [
+      db.prepare('UPDATE orders SET status=?,updated_at=? WHERE id=?').bind(nextStatus, now(), orderId),
+    ];
+    if (data.carrier !== undefined || data.tracking_number !== undefined) {
+      const carrier = String(data.carrier || '').trim().slice(0, 80);
+      const tracking = String(data.tracking_number || '').trim().slice(0, 80);
+      stmts.push(
+        db.prepare('INSERT INTO fulfillment(order_id,carrier,tracking_number,updated_by,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(order_id) DO UPDATE SET carrier=COALESCE(NULLIF(excluded.carrier,\'\'),fulfillment.carrier),tracking_number=COALESCE(NULLIF(excluded.tracking_number,\'\'),fulfillment.tracking_number),updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(orderId, carrier || null, tracking || null, u!.id, now())
+      );
+    }
+    await db.batch(stmts);
+    return json(200, { ok: true, status: nextStatus });
+  }
+  if (method === 'DELETE' && parts[0] === 'admin' && parts[1] === 'orders' && parts[2] && parts.length === 3) {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const orderId = parts[2];
+    if (!/^[0-9a-f]{32}$/.test(orderId)) return error(400, 'Pedido inválido.');
+    await db.batch([
+      db.prepare('DELETE FROM fulfillment WHERE order_id=?').bind(orderId),
+      db.prepare('DELETE FROM order_items WHERE order_id=?').bind(orderId),
+      db.prepare('DELETE FROM checkout_alerts WHERE order_id=?').bind(orderId),
+      db.prepare('DELETE FROM telegram_notifications WHERE order_id=?').bind(orderId),
+      db.prepare('DELETE FROM orders WHERE id=?').bind(orderId),
+    ]);
+    return json(200, { ok: true });
+  }
+  if (method === 'POST' && path === '/admin/media') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const ct = req.headers.get('content-type') || '';
+    if (!ct.includes('multipart/form-data')) return error(400, 'Envie a imagem como arquivo.');
+    const form = await req.formData();
+    const file = form.get('image');
+    if (!(file instanceof File) || file.size <= 0) return error(400, 'Selecione uma imagem.');
+    const ext = REVIEW_IMAGE_TYPES[file.type];
+    if (!ext) return error(400, 'Formato não suportado. Use JPG, PNG ou WebP.');
+    if (file.size > 1.5 * 1024 * 1024) return error(400, 'A imagem deve ter no máximo 1,5 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!verifyMagicBytes(bytes, file.type)) return error(400, 'Arquivo de imagem inválido.');
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const dataBase64 = btoa(bin);
+    const id = `img-${hex(random(12))}.${ext}`;
+    await ensureStoreTables(db);
+    await db.prepare('INSERT INTO store_media(id,content_type,data_base64,created_at) VALUES(?,?,?,?)').bind(id, file.type, dataBase64, now()).run();
+    return json(201, { url: `/api/media/${id}`, id });
+  }
+  if (method === 'POST' && path === '/admin/products') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const data = await body(req);
+    const title = String(data.title || '').trim();
+    const category = String(data.category || 'Vitaminas e minerais').trim();
+    const brand = String(data.brand || 'Lucof').trim();
+    const kind = category === 'Kits' || data.kind === 'kit' ? 'kit' : 'product';
+    const priceCents = Math.round(Number(data.unit_price_cents || 0));
+    const origCents = Math.round(Number(data.original_unit_price_cents || 0)) || Math.round(priceCents * (4.5 / 3.5));
+    const description = String(data.description || '').trim();
+    const image = String(data.image || '/assets/lucof-logo-anexo.png').trim();
+    if (title.length < 2 || title.length > 140) return error(400, 'Informe o nome do produto (2 a 140 caracteres).');
+    if (!Number.isFinite(priceCents) || priceCents < 100 || priceCents > 10000000) return error(400, 'Informe um preço válido (mínimo R$ 1,00).');
+    if (!/^(\/|https?:\/\/)/.test(image)) return error(400, 'URL de imagem inválida.');
+    await ensureStoreTables(db);
+    let slug = slugifyProduct(String(data.slug || title));
+    if (kind === 'kit' && !slug.startsWith('kit-')) slug = `kit-${slug}`;
+    const existingDyn = await getDynamicCatalog(db, true);
+    const taken = new Set([...existingDyn.products.map(p => p.slug), ...existingDyn.kits.map(k => k.slug)]);
+    if (taken.has(slug)) slug = `${slug}-${hex(random(2))}`;
+    const benefits = Array.isArray(data.benefits) ? data.benefits.map(x => String(x).trim()).filter(Boolean).slice(0, 10) : [];
+    const specs = (data.specifications && typeof data.specifications === 'object') ? data.specifications as Record<string, unknown> : {};
+    const tiers = buildTiersForPrice(priceCents, origCents, kind === 'kit');
+    const record: FullProduct = {
+      slug,
+      title,
+      category: kind === 'kit' ? 'Kits' : category,
+      brand,
+      image,
+      description: description || `${title} — suplemento oficial ${brand}.`,
+      benefits,
+      specifications: {
+        line: brand,
+        package_content: String(specs.package_content || '').trim() || undefined,
+        portion: String(specs.portion || '').trim() || undefined,
+        suggested_use: String(specs.suggested_use || '').trim() || undefined,
+      },
+      tiers,
+      gallery: [image],
+      ...(kind === 'kit' ? { price_cents: tiers[0].total_cents, original_price_cents: tiers[0].original_total_cents, items: Array.isArray(data.items) ? data.items as Array<{ slug?: string; title: string; quantity: number }> : [{ title, quantity: 1 }] } : {}),
+    };
+    const active = data.active === false ? 0 : 1;
+    await db.prepare('INSERT INTO store_products(slug,kind,active,deleted,data_json,updated_at) VALUES(?,?,?,0,?,?)').bind(slug, kind, active, JSON.stringify(record), now()).run();
+    return json(201, { ok: true, product: record });
+  }
+  if (method === 'PATCH' && parts[0] === 'admin' && parts[1] === 'products' && parts[2] && parts.length === 3) {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const slug = decodeURIComponent(parts[2]);
+    const data = await body(req);
+    const dyn = await getDynamicCatalog(db, true);
+    const existing = [...dyn.products, ...dyn.kits].find(item => item.slug === slug);
+    if (!existing) return error(404, 'Produto não encontrado.');
+    const isKit = existing.category === 'Kits' || slug.startsWith('kit-');
+    const title = data.title !== undefined ? String(data.title).trim() : existing.title;
+    if (title.length < 2 || title.length > 140) return error(400, 'Nome do produto inválido.');
+    const category = isKit ? 'Kits' : (data.category !== undefined ? String(data.category).trim() : existing.category);
+    const brand = data.brand !== undefined ? String(data.brand).trim() : (existing.brand || 'Lucof');
+    const description = data.description !== undefined ? String(data.description).trim() : (existing.description || '');
+    const image = data.image !== undefined ? String(data.image).trim() : existing.image;
+    if (!/^(\/|https?:\/\/)/.test(image)) return error(400, 'URL de imagem inválida.');
+    const curPrice = existing.tiers?.[0]?.total_cents ?? existing.price_cents ?? 0;
+    const curOrig = existing.tiers?.[0]?.original_total_cents ?? existing.original_price_cents ?? curPrice;
+    const priceCents = data.unit_price_cents !== undefined ? Math.round(Number(data.unit_price_cents)) : curPrice;
+    const origCents = data.original_unit_price_cents !== undefined ? Math.round(Number(data.original_unit_price_cents)) : curOrig;
+    if (!Number.isFinite(priceCents) || priceCents < 100 || priceCents > 10000000) return error(400, 'Preço inválido.');
+    const tiers = (data.unit_price_cents !== undefined || data.original_unit_price_cents !== undefined)
+      ? buildTiersForPrice(priceCents, origCents, isKit)
+      : existing.tiers;
+    const benefits = Array.isArray(data.benefits) ? data.benefits.map(x => String(x).trim()).filter(Boolean).slice(0, 10) : existing.benefits;
+    const specs = (data.specifications && typeof data.specifications === 'object')
+      ? { ...(existing.specifications || {}), ...(data.specifications as Record<string, unknown>) }
+      : existing.specifications;
+    const gallery = image !== existing.image
+      ? [image, ...(existing.gallery || []).filter(g => g !== existing.image && g !== image)]
+      : existing.gallery;
+    const nextRecord: FullProduct = {
+      ...existing,
+      title,
+      category,
+      brand,
+      description,
+      image,
+      benefits,
+      specifications: specs,
+      tiers,
+      gallery,
+      ...(isKit ? { price_cents: tiers[0].total_cents, original_price_cents: tiers[0].original_total_cents } : {}),
+    };
+    delete (nextRecord as unknown as Record<string, unknown>)._meta;
+    const active = data.active !== undefined ? (data.active ? 1 : 0) : (existing._meta?.active === false ? 0 : 1);
+    const deleted = data.deleted !== undefined ? (data.deleted ? 1 : 0) : (existing._meta?.deleted ? 1 : 0);
+    await ensureStoreTables(db);
+    await db.prepare('INSERT INTO store_products(slug,kind,active,deleted,data_json,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET kind=excluded.kind,active=excluded.active,deleted=excluded.deleted,data_json=excluded.data_json,updated_at=excluded.updated_at')
+      .bind(slug, isKit ? 'kit' : 'product', active, deleted, JSON.stringify(nextRecord), now()).run();
+    return json(200, { ok: true, product: nextRecord });
+  }
+  if (method === 'DELETE' && parts[0] === 'admin' && parts[1] === 'products' && parts[2] && parts.length === 3) {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const slug = decodeURIComponent(parts[2]);
+    await ensureStoreTables(db);
+    if (baseSlugSet.has(slug)) {
+      const base = [...baseRegularProducts, ...baseKits].find(item => item.slug === slug)!;
+      const isKit = base.category === 'Kits' || slug.startsWith('kit-');
+      await db.prepare('INSERT INTO store_products(slug,kind,active,deleted,data_json,updated_at) VALUES(?,?,0,1,?,?) ON CONFLICT(slug) DO UPDATE SET active=0,deleted=1,updated_at=excluded.updated_at')
+        .bind(slug, isKit ? 'kit' : 'product', JSON.stringify(base), now()).run();
+    } else {
+      await db.prepare('DELETE FROM store_products WHERE slug=?').bind(slug).run();
+    }
+    return json(200, { ok: true });
+  }
+  if (method === 'POST' && parts[0] === 'admin' && parts[1] === 'products' && parts[2] && parts[3] === 'restore' && parts.length === 4) {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const slug = decodeURIComponent(parts[2]);
+    await ensureStoreTables(db);
+    if (baseSlugSet.has(slug)) {
+      await db.prepare('DELETE FROM store_products WHERE slug=?').bind(slug).run();
+      return json(200, { ok: true, restored: true });
+    }
+    await db.prepare('UPDATE store_products SET active=1,deleted=0,updated_at=? WHERE slug=?').bind(now(), slug).run();
+    return json(200, { ok: true, restored: true });
   }
   if (method === 'PATCH' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');
@@ -825,12 +1173,13 @@ async function handle(req: Request, parts: string[]) {
     const address = await db.prepare('SELECT * FROM addresses WHERE id=? AND user_id=?').bind(addressId, u.id).first<Dict>(); if (!address) return error(400, 'Selecione um endereço cadastrado.');
     const cart = b.cart; if (!cart || typeof cart !== 'object' || Array.isArray(cart)) return error(400, 'Carrinho inválido.');
     const entries = Object.entries(cart as Record<string, unknown>); if (entries.length < 1 || entries.length > 50) return error(400, 'Carrinho inválido.');
+    const { flatMap: liveProducts } = await getDynamicCatalog(db, false);
     const rawItems = [] as Array<CheckoutItem & { loose_eligible: boolean }>;
-    for (const [sku, qty] of entries) { const p = products.get(sku); if (!p || !Number.isInteger(qty) || Number(qty) < 1 || Number(qty) > 99) return error(400, 'Quantidade inválida.'); const orderTitle=p.items?.length?`${p.title} (${p.items.map(item=>`${item.quantity}× ${item.title}`).join('; ')})`:p.title; const looseEligible = p.pack_units === 1 && !p.slug.startsWith('kit-'); rawItems.push({ sku, title:p.title, order_title:orderTitle, quantity:Number(qty), unit_price_cents:p.price_cents, loose_eligible: looseEligible }); }
+    for (const [sku, qty] of entries) { const p = liveProducts.get(sku); if (!p || !Number.isInteger(qty) || Number(qty) < 1 || Number(qty) > 99) return error(400, 'Quantidade inválida.'); const orderTitle=p.items?.length?`${p.title} (${p.items.map(item=>`${item.quantity}× ${item.title}`).join('; ')})`:p.title; const looseEligible = p.pack_units === 1 && !p.slug.startsWith('kit-'); rawItems.push({ sku, title:p.title, order_title:orderTitle, quantity:Number(qty), unit_price_cents:p.price_cents, loose_eligible: looseEligible }); }
     const { items, subtotal } = applyProgressivePricing(rawItems);
     const id = crypto.randomUUID().replace(/-/g, ''), timestamp = now();
     const snapshot = { ...Object.fromEntries(['recipient','cep','street','number','complement','neighborhood','city','state'].map(k => [k,address[k]])), tax_number:taxNumber };
-    const paymentReady = Object.values(paymentConfig()).every(Boolean) && items.every(i => products.get(i.sku)?.approved_for_sale === true);
+    const paymentReady = Object.values(paymentConfig()).every(Boolean) && items.every(i => liveProducts.get(i.sku)?.approved_for_sale === true);
     if (!paymentReady) { await recordCheckoutAlert(u.id, id, 'Pagamento indisponível na loja', subtotal, items); await recordTelegramNotification(u.id,id,'pagamento_indisponivel',subtotal,items); return error(503, 'Pagamento temporariamente indisponível. Tente novamente em breve.'); }
     await db.batch([db.prepare('INSERT INTO orders(id,user_id,address_json,subtotal_cents,shipping_cents,total_cents,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(id, u.id, JSON.stringify(snapshot), subtotal, 0, subtotal, 'aguardando_pagamento', timestamp, timestamp), ...items.map(i => db.prepare('INSERT INTO order_items(order_id,sku,title,quantity,unit_price_cents) VALUES(?,?,?,?,?)').bind(id, i.sku, i.order_title, i.quantity, i.unit_price_cents))]);
     const base = secret('LUCOF_PUBLIC_BASE_URL').replace(/\/$/, '');

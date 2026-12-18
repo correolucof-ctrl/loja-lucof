@@ -65,10 +65,14 @@
     const isKit = p.category === 'Kits';
     return `<article class="product-card${featured ? ' featured-product-card' : ''}${isKit ? ' kit-product-card' : ''}${showAlternate ? ' has-alternate' : ''}${p.card_media === 'compact' ? ' compact-packshot' : ''}" data-card-link="${link(p)}" tabindex="0" role="link" aria-label="Abrir ${safe(p.title)}"><a href="${link(p)}" class="product-image" style="background:${background}"><img class="photo-front" src="${safe(p.image)}" alt="${safe(p.title)}" loading="lazy">${showAlternate ? `<img class="photo-angle" src="${safe(alternate)}" alt="" aria-hidden="true" loading="lazy">` : ''}</a><div class="product-copy"><small>${featured ? 'Produto Lucof' : safe(p.category)}</small><a href="${link(p)}"><h3>${safe(p.title)}</h3></a>${featured ? `<p class="featured-product-description">${safe(p.description || p.category)}</p>` : ''}<div class="price">${p.tiers[0].original_total_cents > p.tiers[0].total_cents ? `<span class="old-price">${money(p.tiers[0].original_total_cents)}</span>` : ''}<strong class="black-current-price">${money(p.tiers[0].total_cents)}</strong>${savingsLabel(p.tiers[0].original_total_cents, p.tiers[0].total_cents)}</div><a class="btn" href="${link(p)}">${featured ? 'Ver produto e escolher quantidade <span aria-hidden="true">→</span>' : `Ver ${isKit ? 'kit' : 'produto'}`}</a></div></article>`;
   };
-  Promise.all(['catalog-products.json', 'kits.json'].map(file => fetch(root + file, {cache:'no-store'}).then(response => {
-    if (!response.ok) throw Error('Catálogo indisponível.');
-    return response.json();
-  }))).then(([regularProducts, kits]) => {
+  const loadLiveCatalog = () => fetch(root + 'api/catalog', {cache:'no-store'})
+    .then(r => { if (!r.ok) throw Error('fallback'); return r.json(); })
+    .then(data => [data.products || [], data.kits || []])
+    .catch(() => Promise.all(['catalog-products.json', 'kits.json'].map(file => fetch(root + file, {cache:'no-store'}).then(response => {
+      if (!response.ok) throw Error('Catálogo indisponível.');
+      return response.json();
+    }))));
+  loadLiveCatalog().then(([regularProducts, kits]) => {
     const products = [...regularProducts, ...kits];
     const view = document.body.dataset.view;
     if (view === 'home') {

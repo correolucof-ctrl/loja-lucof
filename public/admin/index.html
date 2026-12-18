@@ -3,32 +3,183 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Painel do administrador | Lucof</title>
+  <title>Painel Administrativo | Lucof</title>
   <link rel="icon" type="image/png" href="../assets/lucof-logo-anexo.png">
-  <link rel="stylesheet" href="../assets/lucof-app.css">
-  <link rel="stylesheet" href="../assets/lucof-palette.css">
-  <link rel="stylesheet" href="../assets/lucof-auth.css">
-  <link rel="stylesheet" href="../assets/lucof-checkout.css">
-  <link rel="stylesheet" href="../assets/lucof-admin.css?v=20261209">
-<link rel="stylesheet" href="../assets/lucof-responsive.css?v=20261207b">  <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ee9200"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="../assets/lucof-admin.css?v=20261218">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#1e1a14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
 </head>
-<body>
-  <header class="top"><div class="top-inner"><a href="../index.html"><img src="../assets/lucof-logo-anexo.png" alt="Lucof"></a><nav><a href="../catalogo/index.html">Catálogo</a><a href="../conta/index.html">Minha conta</a></nav></div></header>
-  <main class="wrap admin-layout">
-    <div class="admin-heading"><div><span class="admin-eyebrow">Gestão da loja</span><h1>Painel do administrador</h1><p>Analise cadastros, defina categorias e acompanhe os pedidos.</p></div><span class="admin-live">Lucof</span></div>
-    <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
-      <button type="button" role="tab" data-tab="overview" aria-selected="true" class="active">Visão geral</button>
-      <button type="button" role="tab" data-tab="requests" aria-selected="false">Solicitações <span id="pending-count" class="admin-count" hidden></span></button>
-      <button type="button" role="tab" data-tab="users" aria-selected="false">Usuários</button>
-      <button type="button" role="tab" data-tab="reviews" aria-selected="false">Avaliações</button>
-      <button type="button" role="tab" data-tab="orders" aria-selected="false">Pedidos feitos</button>
-      <button type="button" role="tab" data-tab="fulfillment" aria-selected="false">Expedição</button>
-      <button type="button" role="tab" data-tab="alerts" aria-selected="false">Falhas de compra</button>
-      <button type="button" role="tab" data-tab="telegram" aria-selected="false">Telegram</button>
-      <button type="button" role="tab" data-tab="payment" aria-selected="false">Pagamentos</button>
+<body class="adm-body">
+  <div class="adm-backdrop" id="adm-backdrop" hidden></div>
+  <div class="adm-shell">
+    <aside class="adm-sidebar" id="adm-sidebar" aria-label="Menu administrativo">
+      <div class="adm-brand">
+        <a href="../index.html" class="adm-brand-link">
+          <img src="../assets/lucof-logo-anexo.png" alt="Lucof">
+          <div>
+            <strong>Lucof Admin</strong>
+            <span>Gestão da loja</span>
+          </div>
+        </a>
+        <button type="button" class="adm-close-nav" id="adm-close-nav" aria-label="Fechar menu">×</button>
+      </div>
+      <nav class="adm-nav" role="tablist" aria-label="Seções do painel">
+        <div class="adm-nav-group">Principal</div>
+        <button type="button" role="tab" data-tab="overview" aria-selected="true" class="active">
+          <span class="adm-ic" aria-hidden="true">◈</span><span>Dashboard</span>
+        </button>
+        <button type="button" role="tab" data-tab="orders" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">🧾</span><span>Pedidos</span>
+          <span id="badge-orders" class="adm-badge" hidden></span>
+        </button>
+        <button type="button" role="tab" data-tab="products" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">📦</span><span>Produtos e Kits</span>
+          <span id="badge-products" class="adm-badge muted" hidden></span>
+        </button>
+        <button type="button" role="tab" data-tab="fulfillment" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">🚚</span><span>Expedição e NF-e</span>
+        </button>
+
+        <div class="adm-nav-group">Clientes</div>
+        <button type="button" role="tab" data-tab="users" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">👥</span><span>Clientes e Usuários</span>
+        </button>
+        <button type="button" role="tab" data-tab="requests" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">✓</span><span>Solicitações</span>
+          <span id="pending-count" class="adm-badge warn" hidden></span>
+        </button>
+        <button type="button" role="tab" data-tab="reviews" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">★</span><span>Avaliações</span>
+          <span id="badge-reviews" class="adm-badge warn" hidden></span>
+        </button>
+
+        <div class="adm-nav-group">Integrações</div>
+        <button type="button" role="tab" data-tab="payment" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">💳</span><span>Mercado Pago</span>
+        </button>
+        <button type="button" role="tab" data-tab="telegram" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">✈</span><span>Alertas Telegram</span>
+        </button>
+        <button type="button" role="tab" data-tab="alerts" aria-selected="false">
+          <span class="adm-ic" aria-hidden="true">⚠</span><span>Falhas de compra</span>
+        </button>
+      </nav>
+      <div class="adm-sidebar-foot">
+        <a href="../index.html" target="_blank" rel="noopener">Abrir loja ↗</a>
+        <a href="../conta/index.html">Minha conta</a>
+      </div>
+    </aside>
+
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <div class="adm-topbar-left">
+          <button type="button" class="adm-menu-btn" id="adm-menu-btn" aria-label="Abrir menu">☰</button>
+          <div>
+            <strong id="adm-page-title">Dashboard</strong>
+            <small id="adm-user-name">Carregando...</small>
+          </div>
+        </div>
+        <div class="adm-topbar-right">
+          <button type="button" class="adm-btn primary" id="adm-quick-new-product">+ Novo produto</button>
+          <a href="../index.html" class="adm-btn ghost" target="_blank" rel="noopener">Ver loja ↗</a>
+        </div>
+      </header>
+
+      <main class="adm-content" id="admin-content" role="tabpanel" aria-live="polite">
+        <div class="adm-loading">Carregando painel administrativo...</div>
+      </main>
     </div>
-    <div id="admin-content" role="tabpanel" aria-live="polite">Carregando...</div>
-  </main>
-  <script src="../assets/lucof-admin.js?v=20261209c" defer></script>
+  </div>
+
+  <dialog class="adm-modal" id="product-modal" aria-labelledby="pm-title">
+    <form id="product-form" class="adm-modal-card">
+      <div class="adm-modal-head">
+        <h2 id="pm-title">Novo produto</h2>
+        <button type="button" class="adm-modal-close" data-close-pm aria-label="Fechar">×</button>
+      </div>
+      <div class="adm-modal-body">
+        <input type="hidden" name="edit_slug" id="pm-edit-slug">
+        <div class="adm-form-grid">
+          <label class="span-2">Nome do produto *
+            <input name="title" id="pm-name" required maxlength="140" placeholder="Ex.: Magnésio Dimalato 500 mg - 60 cápsulas">
+          </label>
+          <label>Categoria *
+            <select name="category" id="pm-category">
+              <option value="Performance">Performance</option>
+              <option value="Energia e foco">Energia e foco</option>
+              <option value="Articulações e ossos">Articulações e ossos</option>
+              <option value="Beleza">Beleza</option>
+              <option value="Sono e equilíbrio">Sono e equilíbrio</option>
+              <option value="Vitaminas e minerais" selected>Vitaminas e minerais</option>
+              <option value="Saúde cardiovascular">Saúde cardiovascular</option>
+              <option value="Kits">Kits</option>
+            </select>
+          </label>
+          <label>Marca *
+            <select name="brand" id="pm-brand">
+              <option value="Lucof">Lucof</option>
+              <option value="Lucovita">Lucovita</option>
+            </select>
+          </label>
+          <label>Preço de venda (1 unid / R$) *
+            <input name="price_brl" id="pm-price" required inputmode="decimal" placeholder="Ex.: 79,90">
+          </label>
+          <label>Preço riscado "De:" (opcional / R$)
+            <input name="original_price_brl" id="pm-orig-price" inputmode="decimal" placeholder="Automático se vazio">
+          </label>
+        </div>
+
+        <div class="adm-tier-preview" id="pm-tier-preview"></div>
+
+        <div class="adm-photo-box">
+          <div class="adm-photo-preview">
+            <img id="pm-img-preview" src="../assets/lucof-logo-anexo.png" alt="Prévia do produto">
+          </div>
+          <div class="adm-photo-controls">
+            <label class="adm-upload-label">
+              <span>📷 Enviar foto do computador/celular</span>
+              <input type="file" id="pm-file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <small id="pm-upload-status">JPG, PNG ou WebP (otimizado automaticamente).</small>
+            <label>Ou cole o caminho/URL da imagem
+              <input name="image" id="pm-image" value="/assets/lucof-logo-anexo.png" placeholder="/assets/catalogo/... ou https://...">
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-form-grid">
+          <label class="span-2">Descrição do produto
+            <textarea name="description" id="pm-description" rows="3" placeholder="Descreva os principais benefícios e diferenciais do produto..."></textarea>
+          </label>
+          <label class="span-2">Destaques / Benefícios (1 por linha)
+            <textarea name="benefits" id="pm-benefits" rows="3" placeholder="Alta concentração por cápsula&#10;Rende 30 porções&#10;Fórmula exclusiva Lucof"></textarea>
+          </label>
+          <label>Conteúdo da embalagem
+            <input name="package_content" id="pm-pkg" placeholder="Ex.: 60 cápsulas">
+          </label>
+          <label>Porção indicada
+            <input name="portion" id="pm-portion" placeholder="Ex.: 2 cápsulas (1,0 g)">
+          </label>
+          <label class="span-2">Recomendação de uso
+            <input name="suggested_use" id="pm-use" placeholder="Ex.: Ingerir 2 cápsulas ao dia.">
+          </label>
+          <label class="adm-check span-2">
+            <input type="checkbox" name="active" id="pm-active" checked>
+            <span>Produto ativo e visível na loja</span>
+          </label>
+        </div>
+        <p class="adm-feedback" id="pm-feedback" role="status"></p>
+      </div>
+      <div class="adm-modal-foot">
+        <button type="button" class="adm-btn ghost" data-close-pm>Cancelar</button>
+        <button type="submit" class="adm-btn primary" id="pm-submit">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../assets/lucof-admin.js?v=20261218" defer></script>
 </body>
 </html>

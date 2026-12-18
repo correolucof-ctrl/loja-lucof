@@ -1,134 +1,706 @@
 (() => {
   const box = document.querySelector('#admin-content');
   const tabs = [...document.querySelectorAll('[data-tab]')];
+  const sidebar = document.querySelector('#adm-sidebar');
+  const backdrop = document.querySelector('#adm-backdrop');
+  const pageTitleEl = document.querySelector('#adm-page-title');
+  const userNameEl = document.querySelector('#adm-user-name');
+  const pmDialog = document.querySelector('#product-modal');
+  const pmForm = document.querySelector('#product-form');
+
   let csrf = '';
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const money = cents => new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'}).format(cents / 100);
-  const date = seconds => new Date(seconds * 1000).toLocaleString('pt-BR');
-  const labels = {cliente:'Cliente',revendedor:'Revendedor Base',revendedor_base:'Revendedor Base',revendedor_premium:'Revendedor Premium',administrador:'Administrador'};
-  const types = {revendedor:'Revendedor',administrador:'Administrador'};
-  async function api(path, method='GET', payload) {
-    const response = await fetch(path, {method,credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
+  let currentTab = 'overview';
+  let allProductsCache = [];
+  let ordersCache = [];
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = c => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(c || 0) / 100);
+  const dateFmt = s => new Date(Number(s || 0) * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const parseBrlToCents = val => {
+    const cleaned = String(val || '').replace(/[^\d.,]/g, '').replace(/\.(?=\d{3}(?:[.,]|$))/g, '').replace(',', '.');
+    const num = Number(cleaned);
+    return Number.isFinite(num) && num > 0 ? Math.round(num * 100) : 0;
+  };
+  const centsToInput = c => (Number(c || 0) / 100).toFixed(2).replace('.', ',');
+
+  const roleLabels = { cliente: 'Cliente', revendedor: 'Revendedor Base', revendedor_base: 'Revendedor Base', revendedor_premium: 'Revendedor Premium', administrador: 'Administrador' };
+  const reqTypes = { revendedor: 'Revendedor', administrador: 'Administrador' };
+  const statusLabels = {
+    aguardando_pagamento: 'Aguardando pagamento',
+    pago: 'Pago',
+    em_separacao: 'Em separação',
+    enviado: 'Enviado',
+    entregue: 'Entregue',
+    cancelado: 'Cancelado',
+    erro_pagamento: 'Erro no pagamento',
+  };
+  const tabTitles = {
+    overview: 'Dashboard',
+    orders: 'Pedidos',
+    products: 'Produtos e Kits',
+    fulfillment: 'Expedição e NF-e',
+    users: 'Clientes e Usuários',
+    requests: 'Solicitações de acesso',
+    reviews: 'Avaliações',
+    payment: 'Mercado Pago',
+    telegram: 'Alertas Telegram',
+    alerts: 'Falhas de compra',
+  };
+
+  // Mobile sidebar toggle
+  const openMenu = () => { sidebar.classList.add('open'); backdrop.hidden = false; };
+  const closeMenu = () => { sidebar.classList.remove('open'); backdrop.hidden = true; };
+  document.querySelector('#adm-menu-btn').onclick = openMenu;
+  document.querySelector('#adm-close-nav').onclick = closeMenu;
+  backdrop.onclick = closeMenu;
+
+  async function api(path, method = 'GET', payload) {
+    const opts = { method, credentials: 'same-origin', cache: 'no-store', headers: csrf ? { 'X-CSRF-Token': csrf } : {} };
+    if (payload instanceof FormData) {
+      opts.body = payload;
+    } else if (payload !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(payload);
+    }
+    const response = await fetch(path, opts);
     const data = await response.json();
     if (!response.ok) throw Error(data.error || 'Não foi possível concluir a solicitação.');
     return data;
   }
+
   function selectTab(tab) {
-    tabs.forEach(button => {const active=button.dataset.tab===tab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});
+    currentTab = tab;
+    pageTitleEl.textContent = tabTitles[tab] || 'Painel';
+    tabs.forEach(b => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    closeMenu();
   }
-  async function refreshCount() {
-    const {users} = await api('/api/admin/summary');
-    const count = Number(users.pending || 0), badge = document.querySelector('#pending-count');
-    badge.hidden = !count; badge.textContent = String(count);
+
+  async function refreshBadges() {
+    try {
+      const sum = await api('/api/admin/summary');
+      const setB = (id, n) => { const el = document.querySelector(id); if (!el) return; el.hidden = !n; el.textContent = String(n); };
+      setB('#pending-count', Number(sum.users?.pending || 0));
+      setB('#badge-orders', Number(sum.orders_paid || 0) + Number(sum.orders_pending || 0));
+      setB('#badge-products', Number(sum.active_products || 0) + Number(sum.active_kits || 0));
+      setB('#badge-reviews', Number(sum.pending_reviews || 0));
+      return sum;
+    } catch { return null; }
   }
-  function section(title,subtitle) {return `<div class="admin-section-head"><div><h2>${title}</h2><p>${subtitle}</p></div></div>`;}
+
+  // ==================== PRODUCT MODAL (CREATE / EDIT) ====================
+  function updateTierPreview() {
+    const priceCents = parseBrlToCents(pmForm.price_brl.value);
+    const isKit = pmForm.category.value === 'Kits';
+    const preview = document.querySelector('#pm-tier-preview');
+    if (priceCents < 100) {
+      preview.innerHTML = '<div><span>1 unid</span><strong>—</strong></div><div><span>2 unid</span><strong>—</strong></div><div><span>3 unid</span><strong>—</strong></div>';
+      return;
+    }
+    if (isKit) {
+      const t1 = priceCents, t2 = Math.round(priceCents * 2 * 0.875), t3 = Math.round(priceCents * 3 * 0.75);
+      preview.innerHTML = `<div><span>1 kit (20% OFF)</span><strong>${money(t1)}</strong></div><div><span>2 kits (30% OFF)</span><strong>${money(t2)}</strong></div><div><span>3 kits (40% OFF)</span><strong>${money(t3)}</strong></div>`;
+    } else {
+      const t1 = priceCents, t2 = Math.round(priceCents * 2 * 0.9), t3 = Math.round(priceCents * 3 * 0.8);
+      preview.innerHTML = `<div><span>1 unid</span><strong>${money(t1)}</strong></div><div><span>2 unid (−10%)</span><strong>${money(t2)}</strong></div><div><span>3 unid (−20%)</span><strong>${money(t3)}</strong></div>`;
+    }
+  }
+
+  function openProductModal(product = null) {
+    pmForm.reset();
+    document.querySelector('#pm-feedback').textContent = '';
+    document.querySelector('#pm-upload-status').textContent = 'JPG, PNG ou WebP (otimizado automaticamente).';
+    if (product) {
+      document.querySelector('#pm-title').textContent = 'Editar produto';
+      document.querySelector('#pm-edit-slug').value = product.slug;
+      pmForm.title.value = product.title || '';
+      pmForm.category.value = product.category || 'Vitaminas e minerais';
+      pmForm.brand.value = product.brand || (product.specifications?.line === 'Lucovita' ? 'Lucovita' : 'Lucof');
+      const p1 = product.tiers?.[0]?.total_cents ?? product.price_cents ?? 0;
+      const o1 = product.tiers?.[0]?.original_total_cents ?? product.original_price_cents ?? 0;
+      pmForm.price_brl.value = p1 ? centsToInput(p1) : '';
+      pmForm.original_price_brl.value = o1 > p1 ? centsToInput(o1) : '';
+      pmForm.image.value = product.image || '/assets/lucof-logo-anexo.png';
+      pmForm.description.value = product.description || '';
+      pmForm.benefits.value = Array.isArray(product.benefits) ? product.benefits.join('\n') : '';
+      pmForm.package_content.value = product.specifications?.package_content || '';
+      pmForm.portion.value = product.specifications?.portion || '';
+      pmForm.suggested_use.value = product.specifications?.suggested_use || '';
+      pmForm.active.checked = product._meta?.active !== false;
+    } else {
+      document.querySelector('#pm-title').textContent = 'Novo produto';
+      document.querySelector('#pm-edit-slug').value = '';
+      pmForm.image.value = '/assets/lucof-logo-anexo.png';
+      pmForm.active.checked = true;
+    }
+    const imgUrl = pmForm.image.value;
+    document.querySelector('#pm-img-preview').src = imgUrl.startsWith('http') ? imgUrl : '..' + (imgUrl.startsWith('/') ? imgUrl : '/' + imgUrl);
+    updateTierPreview();
+    pmDialog.showModal();
+  }
+
+  pmForm.price_brl.addEventListener('input', updateTierPreview);
+  pmForm.category.addEventListener('change', updateTierPreview);
+  pmForm.image.addEventListener('input', () => {
+    const v = pmForm.image.value.trim();
+    if (v) document.querySelector('#pm-img-preview').src = v.startsWith('http') ? v : '..' + (v.startsWith('/') ? v : '/' + v);
+  });
+  document.querySelectorAll('[data-close-pm]').forEach(b => b.onclick = () => pmDialog.close());
+  pmDialog.addEventListener('click', e => { if (e.target === pmDialog) pmDialog.close(); });
+  document.querySelector('#adm-quick-new-product').onclick = () => openProductModal(null);
+
+  // Client-side image resize + upload to /api/admin/media
+  async function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const max = 900;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          if (!blob) return reject(Error('Falha ao processar imagem.'));
+          resolve(new File([blob], 'produto.webp', { type: 'image/webp' }));
+        }, 'image/webp', 0.85);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(Error('Imagem inválida.')); };
+      img.src = url;
+    });
+  }
+
+  document.querySelector('#pm-file').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const status = document.querySelector('#pm-upload-status');
+    status.textContent = 'Otimizando e enviando imagem...';
+    try {
+      let uploadFile = file;
+      if (file.size > 250 * 1024) {
+        try { uploadFile = await compressImage(file); } catch {}
+      }
+      const fd = new FormData();
+      fd.append('image', uploadFile);
+      const res = await api('/api/admin/media', 'POST', fd);
+      pmForm.image.value = res.url;
+      document.querySelector('#pm-img-preview').src = res.url;
+      status.textContent = '✓ Foto enviada e pronta para salvar!';
+    } catch (err) {
+      status.textContent = 'Erro: ' + err.message;
+    } finally {
+      event.target.value = '';
+    }
+  });
+
+  pmForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const btn = document.querySelector('#pm-submit');
+    const fb = document.querySelector('#pm-feedback');
+    fb.className = 'adm-feedback';
+    const priceCents = parseBrlToCents(pmForm.price_brl.value);
+    const origCents = parseBrlToCents(pmForm.original_price_brl.value);
+    if (priceCents < 100) { fb.className = 'adm-feedback err'; fb.textContent = 'Informe um preço válido (mínimo R$ 1,00).'; return; }
+    const payload = {
+      title: pmForm.title.value.trim(),
+      category: pmForm.category.value,
+      brand: pmForm.brand.value,
+      unit_price_cents: priceCents,
+      ...(origCents >= priceCents ? { original_unit_price_cents: origCents } : {}),
+      image: pmForm.image.value.trim() || '/assets/lucof-logo-anexo.png',
+      description: pmForm.description.value.trim(),
+      benefits: pmForm.benefits.value.split('\n').map(s => s.trim()).filter(Boolean),
+      specifications: {
+        line: pmForm.brand.value,
+        package_content: pmForm.package_content.value.trim(),
+        portion: pmForm.portion.value.trim(),
+        suggested_use: pmForm.suggested_use.value.trim(),
+      },
+      active: pmForm.active.checked,
+    };
+    const editSlug = document.querySelector('#pm-edit-slug').value;
+    btn.disabled = true;
+    fb.textContent = 'Salvando produto...';
+    try {
+      if (editSlug) await api(`/api/admin/products/${encodeURIComponent(editSlug)}`, 'PATCH', payload);
+      else await api('/api/admin/products', 'POST', payload);
+      pmDialog.close();
+      await refreshBadges();
+      if (currentTab === 'products') await productsView();
+      else await load('products');
+    } catch (err) {
+      fb.className = 'adm-feedback err';
+      fb.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ==================== 1. DASHBOARD ====================
   async function overview() {
-    const {users,orders} = await api('/api/admin/summary');
-    box.innerHTML = section('Visão geral','Acompanhe o que precisa da sua atenção.') + `<div class="admin-metrics"><article><span>Solicitações pendentes</span><strong>${Number(users.pending||0)}</strong><button data-open="requests">Analisar cadastros →</button></article><article><span>Revendedores Base</span><strong>${Number(users.base||0)}</strong><button data-open="users">Ver usuários →</button></article><article><span>Revendedores Premium</span><strong>${Number(users.premium||0)}</strong><button data-open="users">Ver usuários →</button></article><article><span>Pedidos registrados</span><strong>${Number(orders||0)}</strong><button data-open="orders">Ver pedidos →</button></article></div><div class="admin-tip"><strong>Como funciona a aprovação</strong><p>O cadastro de Cliente é liberado diretamente. Solicitações de Revendedor e Administrador entram em análise. Ao aprovar um revendedor, escolha Base ou Premium.</p></div>`;
-    box.querySelectorAll('[data-open]').forEach(button => button.onclick=()=>load(button.dataset.open));
+    const sum = await refreshBadges() || await api('/api/admin/summary');
+    const recent = sum.recent_orders || [];
+    box.innerHTML = `
+      <div class="adm-sec-head">
+        <div><h2>Visão geral da loja</h2><p>Acompanhe vendas, pedidos e catálogo em tempo real.</p></div>
+      </div>
+      <div class="adm-kpis">
+        <article class="adm-kpi green"><span>Faturamento (pagos)</span><strong>${money(sum.revenue_cents || 0)}</strong><button data-open="orders">Ver pedidos →</button></article>
+        <article class="adm-kpi"><span>Pedidos pagos</span><strong>${Number(sum.orders_paid || 0)}</strong><button data-open="fulfillment">Ir para expedição →</button></article>
+        <article class="adm-kpi gold"><span>Aguardando pagamento</span><strong>${Number(sum.orders_pending || 0)}</strong><button data-open="orders">Conferir pendentes →</button></article>
+        <article class="adm-kpi"><span>Produtos e Kits ativos</span><strong>${Number(sum.active_products || 0)} + ${Number(sum.active_kits || 0)}</strong><button data-open="products">Gerenciar catálogo →</button></article>
+        <article class="adm-kpi"><span>Clientes cadastrados</span><strong>${Number(sum.users?.total || 0)}</strong><button data-open="users">Ver usuários →</button></article>
+        <article class="adm-kpi"><span>Avaliações pendentes</span><strong>${Number(sum.pending_reviews || 0)}</strong><button data-open="reviews">Moderar avaliações →</button></article>
+      </div>
+      <div class="adm-quick-actions">
+        <button type="button" class="adm-btn primary" id="dash-new-prod">+ Adicionar produto</button>
+        <button type="button" class="adm-btn dark" data-open="orders">Ver todos os pedidos</button>
+        <button type="button" class="adm-btn ghost" data-open="fulfillment">Expedição e NF-e</button>
+        <button type="button" class="adm-btn ghost" data-open="reviews">Avaliações</button>
+      </div>
+      <div class="adm-card">
+        <div class="adm-sec-head" style="margin-bottom:12px">
+          <div><h3 style="margin:0;font-size:17px">Últimos pedidos</h3></div>
+          <button type="button" class="adm-btn ghost sm" data-open="orders">Ver todos →</button>
+        </div>
+        ${recent.length ? `<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th></tr></thead><tbody>${recent.map(o => `<tr><td><strong>#${esc(o.id.slice(0, 8))}</strong></td><td><strong>${esc(o.customer_name)}</strong><small>${esc(o.customer_email)}</small></td><td>${dateFmt(o.created_at)}</td><td><strong>${money(o.total_cents)}</strong></td><td><span class="adm-status ${esc(o.status)}">${esc(statusLabels[o.status] || o.status)}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="adm-empty" style="margin:0">Nenhum pedido registrado ainda.</p>'}
+      </div>`;
+    box.querySelector('#dash-new-prod').onclick = () => openProductModal(null);
+    box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => load(b.dataset.open));
   }
-  async function requests() {
-    const {requests:items} = await api('/api/admin/requests');
-    box.innerHTML = section('Solicitações de acesso',`${items.length} aguardando análise`) + (items.length ? `<div class="admin-request-list">${items.map(item => `<article class="admin-request" data-request="${item.id}"><div><span class="admin-pill">${esc(types[item.requested_role]||item.requested_role)}</span><h3>${esc(item.name)}</h3><p>${esc(item.email)} · Solicitado em ${date(item.created_at)}</p></div><div class="admin-request-actions">${item.requested_role==='revendedor'?`<label>Categoria ao aprovar<select data-role="${item.id}" aria-label="Categoria para ${esc(item.name)}"><option value="revendedor_base">Revendedor Base</option><option value="revendedor_premium">Revendedor Premium</option></select></label>`:'<span>Categoria: Administrador</span>'}<button class="admin-approve" data-review="aprovar" data-id="${item.id}">Aprovar</button><button class="admin-reject" data-review="recusar" data-id="${item.id}">Recusar</button></div></article>`).join('')}</div>` : '<div class="admin-empty">Nenhuma solicitação pendente.</div>') + '<p class="admin-feedback" id="admin-feedback" role="status"></p>';
-    box.querySelectorAll('[data-review]').forEach(button => button.onclick=async()=>{
-      const id=Number(button.dataset.id), decision=button.dataset.review, card=button.closest('.admin-request');
-      const role=card.querySelector('[data-role]')?.value || 'administrador';
-      card.querySelectorAll('button').forEach(b=>b.disabled=true);
-      try {await api('/api/admin/users/review','PATCH',{user_id:id,decision,role});await refreshCount();await requests();box.querySelector('#admin-feedback').textContent=decision==='aprovar'?'Acesso aprovado. O usuário poderá entrar novamente para usar a categoria.':'Solicitação recusada.';}
-      catch(error) {box.querySelector('#admin-feedback').textContent=error.message;card.querySelectorAll('button').forEach(b=>b.disabled=false);}
+
+  // ==================== 2. ORDERS ====================
+  async function ordersView() {
+    const { orders: items } = await api('/api/admin/orders');
+    ordersCache = items;
+    let statusFilter = 'todos';
+    let query = '';
+
+    const renderOrders = () => {
+      const q = query.trim().toLowerCase();
+      const filtered = ordersCache.filter(o => {
+        if (statusFilter === 'pagos' && !['pago', 'em_separacao', 'enviado', 'entregue'].includes(o.status)) return false;
+        if (statusFilter === 'pendentes' && o.status !== 'aguardando_pagamento') return false;
+        if (statusFilter === 'enviados' && !['enviado', 'entregue'].includes(o.status)) return false;
+        if (statusFilter === 'cancelados' && !['cancelado', 'erro_pagamento'].includes(o.status)) return false;
+        if (q && !`${o.id} ${o.customer_name} ${o.customer_email}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const listEl = box.querySelector('#adm-orders-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="adm-empty">Nenhum pedido encontrado neste filtro.</div>';
+        return;
+      }
+      listEl.innerHTML = `<div class="adm-stack">${filtered.map(o => {
+        const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
+        const addr = o.address || {};
+        return `<article class="adm-order-card" data-oid="${esc(o.id)}">
+          <div class="adm-order-head">
+            <h3>Pedido #${esc(o.id.slice(0, 10))}</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              ${phone ? `<a class="adm-wa-link" href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+              <span class="adm-status ${esc(o.status)}">${esc(statusLabels[o.status] || o.status)}</span>
+            </div>
+          </div>
+          <div class="adm-order-meta">
+            <span>Cliente: <strong>${esc(o.customer_name)}</strong> (${esc(o.customer_email)})</span>
+            <span>Data: <strong>${dateFmt(o.created_at)}</strong></span>
+            <span>Total: <strong>${money(o.total_cents)}</strong> (Frete grátis)</span>
+            <span>Pagamento: <strong>${esc(o.payment_method || 'Mercado Pago')}</strong></span>
+          </div>
+          <ul class="adm-order-items">${(o.items || []).map(it => `<li>${esc(it.quantity)} × ${esc(it.title)} — <strong>${money(it.unit_price_cents * it.quantity)}</strong></li>`).join('')}</ul>
+          <div class="adm-order-addr">
+            <strong>Entrega:</strong> ${esc(addr.recipient || '')} · ${esc(addr.street || '')}, ${esc(addr.number || '')}${addr.complement ? ', ' + esc(addr.complement) : ''} — ${esc(addr.neighborhood || '')}, ${esc(addr.city || '')}/${esc(addr.state || '')} · CEP ${esc(addr.cep || '')}${addr.tax_number ? ` · CPF/CNPJ: ${esc(addr.tax_number)}` : ''}
+          </div>
+          <div class="adm-order-controls">
+            <select data-ostatus="${esc(o.id)}" aria-label="Status do pedido">
+              ${['aguardando_pagamento', 'pago', 'em_separacao', 'enviado', 'entregue', 'cancelado'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${statusLabels[st]}</option>`).join('')}
+            </select>
+            <input data-ocarrier="${esc(o.id)}" value="${esc(o.carrier || '')}" placeholder="Transportadora (ex.: Correios)">
+            <input data-otrack="${esc(o.id)}" value="${esc(o.tracking_number || '')}" placeholder="Código de rastreio">
+            <button type="button" class="adm-btn primary sm" data-osave="${esc(o.id)}">Atualizar</button>
+            <button type="button" class="adm-btn danger sm" data-odel="${esc(o.id)}">Excluir</button>
+          </div>
+        </article>`;
+      }).join('')}</div>`;
+
+      listEl.querySelectorAll('[data-osave]').forEach(btn => btn.onclick = async () => {
+        const id = btn.dataset.osave;
+        const status = listEl.querySelector(`[data-ostatus="${id}"]`).value;
+        const carrier = listEl.querySelector(`[data-ocarrier="${id}"]`).value.trim();
+        const tracking_number = listEl.querySelector(`[data-otrack="${id}"]`).value.trim();
+        btn.disabled = true;
+        try {
+          await api('/api/admin/orders/status', 'PATCH', { order_id: id, status, carrier, tracking_number });
+          const target = ordersCache.find(x => x.id === id);
+          if (target) { target.status = status; target.carrier = carrier; target.tracking_number = tracking_number; }
+          await refreshBadges();
+          renderOrders();
+          box.querySelector('#adm-orders-fb').textContent = `Pedido #${id.slice(0, 8)} atualizado com sucesso.`;
+        } catch (err) {
+          box.querySelector('#adm-orders-fb').textContent = err.message;
+          btn.disabled = false;
+        }
+      });
+
+      listEl.querySelectorAll('[data-odel]').forEach(btn => btn.onclick = async () => {
+        const id = btn.dataset.odel;
+        if (!confirm(`Excluir permanentemente o pedido #${id.slice(0, 8)}? Use isso apenas para pedidos de teste ou cancelados.`)) return;
+        btn.disabled = true;
+        try {
+          await api(`/api/admin/orders/${encodeURIComponent(id)}`, 'DELETE');
+          ordersCache = ordersCache.filter(x => x.id !== id);
+          await refreshBadges();
+          renderOrders();
+          box.querySelector('#adm-orders-fb').textContent = `Pedido #${id.slice(0, 8)} excluído.`;
+        } catch (err) {
+          box.querySelector('#adm-orders-fb').textContent = err.message;
+          btn.disabled = false;
+        }
+      });
+    };
+
+    box.innerHTML = `
+      <div class="adm-sec-head">
+        <div><h2>Pedidos da loja</h2><p>${items.length} pedido(s) registrado(s) — acompanhe status, rastreio e contato com clientes.</p></div>
+      </div>
+      <div class="adm-toolbar">
+        <input type="search" class="adm-search" id="adm-order-search" placeholder="Buscar por código, nome ou e-mail do cliente...">
+        <div class="adm-pills" id="adm-order-pills">
+          <button type="button" class="adm-pill active" data-of="todos">Todos (${items.length})</button>
+          <button type="button" class="adm-pill" data-of="pagos">Pagos (${items.filter(o => ['pago', 'em_separacao', 'enviado', 'entregue'].includes(o.status)).length})</button>
+          <button type="button" class="adm-pill" data-of="pendentes">Pendentes (${items.filter(o => o.status === 'aguardando_pagamento').length})</button>
+          <button type="button" class="adm-pill" data-of="enviados">Enviados</button>
+          <button type="button" class="adm-pill" data-of="cancelados">Cancelados</button>
+        </div>
+      </div>
+      <p class="adm-feedback" id="adm-orders-fb" role="status"></p>
+      <div id="adm-orders-list"></div>`;
+
+    box.querySelector('#adm-order-search').addEventListener('input', e => { query = e.target.value; renderOrders(); });
+    box.querySelectorAll('[data-of]').forEach(p => p.onclick = () => {
+      statusFilter = p.dataset.of;
+      box.querySelectorAll('[data-of]').forEach(x => x.classList.toggle('active', x === p));
+      renderOrders();
     });
+    renderOrders();
   }
-  async function users() {
-    const {users:items,current_user_id:currentId} = await api('/api/admin/users');
-    const status = {aprovado:'Ativo',pendente:'Aguardando aprovação',recusado:'Recusado',removido:'Removido'};
-    const rows = items.map(item => {
-      const active = item.approval_status === 'aprovado';
-      const role = active ? `<select data-role="${item.id}" aria-label="Categoria de ${esc(item.name)}">${Object.entries(labels).filter(([key])=>key!=='revendedor').map(([key,label])=>`<option value="${key}" ${item.role===key||item.role==='revendedor'&&key==='revendedor_base'?'selected':''}>${label}</option>`).join('')}</select>` : item.approval_status==='pendente' ? esc(types[item.requested_role]||'Solicitação') : esc(labels[item.role]||item.role);
-      const actions = active ? `<button data-save="${item.id}">Salvar categoria</button><button data-reset-pw="${item.id}" ${item.id===currentId?'disabled title="Use Alterar minha senha na sua conta"':''}>Nova senha</button><button class="admin-remove" data-remove="${item.id}" ${item.id===currentId?'disabled title="Você não pode remover sua própria conta"':''}>Remover usuário</button>` : item.approval_status==='removido' ? `<button class="admin-restore" data-restore="${item.id}">Restaurar</button>` : item.approval_status==='pendente' ? '<button data-open="requests">Analisar</button>' : item.approval_status==='recusado' ? `<button class="admin-remove" data-remove="${item.id}">Remover usuário</button>` : '—';
-      return `<tr><td><strong>${esc(item.name)}</strong><small>${esc(item.email)}</small></td><td><span class="admin-status ${esc(item.approval_status)}">${status[item.approval_status]||esc(item.approval_status)}</span></td><td>${role}</td><td class="admin-user-actions">${actions}</td></tr>`;
-    }).join('');
-    box.innerHTML = section('Usuários e categorias',`${items.filter(item=>item.approval_status!=='removido').length} cadastros · ${items.filter(item=>item.approval_status==='removido').length} removidos`) + `<div class="table-wrap"><table class="users-table admin-users-table"><thead><tr><th>Usuário</th><th>Situação</th><th>Categoria</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div><p class="admin-feedback" id="admin-feedback" role="status"></p>`;
-    box.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>load('requests'));
-    box.querySelectorAll('[data-save]').forEach(button=>button.onclick=async()=>{
-      button.disabled=true;const id=Number(button.dataset.save),role=box.querySelector(`select[data-role="${id}"]`).value;
-      try {await api('/api/admin/users/role','PATCH',{user_id:id,role});box.querySelector('#admin-feedback').textContent='Categoria atualizada. A sessão anterior do usuário foi encerrada.';button.disabled=false;}
-      catch(error) {box.querySelector('#admin-feedback').textContent=error.message;button.disabled=false;}
+
+  // ==================== 3. PRODUCTS & KITS (FULL CRUD) ====================
+  async function productsView() {
+    const data = await api('/api/admin/products');
+    allProductsCache = [...(data.products || []), ...(data.kits || [])];
+    let filter = 'ativos';
+    let query = '';
+
+    const renderProducts = () => {
+      const q = query.trim().toLowerCase();
+      const filtered = allProductsCache.filter(p => {
+        const deleted = p._meta?.deleted === true;
+        const active = p._meta?.active !== false && !deleted;
+        if (filter === 'ativos' && !active) return false;
+        if (filter === 'produtos' && (!active || p.category === 'Kits')) return false;
+        if (filter === 'kits' && (!active || p.category !== 'Kits')) return false;
+        if (filter === 'inativos' && active) return false;
+        if (q && !`${p.title} ${p.category} ${p.slug}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = box.querySelector('#adm-prod-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="adm-empty">Nenhum produto encontrado neste filtro.</div>';
+        return;
+      }
+      grid.innerHTML = `<div class="adm-prod-grid">${filtered.map(p => {
+        const deleted = p._meta?.deleted === true;
+        const active = p._meta?.active !== false && !deleted;
+        const t1 = p.tiers?.[0]?.total_cents ?? p.price_cents ?? 0;
+        const o1 = p.tiers?.[0]?.original_total_cents ?? p.original_price_cents ?? 0;
+        const t2 = p.tiers?.[1]?.total_cents ?? 0;
+        const t3 = p.tiers?.[2]?.total_cents ?? 0;
+        const imgSrc = p.image?.startsWith('http') ? p.image : '..' + (p.image?.startsWith('/') ? p.image : '/' + (p.image || 'assets/lucof-logo-anexo.png'));
+        const badgeHtml = deleted
+          ? '<span class="adm-status excluido">Excluído</span>'
+          : active ? '<span class="adm-status ativo">Ativo</span>' : '<span class="adm-status pausado">Pausado</span>';
+        return `<article class="adm-prod-card${!active ? ' is-paused' : ''}">
+          <div class="adm-prod-top">
+            <div class="adm-prod-thumb"><img src="${esc(imgSrc)}" alt="" loading="lazy"></div>
+            <div class="adm-prod-meta">
+              <div class="adm-prod-badges">${badgeHtml}${!p._meta?.is_base ? '<span class="adm-status enviado">Novo</span>' : p._meta?.is_edited ? '<span class="adm-status">Editado</span>' : ''}</div>
+              <h3>${esc(p.title)}</h3>
+              <div class="adm-prod-cat">${esc(p.category)} · ${esc(p.brand || 'Lucof')}</div>
+              <div class="adm-prod-prices">
+                <strong>${money(t1)}</strong>
+                ${o1 > t1 ? `<s>${money(o1)}</s>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="adm-prod-tiers">
+            <span>2× ${t2 ? money(t2) : '—'}</span>
+            <span>3× ${t3 ? money(t3) : '—'}</span>
+            <a href="../catalogo/produto.html?slug=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" style="color:#9a5b00;font-weight:800">Ver ↗</a>
+          </div>
+          <div class="adm-prod-actions">
+            ${deleted ? `<button type="button" class="adm-btn success sm" data-prestore="${esc(p.slug)}">Restaurar</button>` : `
+              <button type="button" class="adm-btn dark sm" data-pedit="${esc(p.slug)}">Editar</button>
+              <button type="button" class="adm-btn ghost sm" data-ptoggle="${esc(p.slug)}" data-active="${active ? '1' : '0'}">${active ? 'Pausar' : 'Ativar'}</button>
+              <button type="button" class="adm-btn danger sm" data-pdel="${esc(p.slug)}">Excluir</button>
+            `}
+          </div>
+        </article>`;
+      }).join('')}</div>`;
+
+      grid.querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => {
+        const prod = allProductsCache.find(x => x.slug === b.dataset.pedit);
+        if (prod) openProductModal(prod);
+      });
+      grid.querySelectorAll('[data-ptoggle]').forEach(b => b.onclick = async () => {
+        const slug = b.dataset.ptoggle;
+        const nextActive = b.dataset.active !== '1';
+        b.disabled = true;
+        try {
+          await api(`/api/admin/products/${encodeURIComponent(slug)}`, 'PATCH', { active: nextActive });
+          await refreshBadges();
+          await productsView();
+        } catch (err) { box.querySelector('#adm-prod-fb').textContent = err.message; b.disabled = false; }
+      });
+      grid.querySelectorAll('[data-pdel]').forEach(b => b.onclick = async () => {
+        const slug = b.dataset.pdel;
+        const prod = allProductsCache.find(x => x.slug === slug);
+        if (!confirm(`Excluir "${prod?.title || slug}" da loja? Ele deixará de aparecer no site imediatamente.`)) return;
+        b.disabled = true;
+        try {
+          await api(`/api/admin/products/${encodeURIComponent(slug)}`, 'DELETE');
+          await refreshBadges();
+          await productsView();
+        } catch (err) { box.querySelector('#adm-prod-fb').textContent = err.message; b.disabled = false; }
+      });
+      grid.querySelectorAll('[data-prestore]').forEach(b => b.onclick = async () => {
+        const slug = b.dataset.prestore;
+        b.disabled = true;
+        try {
+          await api(`/api/admin/products/${encodeURIComponent(slug)}/restore`, 'POST', {});
+          await refreshBadges();
+          await productsView();
+        } catch (err) { box.querySelector('#adm-prod-fb').textContent = err.message; b.disabled = false; }
+      });
+    };
+
+    const activeCount = allProductsCache.filter(p => p._meta?.active !== false && !p._meta?.deleted).length;
+    const inactiveCount = allProductsCache.length - activeCount;
+
+    box.innerHTML = `
+      <div class="adm-sec-head">
+        <div><h2>Produtos e Kits</h2><p>${activeCount} ativos na loja · alterações refletem na hora no site e no checkout.</p></div>
+        <button type="button" class="adm-btn primary" id="adm-add-prod-btn">+ Novo produto</button>
+      </div>
+      <div class="adm-toolbar">
+        <input type="search" class="adm-search" id="adm-prod-search" placeholder="Buscar produto por nome ou categoria...">
+        <div class="adm-pills">
+          <button type="button" class="adm-pill active" data-pf="ativos">Ativos (${activeCount})</button>
+          <button type="button" class="adm-pill" data-pf="produtos">Avulsos</button>
+          <button type="button" class="adm-pill" data-pf="kits">Kits</button>
+          <button type="button" class="adm-pill" data-pf="inativos">Pausados/Excluídos (${inactiveCount})</button>
+        </div>
+      </div>
+      <p class="adm-feedback" id="adm-prod-fb" role="status"></p>
+      <div id="adm-prod-grid"></div>`;
+
+    box.querySelector('#adm-add-prod-btn').onclick = () => openProductModal(null);
+    box.querySelector('#adm-prod-search').addEventListener('input', e => { query = e.target.value; renderProducts(); });
+    box.querySelectorAll('[data-pf]').forEach(p => p.onclick = () => {
+      filter = p.dataset.pf;
+      box.querySelectorAll('[data-pf]').forEach(x => x.classList.toggle('active', x === p));
+      renderProducts();
     });
-    box.querySelectorAll('[data-reset-pw]').forEach(button=>button.onclick=async()=>{
-      const id=Number(button.dataset.resetPw),item=items.find(user=>user.id===id);
-      if(!confirm(`Gerar uma nova senha temporária para ${item.name} (${item.email})? A sessão atual do usuário será encerrada.`))return;
-      button.disabled=true;
-      try {
-        const result=await api('/api/admin/users/reset-password','POST',{user_id:id});
-        box.querySelector('#admin-feedback').textContent=`Nova senha temporária para ${result.email}: ${result.temporary_password} (copie e envie com segurança ao cliente; peça para trocar em Minha conta).`;
-      }catch(error){box.querySelector('#admin-feedback').textContent=error.message;}
-      finally{button.disabled=false;}
-    });
-    box.querySelectorAll('[data-remove]').forEach(button=>button.onclick=async()=>{
-      const id=Number(button.dataset.remove),item=items.find(user=>user.id===id);
-      const detail=item.approval_status==='recusado'?'O cadastro permanecerá sem acesso se for restaurado.':'A conta ficará bloqueada e as sessões serão encerradas.';
-      if(!confirm(`Remover ${item.name}? ${detail} Os pedidos continuarão registrados. Você poderá restaurar a conta depois.`))return;
-      button.disabled=true;
-      try {await api('/api/admin/users/remove','PATCH',{user_id:id});await users();box.querySelector('#admin-feedback').textContent='Usuário removido. O cadastro pode ser restaurado.';}
-      catch(error){box.querySelector('#admin-feedback').textContent=error.message;button.disabled=false;}
-    });
-    box.querySelectorAll('[data-restore]').forEach(button=>button.onclick=async()=>{
-      button.disabled=true;
-      try {const result=await api('/api/admin/users/restore','PATCH',{user_id:Number(button.dataset.restore)});await users();box.querySelector('#admin-feedback').textContent=result.approval_status==='recusado'?'Cadastro restaurado como recusado, sem acesso.':'Usuário restaurado e ativo novamente.';}
-      catch(error){box.querySelector('#admin-feedback').textContent=error.message;button.disabled=false;}
-    });
+    renderProducts();
   }
-  async function reviews() {
-    const {reviews:items} = await api('/api/admin/reviews');
-    const pending = items.filter(item => item.status === 'pendente').length;
-    const renderMedia = media => Array.isArray(media) && media.length
-      ? `<div class="admin-review-media">${media.map(m => m.kind === 'video' ? `<video controls playsinline preload="metadata" src="${esc(m.url)}"></video>` : `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(m.url)}" alt="Foto enviada por cliente" loading="lazy"></a>`).join('')}</div>`
-      : '';
-    box.innerHTML = section('Avaliações de clientes', `${pending} aguardando análise · ${items.length} no total`) + (items.length ? `<div class="admin-grid">${items.map(item => `<article class="admin-card"><div class="admin-order-head"><h3>${esc(item.product_title)}</h3><span class="admin-status ${esc(item.status)}">${esc(item.status)}</span></div><p><strong>${esc(item.name)}</strong> · ${esc(item.email)} · ${date(item.created_at)}</p><p class="admin-review-stars" aria-label="${Number(item.rating)} de 5 estrelas">${'★'.repeat(Math.max(1,Math.min(5,Number(item.rating))))}</p><p class="admin-review-text">${esc(item.comment)}</p>${renderMedia(item.media)}${item.status==='pendente'?`<div class="admin-review-actions"><button type="button" data-review-id="${item.id}" data-decision="aprovado">Aprovar</button><button type="button" class="admin-remove" data-review-id="${item.id}" data-decision="recusado">Recusar</button></div>`:''}</article>`).join('')}</div>` : '<div class="admin-empty">Nenhuma avaliação enviada pelo site ainda.</div>') + '<p class="admin-feedback" id="admin-feedback" role="status"></p>';
-    box.querySelectorAll('[data-review-id]').forEach(button => button.onclick = async () => {
-      button.disabled = true;
-      try { await api('/api/admin/reviews','PATCH',{id:Number(button.dataset.reviewId),decision:button.dataset.decision}); await reviews(); box.querySelector('#admin-feedback').textContent = 'Avaliação atualizada.'; }
-      catch (error) { box.querySelector('#admin-feedback').textContent = error.message; button.disabled = false; }
-    });
-  }
-  async function orders() {
-    const {orders:items} = await api('/api/admin/orders');
-    box.innerHTML = section('Pedidos feitos',`${items.length} pedidos recentes`) + (items.length ? `<div class="admin-grid">${items.map(item=>`<article class="admin-card"><div class="admin-order-head"><h3>Pedido ${esc(item.id.slice(0,10))}</h3><span class="admin-status">${esc(item.status.replaceAll('_',' '))}</span></div><p><strong>${esc(item.customer_name)}</strong> · ${esc(item.customer_email)}</p><p>${date(item.created_at)} · Total <strong>${money(item.total_cents)}</strong> · Frete grátis</p><p>Pagamento: ${esc(item.payment_method||'Aguardando configuração')}</p><details><summary>Itens e entrega</summary><ul class="order-items">${item.items.map(product=>`<li>${esc(product.quantity)} × ${esc(product.title)} — ${money(product.unit_price_cents*product.quantity)}</li>`).join('')}</ul><p>Entrega: ${esc(item.address.recipient)}, ${esc(item.address.street)}, ${esc(item.address.number)}${item.address.complement?', '+esc(item.address.complement):''} — ${esc(item.address.neighborhood)}, ${esc(item.address.city)}/${esc(item.address.state)}, CEP ${esc(item.address.cep)}</p></details></article>`).join('')}</div>`:'<div class="admin-empty">Nenhum pedido foi registrado ainda.</div>');
-  }
+
+  // ==================== 4. FULFILLMENT ====================
   async function fulfillment() {
-    const {orders:items}=await api('/api/admin/fulfillment');
-    box.innerHTML=section('Notas e expedição',`${items.length} pedidos com pagamento confirmado`)+`<div class="admin-tip"><strong>Fluxo fiscal e envio da Lucof</strong><p>Confira o pedido pago, emita a NF-e pelo MarketUP com o CNPJ 63.160.079/0001-38 e compre a etiqueta no Melhor Envio. Depois registre aqui a chave da nota e o rastreio. Esta tela não emite documentos nem compra fretes automaticamente. A compra da etiqueta tem custo para a loja.</p><p><a href="https://marketup.com" target="_blank" rel="noopener noreferrer">Abrir MarketUP ↗</a> · <a href="https://melhorenvio.com.br" target="_blank" rel="noopener noreferrer">Abrir Melhor Envio ↗</a></p></div>`+(items.length?`<div class="admin-grid">${items.map(item=>{const phone=String(item.customer_whatsapp||'').replace(/\D/g,'');return `<article class="admin-card"><div class="admin-order-head"><h3>Pedido ${esc(item.id.slice(0,10))}</h3><span class="admin-status">${item.invoice_key?'NF-e registrada':'NF-e pendente'}</span></div><p><strong>${esc(item.customer_name)}</strong> · ${esc(item.customer_email)}${phone?` · <a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(phone)}</a>`:''}</p><p>${date(item.created_at)} · Pago: <strong>${money(item.total_cents)}</strong> · Frete ao cliente: ${money(item.shipping_cents)}</p><details><summary>Itens e endereço de entrega</summary><ul class="order-items">${item.items.map(product=>`<li>${esc(product.quantity)} × ${esc(product.title)} — ${money(product.unit_price_cents*product.quantity)}</li>`).join('')}</ul><p>${esc(item.address.recipient)} · ${esc(item.address.street)}, ${esc(item.address.number)}${item.address.complement?', '+esc(item.address.complement):''} · ${esc(item.address.neighborhood)} · ${esc(item.address.city)}/${esc(item.address.state)} · CEP ${esc(item.address.cep)}</p></details><form class="admin-fulfillment-form" data-order-id="${esc(item.id)}"><label>CPF/CNPJ do destinatário<input name="tax_number" inputmode="numeric" maxlength="18" value="${esc(item.address.tax_number||'')}" required placeholder="Somente números"></label><label>Número da NF-e<input name="invoice_number" inputmode="numeric" maxlength="9" value="${esc(item.invoice_number||'')}" placeholder="Após emissão no MarketUP"></label><label>Chave de acesso da NF-e<input name="invoice_key" inputmode="numeric" maxlength="44" value="${esc(item.invoice_key||'')}" placeholder="44 dígitos"></label><label>Transportadora<input name="carrier" maxlength="80" value="${esc(item.carrier||'')}" placeholder="Ex.: Correios"></label><label>Código de rastreio<input name="tracking_number" maxlength="80" value="${esc(item.tracking_number||'')}" placeholder="Após comprar a etiqueta"></label><button type="submit">Salvar dados da expedição</button><p class="admin-feedback" role="status"></p></form></article>`}).join('')}</div>`:'<div class="admin-empty">Ainda não há pedidos pagos. Pedidos com Pix pendente não entram na expedição.</div>');
-    box.querySelectorAll('.admin-fulfillment-form').forEach(form=>form.onsubmit=async event=>{event.preventDefault();const button=form.querySelector('button'),feedback=form.querySelector('.admin-feedback');button.disabled=true;feedback.textContent='Salvando...';try{const data=Object.fromEntries(new FormData(form));await api('/api/admin/fulfillment','PATCH',{order_id:form.dataset.orderId,...data});feedback.textContent='Dados da expedição salvos.';}catch(error){feedback.textContent=error.message;}finally{button.disabled=false;}});
+    const { orders: items } = await api('/api/admin/fulfillment');
+    box.innerHTML = `
+      <div class="adm-sec-head"><div><h2>Expedição e NF-e</h2><p>${items.length} pedido(s) com pagamento confirmado</p></div></div>
+      <div class="adm-tip">
+        <strong>Fluxo fiscal e envio da Lucof</strong>
+        Confira o pedido pago, emita a NF-e pelo MarketUP (CNPJ 63.160.079/0001-38) e compre a etiqueta no Melhor Envio. Depois registre abaixo a chave da nota e o rastreio.<br>
+        <a href="https://marketup.com" target="_blank" rel="noopener">Abrir MarketUP ↗</a> · <a href="https://melhorenvio.com.br" target="_blank" rel="noopener">Abrir Melhor Envio ↗</a>
+      </div>
+      ${items.length ? `<div class="adm-stack">${items.map(o => {
+        const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
+        return `<article class="adm-order-card">
+          <div class="adm-order-head">
+            <h3>Pedido #${esc(o.id.slice(0, 10))}</h3>
+            <span class="adm-status ${o.invoice_key ? 'pago' : 'pendente'}">${o.invoice_key ? 'NF-e registrada' : 'NF-e pendente'}</span>
+          </div>
+          <div class="adm-order-meta">
+            <span><strong>${esc(o.customer_name)}</strong> (${esc(o.customer_email)})</span>
+            ${phone ? `<a class="adm-wa-link" href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp ${esc(phone)}</a>` : ''}
+            <span>Pago: <strong>${money(o.total_cents)}</strong></span>
+          </div>
+          <ul class="adm-order-items">${(o.items || []).map(p => `<li>${esc(p.quantity)} × ${esc(p.title)} — ${money(p.unit_price_cents * p.quantity)}</li>`).join('')}</ul>
+          <div class="adm-order-addr">${esc(o.address.recipient)} · ${esc(o.address.street)}, ${esc(o.address.number)}${o.address.complement ? ', ' + esc(o.address.complement) : ''} · ${esc(o.address.neighborhood)} · ${esc(o.address.city)}/${esc(o.address.state)} · CEP ${esc(o.address.cep)}</div>
+          <form class="adm-form-stack" data-fid="${esc(o.id)}">
+            <label>CPF/CNPJ do destinatário<input name="tax_number" inputmode="numeric" maxlength="18" value="${esc(o.address.tax_number || '')}" required></label>
+            <label>Número da NF-e<input name="invoice_number" inputmode="numeric" maxlength="9" value="${esc(o.invoice_number || '')}" placeholder="Ex.: 1234"></label>
+            <label>Chave de acesso NF-e (44 dígitos)<input name="invoice_key" inputmode="numeric" maxlength="44" value="${esc(o.invoice_key || '')}"></label>
+            <label>Transportadora<input name="carrier" maxlength="80" value="${esc(o.carrier || '')}" placeholder="Ex.: Correios"></label>
+            <label>Código de rastreio<input name="tracking_number" maxlength="80" value="${esc(o.tracking_number || '')}" placeholder="Ex.: AA123456789BR"></label>
+            <div style="display:flex;align-items:flex-end"><button type="submit" class="adm-btn primary" style="width:100%">Salvar expedição</button></div>
+            <p class="adm-feedback" style="grid-column:1/-1;margin:0" role="status"></p>
+          </form>
+        </article>`;
+      }).join('')}</div>` : '<div class="adm-empty">Ainda não há pedidos pagos aguardando expedição.</div>'}`;
+    box.querySelectorAll('[data-fid]').forEach(form => form.onsubmit = async e => {
+      e.preventDefault();
+      const btn = form.querySelector('button'), fb = form.querySelector('.adm-feedback');
+      btn.disabled = true; fb.textContent = 'Salvando...';
+      try {
+        await api('/api/admin/fulfillment', 'PATCH', { order_id: form.dataset.fid, ...Object.fromEntries(new FormData(form)) });
+        fb.className = 'adm-feedback'; fb.textContent = 'Dados da expedição salvos!';
+      } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
+      finally { btn.disabled = false; }
+    });
   }
-  async function alerts() {
-    const {alerts:items,whatsapp_configured:configured}=await api('/api/admin/checkout-alerts');
-    box.innerHTML=section('Falhas de compra',`${items.length} tentativas recentes`) + `<div class="admin-tip"><strong>Envio ao WhatsApp da loja: ${configured?'configurado':'aguardando configuração'}</strong><p>As tentativas ficam registradas aqui mesmo quando o envio ao WhatsApp não estiver disponível.</p></div>` + (items.length?`<div class="admin-grid">${items.map(item=>{const d=item.details||{},phone=String(d.customer_whatsapp||'').replace(/\D/g,'');return `<article class="admin-card"><div class="admin-order-head"><h3>${esc(item.reason)}</h3><span class="admin-status">${esc(item.delivery_status==='accepted'?'Aceito pelo WhatsApp':item.delivery_status==='failed'?'Envio falhou':'Pendente de envio')}</span></div><p><strong>${esc(d.customer_name)}</strong> · ${esc(d.customer_email)} · ${phone?`<a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">${esc(phone)}</a>`:'WhatsApp não informado'}</p><p>${date(item.created_at)} · Total <strong>${money(Number(d.total_cents||0))}</strong> · Pedido ${esc(item.order_id?.slice(0,12)||'não criado')}</p><ul class="order-items">${(d.items||[]).map(p=>`<li>${esc(p.quantity)} × ${esc(p.title)}</li>`).join('')}</ul></article>`}).join('')}</div>`:'<div class="admin-empty">Nenhuma falha registrada ainda.</div>');
+
+  // ==================== 5. USERS ====================
+  async function users() {
+    const { users: items, current_user_id: currentId } = await api('/api/admin/users');
+    const stMap = { aprovado: 'Ativo', pendente: 'Pendente', recusado: 'Recusado', removido: 'Removido' };
+    box.innerHTML = `
+      <div class="adm-sec-head"><div><h2>Clientes e Usuários</h2><p>${items.filter(i => i.approval_status !== 'removido').length} ativos · ${items.filter(i => i.approval_status === 'removido').length} removidos</p></div></div>
+      <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Usuário</th><th>Situação</th><th>Categoria</th><th>Ações</th></tr></thead><tbody>
+        ${items.map(u => {
+          const active = u.approval_status === 'aprovado';
+          const roleCell = active
+            ? `<select data-urole="${u.id}">${Object.entries(roleLabels).filter(([k]) => k !== 'revendedor').map(([k, l]) => `<option value="${k}" ${u.role === k || (u.role === 'revendedor' && k === 'revendedor_base') ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+            : esc(roleLabels[u.role] || u.role);
+          const actions = active
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="adm-btn dark sm" data-usave="${u.id}">Salvar</button><button class="adm-btn ghost sm" data-ureset="${u.id}" ${u.id === currentId ? 'disabled' : ''}>Nova senha</button><button class="adm-btn danger sm" data-uremove="${u.id}" ${u.id === currentId ? 'disabled' : ''}>Remover</button></div>`
+            : u.approval_status === 'removido' ? `<button class="adm-btn success sm" data-urestore="${u.id}">Restaurar</button>`
+            : u.approval_status === 'pendente' ? `<button class="adm-btn primary sm" data-open="requests">Analisar</button>` : '—';
+          return `<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td><span class="adm-status ${esc(u.approval_status)}">${stMap[u.approval_status] || esc(u.approval_status)}</span></td><td>${roleCell}</td><td>${actions}</td></tr>`;
+        }).join('')}
+      </tbody></table></div>
+      <p class="adm-feedback" id="adm-users-fb" role="status"></p>`;
+    const fb = box.querySelector('#adm-users-fb');
+    box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => load(b.dataset.open));
+    box.querySelectorAll('[data-usave]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await api('/api/admin/users/role', 'PATCH', { user_id: Number(b.dataset.usave), role: box.querySelector(`[data-urole="${b.dataset.usave}"]`).value }); fb.textContent = 'Categoria atualizada!'; }
+      catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
+      finally { b.disabled = false; }
+    });
+    box.querySelectorAll('[data-ureset]').forEach(b => b.onclick = async () => {
+      const id = Number(b.dataset.ureset), u = items.find(x => x.id === id);
+      if (!confirm(`Gerar nova senha temporária para ${u.name} (${u.email})?`)) return;
+      b.disabled = true;
+      try { const r = await api('/api/admin/users/reset-password', 'POST', { user_id: id }); fb.textContent = `Nova senha temporária para ${r.email}: ${r.temporary_password}`; }
+      catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
+      finally { b.disabled = false; }
+    });
+    box.querySelectorAll('[data-uremove]').forEach(b => b.onclick = async () => {
+      const id = Number(b.dataset.uremove), u = items.find(x => x.id === id);
+      if (!confirm(`Remover ${u.name}?`)) return;
+      b.disabled = true;
+      try { await api('/api/admin/users/remove', 'PATCH', { user_id: id }); await users(); }
+      catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; b.disabled = false; }
+    });
+    box.querySelectorAll('[data-urestore]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await api('/api/admin/users/restore', 'PATCH', { user_id: Number(b.dataset.urestore) }); await users(); }
+      catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; b.disabled = false; }
+    });
   }
-  async function telegram() {
-    const {configured,setup_ready:setupReady,bot_username:botUsername,notifications:items}=await api('/api/admin/telegram-notifications');
-    const pending=items.filter(item=>item.delivery_status==='pending'||item.delivery_status==='failed').length;
-    const events={pedido_iniciado:'Pedido iniciado · pagamento pendente',pagamento_aprovado:'Pagamento aprovado',pagamento_recusado:'Pagamento recusado',pedido_cancelado:'Pedido cancelado',pagamento_reembolsado:'Pagamento reembolsado',falha_checkout:'Falha ao iniciar pagamento',pagamento_indisponivel:'Pagamento indisponível'};
-    const setup=!configured?`<div class="admin-tip telegram-setup"><strong>Conectar @chatCRdev_bot</strong><p>Insira o token do bot diretamente aqui. Ele será protegido no servidor e nunca será mostrado novamente. Depois, abra o link de vinculação no Telegram da conta que receberá os avisos e toque em Iniciar.</p>${setupReady?'<form id="telegram-setup-form"><label>Token do bot<input type="password" name="bot_token" autocomplete="off" required placeholder="Token fornecido pelo BotFather"></label><button type="submit">Gerar link de vinculação</button></form><div id="telegram-link"></div><button type="button" id="telegram-confirm" hidden>Já iniciei o bot · Confirmar conexão</button>':'<p>A proteção do bot está sendo preparada na hospedagem.</p>'}</div>`:'';
-    box.innerHTML=section('Alertas no Telegram',`${items.length} eventos recentes`) + `<div class="admin-tip"><strong>Bot do Telegram: ${configured?'conectado':botUsername?'aguardando vinculação':'aguardando conexão'}</strong><p>${configured?'Os avisos são enviados ao chat configurado quando o pedido muda de situação.':'Os eventos ficam registrados aqui até a conexão estar ativa.'}</p>${configured?'<button type="button" id="test-telegram">Enviar mensagem de teste</button>':''}${configured&&pending?'<button type="button" id="retry-telegram">Reenviar pendentes ('+pending+')</button>':''}</div>` + setup + (items.length?`<div class="admin-grid">${items.map(item=>{const d=item.details||{},phone=String(d.customer_whatsapp||'').replace(/\D/g,'');return `<article class="admin-card"><div class="admin-order-head"><h3>${esc(events[item.event]||item.event)}</h3><span class="admin-status">${esc(item.delivery_status==='accepted'?'Aceito pelo Telegram':item.delivery_status==='failed'?'Envio falhou':'Aguardando envio')}</span></div><p><strong>${esc(d.customer_name)}</strong> · ${phone?`<a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">${esc(phone)}</a>`:'WhatsApp não informado'}</p><p>${date(item.created_at)} · Pedido ${esc(item.order_id?.slice(0,12)||'')} · Total <strong>${money(Number(d.total_cents||0))}</strong></p><ul class="order-items">${(d.items||[]).map(p=>`<li>${esc(p.quantity)} × ${esc(p.title)}</li>`).join('')}</ul></article>`}).join('')}</div>`:'<div class="admin-empty">Ainda não há eventos de compra registrados para o Telegram.</div>') + '<p class="admin-feedback" id="admin-feedback" role="status"></p>';
-    const testButton=box.querySelector('#test-telegram');
-    if(testButton) testButton.onclick=async()=>{testButton.disabled=true;try{await api('/api/admin/telegram/test','POST',{});box.querySelector('#admin-feedback').textContent='Mensagem de teste enviada. Confira o @chatCRdev_bot.';}catch(error){box.querySelector('#admin-feedback').textContent=error.message;}finally{testButton.disabled=false;}};
-    const setupForm=box.querySelector('#telegram-setup-form');
-    if(setupForm) setupForm.onsubmit=async event=>{event.preventDefault();const button=setupForm.querySelector('button'),input=setupForm.elements.namedItem('bot_token');button.disabled=true;try{const result=await api('/api/admin/telegram/setup','POST',{bot_token:input.value});input.value='';box.querySelector('#telegram-link').innerHTML=`<p><a href="${esc(result.start_url)}" target="_blank" rel="noopener noreferrer">Abrir @${esc(result.bot_username)} no Telegram →</a></p><p>O link expira em 20 minutos.</p>`;box.querySelector('#telegram-confirm').hidden=false;box.querySelector('#admin-feedback').textContent='Abra o link na conta que receberá os alertas e toque em Iniciar.';}catch(error){box.querySelector('#admin-feedback').textContent=error.message;}finally{button.disabled=false;}};
-    const confirmButton=box.querySelector('#telegram-confirm');
-    if(confirmButton) confirmButton.onclick=async()=>{confirmButton.disabled=true;try{await api('/api/admin/telegram/confirm','POST',{});await telegram();box.querySelector('#admin-feedback').textContent='Conexão confirmada. Confira a mensagem de teste no Telegram.';}catch(error){box.querySelector('#admin-feedback').textContent=error.message;confirmButton.disabled=false;}};
-    const retry=box.querySelector('#retry-telegram');
-    if(retry) retry.onclick=async()=>{retry.disabled=true;try{const result=await api('/api/admin/telegram/retry','POST',{});await telegram();box.querySelector('#admin-feedback').textContent=`${result.processed} evento(s) processado(s).`;}catch(error){box.querySelector('#admin-feedback').textContent=error.message;retry.disabled=false;}};
+
+  // ==================== 6. REQUESTS ====================
+  async function requests() {
+    const { requests: items } = await api('/api/admin/requests');
+    box.innerHTML = `<div class="adm-sec-head"><div><h2>Solicitações de acesso</h2><p>${items.length} aguardando análise</p></div></div>` +
+      (items.length ? `<div class="adm-stack">${items.map(r => `<article class="adm-card" data-req="${r.id}"><div class="adm-order-head"><h3>${esc(r.name)}</h3><span class="adm-status pendente">${esc(reqTypes[r.requested_role] || r.requested_role)}</span></div><p style="margin:0 0 12px;color:#6b6257;font-size:13px">${esc(r.email)} · ${dateFmt(r.created_at)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${r.requested_role === 'revendedor' ? `<select data-rrole="${r.id}"><option value="revendedor_base">Revendedor Base</option><option value="revendedor_premium">Revendedor Premium</option></select>` : ''}<button class="adm-btn success sm" data-rdec="aprovar" data-rid="${r.id}">Aprovar</button><button class="adm-btn danger sm" data-rdec="recusar" data-rid="${r.id}">Recusar</button></div></article>`).join('')}</div>` : '<div class="adm-empty">Nenhuma solicitação pendente.</div>') + '<p class="adm-feedback" id="adm-req-fb" role="status"></p>';
+    box.querySelectorAll('[data-rdec]').forEach(b => b.onclick = async () => {
+      const id = Number(b.dataset.rid), decision = b.dataset.rdec;
+      const role = box.querySelector(`[data-rrole="${id}"]`)?.value || 'administrador';
+      b.disabled = true;
+      try { await api('/api/admin/users/review', 'PATCH', { user_id: id, decision, role }); await refreshBadges(); await requests(); }
+      catch (err) { box.querySelector('#adm-req-fb').textContent = err.message; b.disabled = false; }
+    });
   }
+
+  // ==================== 7. REVIEWS ====================
+  async function reviews() {
+    const { reviews: items } = await api('/api/admin/reviews');
+    const pending = items.filter(i => i.status === 'pendente').length;
+    box.innerHTML = `<div class="adm-sec-head"><div><h2>Avaliações de clientes</h2><p>${pending} aguardando análise · ${items.length} no total</p></div></div>` +
+      (items.length ? `<div class="adm-grid">${items.map(r => `<article class="adm-card"><div class="adm-order-head"><h3>${esc(r.product_title)}</h3><span class="adm-status ${esc(r.status)}">${esc(r.status)}</span></div><p style="margin:0 0 4px;font-size:13px;color:#6b6257"><strong>${esc(r.name)}</strong> · ${esc(r.email)} · ${dateFmt(r.created_at)}</p><div class="adm-stars">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating))))}</div><p style="font-size:14px;line-height:1.5">${esc(r.comment)}</p>${Array.isArray(r.media) && r.media.length ? `<div class="adm-review-media">${r.media.map(m => m.kind === 'video' ? `<video controls playsinline src="${esc(m.url)}"></video>` : `<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt=""></a>`).join('')}</div>` : ''}${r.status === 'pendente' ? `<div style="display:flex;gap:8px;margin-top:10px"><button class="adm-btn success sm" data-rev="${r.id}" data-dec="aprovado">Aprovar</button><button class="adm-btn danger sm" data-rev="${r.id}" data-dec="recusado">Recusar</button></div>` : ''}</article>`).join('')}</div>` : '<div class="adm-empty">Nenhuma avaliação enviada pelo site ainda.</div>') + '<p class="adm-feedback" id="adm-rev-fb" role="status"></p>';
+    box.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await api('/api/admin/reviews', 'PATCH', { id: Number(b.dataset.rev), decision: b.dataset.dec }); await refreshBadges(); await reviews(); }
+      catch (err) { box.querySelector('#adm-rev-fb').textContent = err.message; b.disabled = false; }
+    });
+  }
+
+  // ==================== 8. PAYMENT / TELEGRAM / ALERTS ====================
   async function payment() {
-    const status=await api('/api/admin/payment-status');
-    const checks={token:'Access Token do Mercado Pago',webhook_secret:'Assinatura do Webhook',public_url:'Domínio HTTPS',shipping:'Frete grátis',catalog:'Catálogo aprovado',enabled:'Checkout habilitado'};
-    box.innerHTML=section('Mercado Pago','Acompanhe o que falta para liberar pagamentos reais.')+`<div class="admin-card"><ul class="admin-payment-list">${Object.entries(checks).map(([key,label])=>`<li><span>${label}</span><strong class="${status[key]?'ready':'pending'}">${status[key]?'Configurado':'Pendente'}</strong></li>`).join('')}</ul><p>Cartão, Pix e boleto serão apresentados no Checkout Pro conforme a conta Mercado Pago. Tokens e chaves ficam protegidos no servidor.</p></div>`;
+    const s = await api('/api/admin/payment-status');
+    const checks = { token: 'Access Token do Mercado Pago', webhook_secret: 'Assinatura do Webhook', public_url: 'Domínio HTTPS', shipping: 'Frete grátis', catalog: 'Catálogo aprovado', enabled: 'Checkout habilitado' };
+    box.innerHTML = `<div class="adm-sec-head"><div><h2>Mercado Pago</h2><p>Status da integração de pagamentos reais da loja.</p></div></div><div class="adm-card"><ul class="adm-pay-list">${Object.entries(checks).map(([k, l]) => `<li><span>${l}</span><span class="adm-status ${s[k] ? 'pago' : 'pendente'}">${s[k] ? 'Configurado' : 'Pendente'}</span></li>`).join('')}</ul></div>`;
   }
+
+  async function telegram() {
+    const { configured, setup_ready: setupReady, bot_username: botUsername, notifications: items } = await api('/api/admin/telegram-notifications');
+    const pending = items.filter(i => i.delivery_status === 'pending' || i.delivery_status === 'failed').length;
+    box.innerHTML = `<div class="adm-sec-head"><div><h2>Alertas no Telegram</h2><p>Notificações em tempo real de vendas, cadastros e avaliações.</p></div></div>
+      <div class="adm-tip"><strong>Bot: ${configured ? 'Conectado (@' + esc(botUsername || 'chatCRdev_bot') + ')' : 'Aguardando conexão'}</strong>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${configured ? '<button type="button" class="adm-btn dark sm" id="tg-test">Enviar teste</button>' : ''}${configured && pending ? `<button type="button" class="adm-btn primary sm" id="tg-retry">Reenviar pendentes (${pending})</button>` : ''}</div></div>
+      ${!configured && setupReady ? '<div class="adm-card" style="margin-bottom:16px"><form id="tg-setup" class="adm-form-stack"><label>Token do bot (@chatCRdev_bot)<input type="password" name="bot_token" required placeholder="Token do BotFather"></label><div style="display:flex;align-items:flex-end"><button type="submit" class="adm-btn primary">Gerar link de vinculação</button></div></form><div id="tg-link"></div><button type="button" class="adm-btn success sm" id="tg-confirm" hidden style="margin-top:8px">Confirmar conexão</button></div>' : ''}
+      <p class="adm-feedback" id="tg-fb" role="status"></p>
+      ${items.length ? `<div class="adm-grid">${items.map(i => `<article class="adm-card"><div class="adm-order-head"><h3>${esc(i.event.replaceAll('_', ' '))}</h3><span class="adm-status ${i.delivery_status === 'accepted' ? 'pago' : 'pendente'}">${esc(i.delivery_status)}</span></div><p style="font-size:13px;color:#6b6257;margin:0">${dateFmt(i.created_at)} · ${esc(i.details?.customer_name || '')}</p></article>`).join('')}</div>` : '<div class="adm-empty">Nenhum evento registrado ainda.</div>'}`;
+    const fb = box.querySelector('#tg-fb');
+    const tb = box.querySelector('#tg-test');
+    if (tb) tb.onclick = async () => { tb.disabled = true; try { await api('/api/admin/telegram/test', 'POST', {}); fb.textContent = 'Mensagem de teste enviada!'; } catch (e) { fb.textContent = e.message; } finally { tb.disabled = false; } };
+    const rb = box.querySelector('#tg-retry');
+    if (rb) rb.onclick = async () => { rb.disabled = true; try { const r = await api('/api/admin/telegram/retry', 'POST', {}); fb.textContent = `${r.processed} reenviado(s).`; await telegram(); } catch (e) { fb.textContent = e.message; rb.disabled = false; } };
+    const sf = box.querySelector('#tg-setup');
+    if (sf) sf.onsubmit = async e => { e.preventDefault(); try { const r = await api('/api/admin/telegram/setup', 'POST', { bot_token: sf.bot_token.value }); box.querySelector('#tg-link').innerHTML = `<p><a href="${esc(r.start_url)}" target="_blank" rel="noopener">Abrir @${esc(r.bot_username)} →</a></p>`; box.querySelector('#tg-confirm').hidden = false; } catch (err) { fb.textContent = err.message; } };
+    const cb = box.querySelector('#tg-confirm');
+    if (cb) cb.onclick = async () => { try { await api('/api/admin/telegram/confirm', 'POST', {}); await telegram(); } catch (err) { fb.textContent = err.message; } };
+  }
+
+  async function alerts() {
+    const { alerts: items } = await api('/api/admin/checkout-alerts');
+    box.innerHTML = `<div class="adm-sec-head"><div><h2>Falhas de compra</h2><p>${items.length} registro(s) recente(s)</p></div></div>` +
+      (items.length ? `<div class="adm-grid">${items.map(a => `<article class="adm-card"><div class="adm-order-head"><h3>${esc(a.reason)}</h3><span class="adm-status erro_pagamento">${esc(a.delivery_status)}</span></div><p style="font-size:13px;color:#6b6257">${esc(a.details?.customer_name || '')} · ${dateFmt(a.created_at)} · ${money(a.details?.total_cents || 0)}</p></article>`).join('')}</div>` : '<div class="adm-empty">Nenhuma falha de compra registrada.</div>');
+  }
+
+  // ==================== ROUTER & INIT ====================
   async function load(tab) {
-    selectTab(tab);box.textContent='Carregando...';
-    try {await ({overview,requests,users,reviews,orders,fulfillment,alerts,telegram,payment}[tab]||overview)();}
-    catch(error) {box.innerHTML=`<div class="admin-empty" role="alert">${esc(error.message)}</div>`;}
+    selectTab(tab);
+    box.innerHTML = '<div class="adm-loading">Carregando...</div>';
+    try {
+      await ({ overview, orders: ordersView, products: productsView, fulfillment, users, requests, reviews, payment, telegram, alerts }[tab] || overview)();
+    } catch (error) {
+      box.innerHTML = `<div class="adm-empty" role="alert">${esc(error.message)}</div>`;
+    }
   }
-  tabs.forEach(button=>button.onclick=()=>load(button.dataset.tab));
-  api('/api/me').then(data=>{if(data.user?.role!=='administrador'||data.user.approval_status!=='aprovado'){location.href='../conta/index.html';return}csrf=data.csrf;refreshCount().then(()=>load('overview')).catch(error=>box.textContent=error.message)}).catch(error=>box.textContent=error.message);
+  tabs.forEach(b => b.onclick = () => load(b.dataset.tab));
+
+  api('/api/me').then(data => {
+    if (data.user?.role !== 'administrador' || data.user.approval_status !== 'aprovado') {
+      location.href = '../conta/index.html';
+      return;
+    }
+    csrf = data.csrf;
+    userNameEl.textContent = `${data.user.name} · Administrador`;
+    load('overview');
+  }).catch(err => {
+    box.innerHTML = `<div class="adm-empty" role="alert">${esc(err.message)}</div>`;
+  });
 })();

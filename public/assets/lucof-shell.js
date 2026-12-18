@@ -81,9 +81,17 @@
   let catalogSlugs = null;
   async function loadCatalog() {
     if (catalogCache) return catalogCache;
-    const res = await fetch(root + 'catalog.json', { cache: 'no-store' });
-    if (!res.ok) throw Error('Catálogo indisponível');
-    catalogCache = await res.json();
+    let data = null;
+    try {
+      const apiRes = await fetch(root + 'api/catalog', { cache: 'no-store' });
+      if (apiRes.ok) { const j = await apiRes.json(); data = j.flat; }
+    } catch {}
+    if (!data) {
+      const res = await fetch(root + 'catalog.json', { cache: 'no-store' });
+      if (!res.ok) throw Error('Catálogo indisponível');
+      data = await res.json();
+    }
+    catalogCache = data;
     catalogSlugs = new Set(catalogCache.map(x => x.slug));
     const cart = readCart();
     let changed = false;

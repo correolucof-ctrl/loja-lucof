@@ -154,5 +154,5 @@ function render(){
     }catch(error){list.querySelector('#checkout-message').textContent=error.message||'Pagamento indisponível.';button.disabled=false;button.textContent='Confirmar pedido';}
   });
 }
-fetch(root+'catalog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{catalog=data;render();loadAccount()}).catch(()=>{list.textContent='Não foi possível carregar o catálogo.'});
+fetch(root+'api/catalog',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('fallback');return r.json()}).then(d=>d.flat).catch(()=>fetch(root+'catalog.json',{cache:'no-store'}).then(r=>r.json())).then(data=>{catalog=data;render();loadAccount()}).catch(()=>{list.textContent='Não foi possível carregar o catálogo.'});
 })();
