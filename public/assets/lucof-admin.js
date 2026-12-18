@@ -114,6 +114,7 @@
     users: 'Clientes e Usuários',
     requests: 'Solicitações de acesso',
     reviews: 'Avaliações',
+    melhorenvio: 'Melhor Envio',
     payment: 'Mercado Pago',
     telegram: 'Alertas Telegram',
     alerts: 'Falhas de compra',
@@ -611,17 +612,42 @@
 
   // ==================== 4. FULFILLMENT ====================
   async function fulfillment() {
-    const { orders: items } = await api('/api/admin/fulfillment');
+    const { orders: items, melhor_envio_configured: meReady } = await api('/api/admin/fulfillment');
     box.innerHTML = `
       <div class="adm-sec-head"><div><h2>Expedição e NF-e</h2><p>${items.length} pedido(s) pagos prontos para separação, entrega local ou envio nacional</p></div></div>
       <div class="adm-tip">
         <strong>Fluxo de entrega da Lucof (Região Metropolitana + Nacional)</strong>
         • <strong>🛵 Entrega própria Lucof:</strong> Goiânia, Aparecida de Goiânia, Senador Canedo, Trindade, Goianira e Hidrolândia — imprima o romaneio e envie a rota ao entregador pelo WhatsApp.<br>
-        • <strong>📦 Envio nacional:</strong> emita a NF-e no <a href="https://marketup.com" target="_blank" rel="noopener">MarketUP ↗</a> (CNPJ 63.160.079/0001-38) e gere a etiqueta no <a href="https://melhorenvio.com.br" target="_blank" rel="noopener">Melhor Envio ↗</a>.
+        • <strong>📦 Envio nacional:</strong> emita a NF-e no <a href="https://marketup.com" target="_blank" rel="noopener">MarketUP ↗</a> (CNPJ 63.160.079/0001-38) e cote/gere a etiqueta direto abaixo via <strong>Melhor Envio</strong>.
       </div>
       ${items.length ? `<div class="adm-stack">${items.map(o => {
         const phone = String(o.customer_whatsapp || '').replace(/\D/g, '');
         const local = isLocalDelivery(o.address);
+        const me = o.me_shipment;
+        const meBlock = meReady ? `<div class="adm-me-box" data-me-box="${esc(o.id)}">
+          <div class="adm-me-head">
+            <strong>📬 Melhor Envio — Cotação e Etiqueta Automática</strong>
+            ${me ? `<span class="adm-status ${me.status === 'generated' ? 'pago' : 'pendente'}">${me.status === 'generated' ? 'Etiqueta gerada' : 'No carrinho Melhor Envio'}</span>` : ''}
+          </div>
+          ${me?.status === 'generated'
+            ? `<div class="adm-me-actions">
+                <span>Serviço: <strong>${esc(me.service_name || '')}</strong>${me.tracking ? ` · Rastreio: <code>${esc(me.tracking)}</code>` : ''}</span>
+                <button type="button" class="adm-btn primary sm" data-me-print="${esc(o.id)}">🖨 Abrir PDF da etiqueta</button>
+              </div>`
+            : `<div class="adm-me-dims">
+                <label>Peso (kg)<input type="number" step="0.1" min="0.1" max="30" value="0.3" data-me-w></label>
+                <label>Larg (cm)<input type="number" min="11" max="100" value="16" data-me-wd></label>
+                <label>Alt (cm)<input type="number" min="2" max="100" value="11" data-me-h></label>
+                <label>Comp (cm)<input type="number" min="16" max="100" value="16" data-me-l></label>
+                <button type="button" class="adm-btn dark sm" data-me-quote="${esc(o.id)}">Cotar frete</button>
+              </div>
+              <div class="adm-me-quotes" data-me-quotes="${esc(o.id)}"></div>
+              <div class="adm-me-actions">
+                ${me?.status === 'cart' ? `<button type="button" class="adm-btn primary sm" data-me-buy="${esc(o.id)}" data-me-price="${Number(me.price_cents || 0)}" data-me-svc="${esc(me.service_name || '')}">2. Pagar com saldo (${money(me.price_cents || 0)}) e gerar PDF</button>` : ''}
+              </div>`}
+          <p class="adm-feedback" data-me-fb="${esc(o.id)}" role="status"></p>
+        </div>`
+          : (!local ? `<div class="adm-me-box"><div class="adm-me-head"><strong>📬 Gerar etiqueta automática pelo Melhor Envio</strong><button type="button" class="adm-btn primary sm" data-open="melhorenvio">Conectar Melhor Envio →</button></div><p style="margin:0;font-size:12px;color:#39507a">Conecte seu token pessoal na aba Melhor Envio para cotar fretes e gerar etiquetas em PDF com 1 clique.</p></div>` : '');
         return `<article class="adm-order-card">
           <div class="adm-order-head">
             <h3>Pedido #${esc(o.id.slice(0, 10))}</h3>
@@ -644,6 +670,7 @@
             ${o.address.tax_number ? `<button type="button" class="adm-btn ghost sm" data-fcopy="${esc(o.address.tax_number)}">📋 Copiar CPF/CNPJ</button>` : ''}
             <button type="button" class="adm-btn ghost sm" data-fcopy="${esc(formatAddressLine(o.address))}">📋 Copiar endereço</button>
           </div>
+          ${meBlock}
           <form class="adm-form-stack" data-fid="${esc(o.id)}">
             <label>Tipo de envio
               <select name="delivery_mode" data-fmode="${esc(o.id)}">
@@ -661,6 +688,7 @@
           </form>
         </article>`;
       }).join('')}</div>` : '<div class="adm-empty">Ainda não há pedidos pagos aguardando expedição.</div>'}`;
+    box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => load(b.dataset.open));
     box.querySelectorAll('[data-fprint]').forEach(btn => btn.onclick = () => {
       const target = items.find(x => x.id === btn.dataset.fprint);
       if (target) printOrderDocument(target, btn.dataset.mode);
@@ -670,6 +698,58 @@
       const form = sel.closest('form');
       if (sel.value === 'local' && form.carrier) form.carrier.value = 'Entrega própria Lucof';
       else if (sel.value === 'carrier' && form.carrier?.value === 'Entrega própria Lucof') form.carrier.value = '';
+    });
+    box.querySelectorAll('[data-me-quote]').forEach(btn => btn.onclick = async () => {
+      const oid = btn.dataset.meQuote;
+      const card = box.querySelector(`[data-me-box="${oid}"]`);
+      const qHost = card.querySelector(`[data-me-quotes="${oid}"]`);
+      const fb = card.querySelector(`[data-me-fb="${oid}"]`);
+      const dims = {
+        weight_kg: Number(card.querySelector('[data-me-w]').value || 0.3),
+        width_cm: Number(card.querySelector('[data-me-wd]').value || 16),
+        height_cm: Number(card.querySelector('[data-me-h]').value || 11),
+        length_cm: Number(card.querySelector('[data-me-l]').value || 16),
+      };
+      btn.disabled = true; fb.className = 'adm-feedback'; fb.textContent = 'Consultando transportadoras no Melhor Envio...';
+      try {
+        const { quotes } = await api('/api/admin/melhor-envio/quote', 'POST', { order_id: oid, ...dims });
+        if (!quotes.length) { qHost.innerHTML = ''; fb.textContent = 'Nenhuma transportadora disponível para este CEP/dimensões.'; return; }
+        fb.textContent = `${quotes.length} opção(ões) encontrada(s). Escolha uma e envie para o carrinho do Melhor Envio:`;
+        qHost.innerHTML = quotes.map((q, i) => `<label class="adm-me-quote"><span><input type="radio" name="meq-${esc(oid)}" value="${q.service_id}" data-qname="${esc(q.name)}" data-qprice="${q.price_cents}" ${i === 0 ? 'checked' : ''}><span>${esc(q.name)} · <strong>${q.delivery_days} dias úteis</strong></span></span><strong>${money(q.price_cents)}</strong></label>`).join('') + `<button type="button" class="adm-btn dark sm" data-me-add="${esc(oid)}" style="margin-top:6px;width:max-content">1. Enviar para o carrinho do Melhor Envio</button>`;
+        qHost.querySelector(`[data-me-add="${oid}"]`).onclick = async addBtn => {
+          const sel = qHost.querySelector(`input[name="meq-${oid}"]:checked`);
+          if (!sel) return;
+          addBtn.target.disabled = true; fb.textContent = 'Enviando pedido ao Melhor Envio...';
+          try {
+            await api('/api/admin/melhor-envio/cart', 'POST', { order_id: oid, service_id: Number(sel.value), service_name: sel.dataset.qname, price_cents: Number(sel.dataset.qprice), ...dims });
+            await fulfillment();
+          } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; addBtn.target.disabled = false; }
+        };
+      } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
+      finally { btn.disabled = false; }
+    });
+    box.querySelectorAll('[data-me-buy]').forEach(btn => btn.onclick = async () => {
+      const oid = btn.dataset.meBuy;
+      const price = Number(btn.dataset.mePrice || 0);
+      const svc = btn.dataset.meSvc || 'Melhor Envio';
+      if (!confirm(`Confirmar compra da etiqueta (${svc}) por ${money(price)} usando o saldo da sua carteira Melhor Envio?`)) return;
+      const fb = box.querySelector(`[data-me-fb="${oid}"]`);
+      btn.disabled = true; fb.className = 'adm-feedback'; fb.textContent = 'Pagando e gerando PDF da etiqueta...';
+      try {
+        const res = await api('/api/admin/melhor-envio/checkout', 'POST', { order_id: oid });
+        if (res.print_url) window.open(res.print_url, '_blank', 'noopener');
+        await fulfillment();
+      } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; btn.disabled = false; }
+    });
+    box.querySelectorAll('[data-me-print]').forEach(btn => btn.onclick = async () => {
+      const oid = btn.dataset.mePrint;
+      const fb = box.querySelector(`[data-me-fb="${oid}"]`);
+      btn.disabled = true;
+      try {
+        const res = await api('/api/admin/melhor-envio/print', 'POST', { order_id: oid });
+        window.open(res.url, '_blank', 'noopener');
+      } catch (err) { fb.className = 'adm-feedback err'; fb.textContent = err.message; }
+      finally { btn.disabled = false; }
     });
     box.querySelectorAll('[data-fid]').forEach(form => form.onsubmit = async e => {
       e.preventDefault();
@@ -762,7 +842,97 @@
     });
   }
 
-  // ==================== 8. PAYMENT / TELEGRAM / ALERTS ====================
+  // ==================== 8. MELHOR ENVIO / PAYMENT / TELEGRAM / ALERTS ====================
+  async function melhorenvio() {
+    const data = await api('/api/admin/melhor-envio/settings');
+    const s = data.sender || {};
+    box.innerHTML = `
+      <div class="adm-sec-head">
+        <div><h2>Integração Melhor Envio</h2><p>Conecte sua conta do Melhor Envio para cotar fretes e gerar etiquetas em PDF direto na aba Expedição.</p></div>
+        <span class="adm-status ${data.configured ? 'pago' : 'pendente'}">${data.configured ? 'Conectado' : 'Aguardando token'}</span>
+      </div>
+      <div class="adm-tip">
+        <strong>Como pegar seu Token pessoal do Melhor Envio (leva 30 segundos)</strong>
+        1. Acesse <a href="https://melhorenvio.com.br/portal/integracoes/permissoes-de-acesso" target="_blank" rel="noopener">Melhor Envio → Permissões de Acesso ↗</a> na conta que você deseja usar.<br>
+        2. Clique em <strong>Gerar novo token</strong>, dê o nome <code>Loja Lucof</code>, marque as permissões de <em>Carrinho, Compras, Envio, Impressão e Cotação</em> e cole o token abaixo. Ele fica criptografado no servidor e nunca é exibido novamente.
+        ${data.configured ? `<div style="margin-top:8px">Conta conectada: <strong>${esc(data.account_label || 'Conectada')}</strong>${typeof data.balance === 'number' ? ` · Saldo disponível: <strong>${money(Math.round(data.balance * 100))}</strong>` : ''}</div>` : ''}
+      </div>
+      <div class="adm-card">
+        <form id="me-settings-form" class="adm-form-grid">
+          <label class="span-2">Token pessoal do Melhor Envio ${data.configured ? '(deixe em branco para manter o atual)' : '*'}
+            <input type="password" name="token" autocomplete="off" placeholder="${data.configured ? '•••••••••••••••• (já salvo e criptografado)' : 'Cole aqui o Token gerado no Melhor Envio'}">
+          </label>
+          <label>Nome do remetente *<input name="name" required value="${esc(s.name || 'Lucof Suplementos')}"></label>
+          <label>CNPJ ou CPF do remetente *<input name="document" required inputmode="numeric" value="${esc(s.document || '63160079000138')}"></label>
+          <label>WhatsApp / Telefone *<input name="phone" required inputmode="numeric" value="${esc(s.phone || '62981904367')}"></label>
+          <label>E-mail do remetente *<input name="email" type="email" required value="${esc(s.email || '')}"></label>
+          <label>CEP de origem (preenche automático) *<input name="cep" id="me-cep" required inputmode="numeric" maxlength="9" value="${esc(s.cep || '')}" placeholder="74000000"></label>
+          <label>Rua / Avenida *<input name="street" required value="${esc(s.street || '')}"></label>
+          <label>Número *<input name="number" required value="${esc(s.number || '')}"></label>
+          <label>Complemento<input name="complement" value="${esc(s.complement || '')}"></label>
+          <label>Bairro *<input name="neighborhood" required value="${esc(s.neighborhood || '')}"></label>
+          <label>Cidade *<input name="city" required value="${esc(s.city || 'Goiânia')}"></label>
+          <label>UF *<input name="state" required maxlength="2" value="${esc(s.state || 'GO')}"></label>
+          <label class="adm-check span-2">
+            <input type="checkbox" name="sandbox" ${data.sandbox ? 'checked' : ''}>
+            <span>Usar ambiente Sandbox (apenas para testes sem cobrança)</span>
+          </label>
+          <div class="span-2" style="display:flex;gap:10px;align-items:center">
+            <button type="submit" class="adm-btn primary">Salvar e validar conexão</button>
+            <button type="button" class="adm-btn ghost" data-open="fulfillment">Ir para Expedição →</button>
+          </div>
+          <p class="adm-feedback span-2" id="me-settings-fb" role="status"></p>
+        </form>
+      </div>`;
+    box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => load(b.dataset.open));
+    const form = box.querySelector('#me-settings-form');
+    const cepInput = form.querySelector('#me-cep');
+    let lastCep = '';
+    cepInput.addEventListener('input', async () => {
+      const d = cepInput.value.replace(/\D/g, '');
+      if (d.length !== 8 || d === lastCep) return;
+      lastCep = d;
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${d}/json/`);
+        const j = await r.json();
+        if (j.erro) return;
+        if (j.logradouro) form.street.value = j.logradouro;
+        if (j.bairro) form.neighborhood.value = j.bairro;
+        if (j.localidade) form.city.value = j.localidade;
+        if (j.uf) form.state.value = j.uf;
+      } catch {}
+    });
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]'), fb = form.querySelector('#me-settings-fb');
+      btn.disabled = true; fb.className = 'adm-feedback'; fb.textContent = 'Validando token e salvando...';
+      try {
+        const res = await api('/api/admin/melhor-envio/settings', 'POST', {
+          token: form.token.value.trim(),
+          sandbox: form.sandbox.checked,
+          sender: {
+            name: form.name.value.trim(),
+            document: form.document.value.trim(),
+            phone: form.phone.value.trim(),
+            email: form.email.value.trim(),
+            cep: form.cep.value.trim(),
+            street: form.street.value.trim(),
+            number: form.number.value.trim(),
+            complement: form.complement.value.trim(),
+            neighborhood: form.neighborhood.value.trim(),
+            city: form.city.value.trim(),
+            state: form.state.value.trim(),
+          },
+        });
+        fb.textContent = res.configured ? `✓ Conectado com sucesso! Conta: ${res.account_label || 'OK'}` : 'Endereço remetente salvo!';
+        setTimeout(() => melhorenvio(), 900);
+      } catch (err) {
+        fb.className = 'adm-feedback err'; fb.textContent = err.message;
+        btn.disabled = false;
+      }
+    };
+  }
+
   async function payment() {
     const s = await api('/api/admin/payment-status');
     const checks = { token: 'Access Token do Mercado Pago', webhook_secret: 'Assinatura do Webhook', public_url: 'Domínio HTTPS', shipping: 'Frete grátis', catalog: 'Catálogo aprovado', enabled: 'Checkout habilitado' };
@@ -800,7 +970,7 @@
     selectTab(tab);
     box.innerHTML = '<div class="adm-loading">Carregando...</div>';
     try {
-      await ({ overview, orders: ordersView, products: productsView, fulfillment, users, requests, reviews, payment, telegram, alerts }[tab] || overview)();
+      await ({ overview, orders: ordersView, products: productsView, fulfillment, users, requests, reviews, melhorenvio, payment, telegram, alerts }[tab] || overview)();
     } catch (error) {
       box.innerHTML = `<div class="adm-empty" role="alert">${esc(error.message)}</div>`;
     }

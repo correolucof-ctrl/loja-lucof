@@ -39,8 +39,113 @@ async function ensureStoreTables(db: D1Database) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS store_products (slug TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'product', active INTEGER NOT NULL DEFAULT 1, deleted INTEGER NOT NULL DEFAULT 0, data_json TEXT NOT NULL, updated_at INTEGER NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS store_media (id TEXT PRIMARY KEY, content_type TEXT NOT NULL, data_base64 TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS melhor_envio_settings (id INTEGER PRIMARY KEY CHECK(id=1), token_ciphertext TEXT, token_iv TEXT, sandbox INTEGER NOT NULL DEFAULT 0, sender_json TEXT NOT NULL DEFAULT '{}', account_label TEXT, updated_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS melhor_envio_shipments (order_id TEXT PRIMARY KEY, me_cart_id TEXT, service_id INTEGER, service_name TEXT, price_cents INTEGER, status TEXT NOT NULL DEFAULT 'cart', tracking TEXT, print_url TEXT, updated_at INTEGER NOT NULL)`),
   ]);
   storeTablesReady = true;
+}
+
+type MelhorEnvioSender = {
+  name: string;
+  phone: string;
+  email: string;
+  document: string;
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+};
+type MelhorEnvioSettingsRow = {
+  token_ciphertext: string | null;
+  token_iv: string | null;
+  sandbox: number;
+  sender_json: string;
+  account_label: string | null;
+};
+type MelhorEnvioShipmentRow = {
+  order_id: string;
+  me_cart_id: string | null;
+  service_id: number | null;
+  service_name: string | null;
+  price_cents: number | null;
+  status: string;
+  tracking: string | null;
+  print_url: string | null;
+};
+
+async function encryptSecretValue(value: string) {
+  const raw = telegramEncryptionKey();
+  if (!raw) throw Error('Chave de criptografia do servidor indisponível.');
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
+  const iv = random(12);
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(value)));
+  let bin = '';
+  for (let i = 0; i < encrypted.length; i++) bin += String.fromCharCode(encrypted[i]);
+  return { ciphertext: btoa(bin), iv: hex(iv) };
+}
+async function decryptSecretValue(ciphertext: string | null, ivHex: string | null) {
+  const raw = telegramEncryptionKey();
+  if (!raw || !ciphertext || !ivHex) return '';
+  try {
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const iv = Uint8Array.from(ivHex.match(/../g) || [], p => parseInt(p, 16));
+    const bin = atob(ciphertext);
+    const data = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data));
+  } catch { return ''; }
+}
+const DEFAULT_ME_SENDER: MelhorEnvioSender = {
+  name: 'Lucof Suplementos',
+  phone: '62981904367',
+  email: 'kayo.ribeiro.90@gmail.com',
+  document: '63160079000138',
+  cep: '',
+  street: '',
+  number: '',
+  complement: '',
+  neighborhood: '',
+  city: 'Goiânia',
+  state: 'GO',
+};
+async function getMelhorEnvioConfig(db: D1Database) {
+  await ensureStoreTables(db);
+  const row = await db.prepare('SELECT token_ciphertext,token_iv,sandbox,sender_json,account_label FROM melhor_envio_settings WHERE id=1').first<MelhorEnvioSettingsRow>();
+  const envToken = secret('MELHOR_ENVIO_TOKEN');
+  const dbToken = row ? await decryptSecretValue(row.token_ciphertext, row.token_iv) : '';
+  const bearer = dbToken || envToken || '';
+  let sender: MelhorEnvioSender = { ...DEFAULT_ME_SENDER };
+  if (row?.sender_json) {
+    try { sender = { ...DEFAULT_ME_SENDER, ...(JSON.parse(row.sender_json) as Partial<MelhorEnvioSender>) }; } catch {}
+  }
+  const sandbox = row ? row.sandbox === 1 : false;
+  const baseUrl = sandbox ? 'https://sandbox.melhorenvio.com.br/api/v2' : 'https://melhorenvio.com.br/api/v2';
+  return { configured: !!bearer, token: bearer, sandbox, baseUrl, sender, account_label: row?.account_label || null };
+}
+async function meApi(cfg: { token: string; baseUrl: string }, endpoint: string, method = 'GET', payload?: unknown) {
+  const res = await fetch(`${cfg.baseUrl}${endpoint}`, {
+    method,
+    signal: AbortSignal.timeout(12000),
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'User-Agent': 'Lucof Suplementos (contato@lucof.com.br)',
+    },
+    ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
+  });
+  const text = await res.text();
+  let parsed: unknown = null;
+  try { parsed = text ? JSON.parse(text) : null; } catch { parsed = { raw: text }; }
+  if (!res.ok) {
+    const obj = parsed as Record<string, unknown> | null;
+    const msg = String(obj?.message || obj?.error || `Erro Melhor Envio (HTTP ${res.status})`);
+    throw Error(msg);
+  }
+  return parsed;
 }
 
 function buildTiersForPrice(unitPriceCents: number, originalUnitPriceCents: number, isKit: boolean) {
@@ -637,8 +742,25 @@ async function handle(req: Request, parts: string[]) {
   if (method === 'GET' && path === '/admin/orders') { const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.'); const rows = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id ORDER BY orders.created_at DESC LIMIT 200').all<Order>(); return json(200, { orders: await Promise.all(rows.results.map(orderView)) }); }
   if (method === 'GET' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    await ensureStoreTables(db);
     const rows = await db.prepare("SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_number,fulfillment.invoice_key,fulfillment.carrier,fulfillment.tracking_number,fulfillment.updated_at AS fulfillment_updated_at FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.status IN ('pago','em_separacao','saiu_para_entrega','enviado','entregue') ORDER BY orders.created_at DESC LIMIT 200").all<Order>();
-    return json(200, { orders:await Promise.all(rows.results.map(orderView)) });
+    const shipRows = await db.prepare('SELECT * FROM melhor_envio_shipments').all<MelhorEnvioShipmentRow>();
+    const shipMap = new Map(shipRows.results.map(s => [s.order_id, s]));
+    const meCfg = await getMelhorEnvioConfig(db);
+    const enriched = await Promise.all(rows.results.map(async r => ({ ...(await orderView(r)), me_shipment: shipMap.get(r.id) || null })));
+    return json(200, { orders: enriched, melhor_envio_configured: meCfg.configured && !!meCfg.sender.cep });
+  }
+  if (method === 'GET' && path === '/admin/melhor-envio/settings') {
+    const u = await session(req); if (!activeAdmin(u)) return error(403, 'Acesso restrito a administradores.');
+    const cfg = await getMelhorEnvioConfig(db);
+    let balance: number | null = null;
+    if (cfg.configured) {
+      try {
+        const b = await meApi(cfg, '/me/balance') as { balance?: number };
+        if (typeof b?.balance === 'number') balance = b.balance;
+      } catch {}
+    }
+    return json(200, { configured: cfg.configured, sandbox: cfg.sandbox, sender: cfg.sender, account_label: cfg.account_label, balance });
   }
   if (method === 'GET' && path === '/orders') {
     const u = await session(req); if (!u) return error(401, 'Entre na sua conta.');
@@ -910,6 +1032,200 @@ async function handle(req: Request, parts: string[]) {
     }
     await db.prepare('UPDATE store_products SET active=1,deleted=0,updated_at=? WHERE slug=?').bind(now(), slug).run();
     return json(200, { ok: true, restored: true });
+  }
+  if (method === 'POST' && path === '/admin/melhor-envio/settings') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const data = await body(req);
+    const cur = await getMelhorEnvioConfig(db);
+    const rawToken = String(data.token || '').trim();
+    const sandbox = data.sandbox === true ? 1 : 0;
+    const senderIn = (data.sender && typeof data.sender === 'object') ? data.sender as Partial<MelhorEnvioSender> : {};
+    const sender: MelhorEnvioSender = {
+      name: String(senderIn.name ?? cur.sender.name).trim().slice(0, 100) || 'Lucof Suplementos',
+      phone: String(senderIn.phone ?? cur.sender.phone).replace(/\D/g, '').slice(0, 13),
+      email: String(senderIn.email ?? cur.sender.email).trim().slice(0, 120),
+      document: String(senderIn.document ?? cur.sender.document).replace(/\D/g, '').slice(0, 14),
+      cep: String(senderIn.cep ?? cur.sender.cep).replace(/\D/g, '').slice(0, 8),
+      street: String(senderIn.street ?? cur.sender.street).trim().slice(0, 120),
+      number: String(senderIn.number ?? cur.sender.number).trim().slice(0, 20),
+      complement: String(senderIn.complement ?? cur.sender.complement).trim().slice(0, 100),
+      neighborhood: String(senderIn.neighborhood ?? cur.sender.neighborhood).trim().slice(0, 100),
+      city: String(senderIn.city ?? cur.sender.city).trim().slice(0, 100),
+      state: String(senderIn.state ?? cur.sender.state).trim().toUpperCase().slice(0, 2),
+    };
+    const tokenToTest = rawToken || cur.token;
+    let accountLabel = cur.account_label;
+    let balance: number | null = null;
+    if (tokenToTest) {
+      const testCfg = { token: tokenToTest, baseUrl: sandbox ? 'https://sandbox.melhorenvio.com.br/api/v2' : 'https://melhorenvio.com.br/api/v2' };
+      try {
+        const me = await meApi(testCfg, '/me') as { firstname?: string; lastname?: string; email?: string };
+        accountLabel = `${me.firstname || ''} ${me.lastname || ''}`.trim() + (me.email ? ` (${me.email})` : '');
+        const b = await meApi(testCfg, '/me/balance') as { balance?: number };
+        if (typeof b?.balance === 'number') balance = b.balance;
+      } catch (e) {
+        return error(400, `Token do Melhor Envio inválido ou sem permissão: ${e instanceof Error ? e.message : 'verifique o token'}`);
+      }
+    }
+    let encCipher: string | null = null, encIv: string | null = null;
+    if (rawToken) {
+      const enc = await encryptSecretValue(rawToken);
+      encCipher = enc.ciphertext;
+      encIv = enc.iv;
+    } else {
+      const existingRow = await db.prepare('SELECT token_ciphertext,token_iv FROM melhor_envio_settings WHERE id=1').first<{ token_ciphertext: string | null; token_iv: string | null }>();
+      encCipher = existingRow?.token_ciphertext || null;
+      encIv = existingRow?.token_iv || null;
+    }
+    await db.prepare('INSERT INTO melhor_envio_settings(id,token_ciphertext,token_iv,sandbox,sender_json,account_label,updated_at) VALUES(1,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET token_ciphertext=excluded.token_ciphertext,token_iv=excluded.token_iv,sandbox=excluded.sandbox,sender_json=excluded.sender_json,account_label=excluded.account_label,updated_at=excluded.updated_at')
+      .bind(encCipher, encIv, sandbox, JSON.stringify(sender), accountLabel || null, now()).run();
+    return json(200, { ok: true, configured: !!tokenToTest, account_label: accountLabel, balance, sender });
+  }
+  if (method === 'POST' && path === '/admin/melhor-envio/quote') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const cfg = await getMelhorEnvioConfig(db);
+    if (!cfg.configured) return error(409, 'Conecte o Token do Melhor Envio na aba Melhor Envio primeiro.');
+    if (cfg.sender.cep.length !== 8) return error(409, 'Informe o CEP de origem da Lucof na aba Melhor Envio primeiro.');
+    const data = await body(req), orderId = String(data.order_id || '');
+    if (!/^[0-9a-f]{32}$/.test(orderId)) return error(400, 'Pedido inválido.');
+    const row = await db.prepare('SELECT * FROM orders WHERE id=?').bind(orderId).first<Order>();
+    if (!row) return error(404, 'Pedido não encontrado.');
+    const addr = JSON.parse(row.address_json) as Record<string, string>;
+    const toCep = String(addr.cep || '').replace(/\D/g, '');
+    if (toCep.length !== 8) return error(400, 'CEP do destinatário inválido.');
+    const weight = Math.max(0.1, Math.min(30, Number(data.weight_kg || 0.3)));
+    const width = Math.max(11, Math.min(100, Number(data.width_cm || 16)));
+    const height = Math.max(2, Math.min(100, Number(data.height_cm || 11)));
+    const length = Math.max(16, Math.min(100, Number(data.length_cm || 16)));
+    const quotePayload = {
+      from: { postal_code: cfg.sender.cep },
+      to: { postal_code: toCep },
+      package: { height, width, length, weight },
+      options: { insurance_value: Number((row.total_cents / 100).toFixed(2)), receipt: false, own_hand: false },
+    };
+    const rawQuotes = await meApi(cfg, '/me/shipment/calculate', 'POST', quotePayload) as Array<{ id: number; name: string; price?: string; custom_price?: string; delivery_time?: number; custom_delivery_time?: number; error?: string; company?: { name?: string } }>;
+    const quotes = (Array.isArray(rawQuotes) ? rawQuotes : [])
+      .filter(q => !q.error && (q.custom_price || q.price))
+      .map(q => ({
+        service_id: q.id,
+        name: `${q.company?.name || ''} ${q.name}`.trim(),
+        price_cents: Math.round(Number(q.custom_price || q.price) * 100),
+        delivery_days: Number(q.custom_delivery_time || q.delivery_time || 0),
+      }))
+      .sort((a, b) => a.price_cents - b.price_cents);
+    return json(200, { quotes });
+  }
+  if (method === 'POST' && path === '/admin/melhor-envio/cart') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const cfg = await getMelhorEnvioConfig(db);
+    if (!cfg.configured || cfg.sender.cep.length !== 8 || !cfg.sender.street) return error(409, 'Configure o Token e o endereço remetente na aba Melhor Envio primeiro.');
+    const data = await body(req), orderId = String(data.order_id || ''), serviceId = Number(data.service_id || 0);
+    if (!/^[0-9a-f]{32}$/.test(orderId) || !Number.isInteger(serviceId) || serviceId < 1) return error(400, 'Pedido ou serviço inválido.');
+    const row = await db.prepare('SELECT orders.*,users.name AS customer_name,users.email AS customer_email,users.whatsapp AS customer_whatsapp,fulfillment.invoice_key FROM orders JOIN users ON users.id=orders.user_id LEFT JOIN fulfillment ON fulfillment.order_id=orders.id WHERE orders.id=?').bind(orderId).first<Order & { customer_name: string; customer_email: string; customer_whatsapp: string | null; invoice_key: string | null }>();
+    if (!row) return error(404, 'Pedido não encontrado.');
+    const orderItems = (await db.prepare('SELECT title,quantity,unit_price_cents FROM order_items WHERE order_id=?').bind(orderId).all<{ title: string; quantity: number; unit_price_cents: number }>()).results;
+    const addr = JSON.parse(row.address_json) as Record<string, string>;
+    const weight = Math.max(0.1, Math.min(30, Number(data.weight_kg || 0.3)));
+    const width = Math.max(11, Math.min(100, Number(data.width_cm || 16)));
+    const height = Math.max(2, Math.min(100, Number(data.height_cm || 11)));
+    const length = Math.max(16, Math.min(100, Number(data.length_cm || 16)));
+    const toDoc = String(addr.tax_number || '').replace(/\D/g, '');
+    const isCnpjFrom = cfg.sender.document.length === 14;
+    const isCnpjTo = toDoc.length === 14;
+    const cartPayload = {
+      service: serviceId,
+      from: {
+        name: cfg.sender.name,
+        phone: cfg.sender.phone,
+        email: cfg.sender.email,
+        ...(isCnpjFrom ? { company_document: cfg.sender.document } : { document: cfg.sender.document }),
+        address: cfg.sender.street,
+        number: cfg.sender.number || 'S/N',
+        complement: cfg.sender.complement || '',
+        district: cfg.sender.neighborhood,
+        city: cfg.sender.city,
+        state_abbr: cfg.sender.state,
+        country_id: 'BR',
+        postal_code: cfg.sender.cep,
+      },
+      to: {
+        name: addr.recipient || row.customer_name,
+        phone: String(row.customer_whatsapp || '').replace(/\D/g, '').replace(/^55/, ''),
+        email: row.customer_email,
+        ...(isCnpjTo ? { company_document: toDoc } : { document: toDoc }),
+        address: addr.street || '',
+        number: addr.number || 'S/N',
+        complement: addr.complement || '',
+        district: addr.neighborhood || '',
+        city: addr.city || '',
+        state_abbr: (addr.state || '').toUpperCase().slice(0, 2),
+        country_id: 'BR',
+        postal_code: String(addr.cep || '').replace(/\D/g, ''),
+      },
+      products: orderItems.map(it => ({
+        name: it.title.slice(0, 100),
+        quantity: it.quantity,
+        unitary_value: Number((it.unit_price_cents / 100).toFixed(2)),
+      })),
+      volumes: [{ height, width, length, weight }],
+      options: {
+        insurance_value: Number((row.total_cents / 100).toFixed(2)),
+        receipt: false,
+        own_hand: false,
+        reverse: false,
+        non_commercial: !row.invoice_key,
+        ...(row.invoice_key ? { invoice: { key: row.invoice_key } } : {}),
+        platform: 'Lucof Suplementos',
+        tags: [{ tag: `Pedido #${orderId.slice(0, 10)}` }],
+      },
+    };
+    const created = await meApi(cfg, '/me/cart', 'POST', cartPayload) as { id?: string; price?: number };
+    if (!created?.id) return error(502, 'O Melhor Envio não retornou o ID do frete.');
+    const priceCents = Math.round(Number(created.price || (Number(data.price_cents || 0) / 100)) * 100);
+    const serviceName = String(data.service_name || `Serviço #${serviceId}`).slice(0, 80);
+    await db.prepare('INSERT INTO melhor_envio_shipments(order_id,me_cart_id,service_id,service_name,price_cents,status,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(order_id) DO UPDATE SET me_cart_id=excluded.me_cart_id,service_id=excluded.service_id,service_name=excluded.service_name,price_cents=excluded.price_cents,status=\'cart\',updated_at=excluded.updated_at')
+      .bind(orderId, created.id, serviceId, serviceName, priceCents, 'cart', now()).run();
+    return json(201, { ok: true, me_cart_id: created.id, price_cents: priceCents, service_name: serviceName });
+  }
+  if (method === 'POST' && path === '/admin/melhor-envio/checkout') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const cfg = await getMelhorEnvioConfig(db);
+    if (!cfg.configured) return error(409, 'Melhor Envio não conectado.');
+    const data = await body(req), orderId = String(data.order_id || '');
+    const ship = await db.prepare('SELECT * FROM melhor_envio_shipments WHERE order_id=?').bind(orderId).first<MelhorEnvioShipmentRow>();
+    if (!ship?.me_cart_id) return error(404, 'Envie o pedido para o carrinho do Melhor Envio primeiro.');
+    await meApi(cfg, '/me/shipment/checkout', 'POST', { orders: [ship.me_cart_id] });
+    try { await meApi(cfg, '/me/shipment/generate', 'POST', { orders: [ship.me_cart_id] }); } catch {}
+    let printUrl = '';
+    try {
+      const p = await meApi(cfg, '/me/shipment/print', 'POST', { mode: 'public', orders: [ship.me_cart_id] }) as { url?: string };
+      printUrl = String(p?.url || '');
+    } catch {}
+    let tracking = '';
+    try {
+      const info = await meApi(cfg, `/me/orders/${encodeURIComponent(ship.me_cart_id)}`) as { tracking?: string; self_tracking?: string };
+      tracking = String(info?.tracking || info?.self_tracking || '');
+    } catch {}
+    const carrierName = ship.service_name || 'Melhor Envio';
+    await db.batch([
+      db.prepare('UPDATE melhor_envio_shipments SET status=\'generated\',tracking=?,print_url=?,updated_at=? WHERE order_id=?').bind(tracking || null, printUrl || null, now(), orderId),
+      db.prepare('INSERT INTO fulfillment(order_id,carrier,tracking_number,updated_by,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(order_id) DO UPDATE SET carrier=excluded.carrier,tracking_number=COALESCE(NULLIF(excluded.tracking_number,\'\'),fulfillment.tracking_number),updated_by=excluded.updated_by,updated_at=excluded.updated_at').bind(orderId, carrierName, tracking || null, u!.id, now()),
+      db.prepare("UPDATE orders SET status='enviado',updated_at=? WHERE id=?").bind(now(), orderId),
+    ]);
+    return json(200, { ok: true, tracking, print_url: printUrl, carrier: carrierName });
+  }
+  if (method === 'POST' && path === '/admin/melhor-envio/print') {
+    const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req, u)) return error(403, 'Acesso restrito a administradores.');
+    const cfg = await getMelhorEnvioConfig(db);
+    if (!cfg.configured) return error(409, 'Melhor Envio não conectado.');
+    const data = await body(req), orderId = String(data.order_id || '');
+    const ship = await db.prepare('SELECT * FROM melhor_envio_shipments WHERE order_id=?').bind(orderId).first<MelhorEnvioShipmentRow>();
+    if (!ship?.me_cart_id) return error(404, 'Etiqueta do Melhor Envio não encontrada para este pedido.');
+    const p = await meApi(cfg, '/me/shipment/print', 'POST', { mode: 'public', orders: [ship.me_cart_id] }) as { url?: string };
+    const url = String(p?.url || ship.print_url || '');
+    if (!url) return error(502, 'PDF da etiqueta ainda não disponível.');
+    await db.prepare('UPDATE melhor_envio_shipments SET print_url=?,updated_at=? WHERE order_id=?').bind(url, now(), orderId).run();
+    return json(200, { ok: true, url });
   }
   if (method === 'PATCH' && path === '/admin/fulfillment') {
     const u = await session(req); if (!activeAdmin(u) || !requireCsrf(req,u)) return error(403,'Acesso restrito a administradores.');

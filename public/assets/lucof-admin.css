@@ -141,6 +141,20 @@ button,input,select,textarea{font:inherit}
 .adm-quick-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .adm-form-stack select{padding:9px 10px;border:1px solid var(--adm-line);border-radius:8px;font-size:13px;background:#fff}
 
+/* Melhor Envio box inside Expedição */
+.adm-me-box{margin:12px 0;padding:14px;border-radius:12px;background:#f4f8ff;border:1px solid #cddffe}
+.adm-me-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.adm-me-head strong{font-size:14px;color:#143d8a}
+.adm-me-dims{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.adm-me-dims label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#39507a}
+.adm-me-dims input{width:82px;padding:7px 8px;border:1px solid #c3d7fb;border-radius:8px;background:#fff;font-size:13px}
+.adm-me-quotes{display:grid;gap:6px;margin:10px 0}
+.adm-me-quote{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:#fff;border:1px solid #d5e3fc;cursor:pointer;font-size:13px}
+.adm-me-quote:has(input:checked){border:2px solid #175cd3;background:#eef5ff}
+.adm-me-quote span{display:flex;align-items:center;gap:8px}
+.adm-me-quote strong{color:var(--adm-green);font-size:14px}
+.adm-me-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
 /* Products Grid */
 .adm-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .adm-prod-card{background:#fff;border:1px solid var(--adm-line);border-radius:var(--adm-radius);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s}
